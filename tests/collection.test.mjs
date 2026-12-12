@@ -2,19 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {api} from '../server/api.mjs';
 import {localDb} from '../server/localdb.mjs';
-import {initial,checkSettings,categoriesFor} from '../web/collection.js';
+import {initial,categoriesFor} from '../web/collection.js';
 import {categoryURL,tagged} from '../web/browse.js';
 import pages from '../server/pages.js';
 
-test('Only owner can save category and music settings, concurrent edits fail safely',async t=>{
+test('Only owner can save category settings, concurrent edits fail safely',async t=>{
  const base='https://blog.example.invalid',owner='writer@example.invalid';
  const env={OWNER_EMAIL:owner,DB:localDb()};
  t.after(()=>env.DB.close());
  const call=(path,account='',body,origin=base)=>api(new Request(base+path,{method:body?'POST':'GET',headers:{origin,'oai-authenticated-user-id':account?'verified':'','oai-authenticated-user-email':account,'Content-Type':'application/json','X-Writing':'1'},body:body?JSON.stringify(body):undefined}),env);
  const settings='/api/desk/settings';
  const feed=async()=>await (await call('/api/feed')).json();
- assert.deepEqual((await feed()).settings,initial);
- const newConfig={categories:['C# 与 C++','笔记'],revision:0,tracks:[{src:'https://example.invalid/song.mp3',title:'音乐',artist:'作者'}]};
+ assert.deepEqual((await feed()).settings,{...initial,tracks:[]});
+ const newConfig={categories:['C# 与 C++','笔记'],revision:0};
  for(const email of ['','visitor@example.invalid']){
    assert.equal((await call(settings,email)).status,403);
    assert.equal((await call(settings,email,newConfig)).status,403);
@@ -22,14 +22,13 @@ test('Only owner can save category and music settings, concurrent edits fail saf
  assert.equal((await call(settings,owner,newConfig,'https://other.invalid')).status,403);
  assert.equal((await call(settings,owner,newConfig)).status,200);
  assert.equal((await call(settings,owner,newConfig)).status,409);
- const updated={...newConfig,revision:1};
+ const updated={...newConfig,revision:1,tracks:[]};
  assert.deepEqual((await feed()).settings,updated);
  assert.deepEqual(await (await call(settings,owner)).json(),updated);
  assert.equal((await call(settings,owner,{...updated,tracks:[]})).status,200);
  assert.equal((await call(settings,owner,updated)).status,409);
  assert.equal((await feed()).settings.tracks.length,0);
  for(const categories of [['词','词'],[' '],['长'.repeat(31)],{},[null]])assert.equal((await call(settings,owner,{...updated,categories})).status,400);
- for(const src of ['data:text/html,hi','javascript:alert(1)','http://example.invalid/test','https://x:y@example.invalid/audio','/audio'])assert.ok(checkSettings({...updated,tracks:[{title:'曲目',src,artist:''}]}));
  const d={op:'save',title:'标题',body:'私密',category:'私有分类',tags:'私有标签',summary:'',cover:''};
  const saved=await (await call('/api/desk',owner,d)).json();
  assert.ok(!JSON.stringify(await feed()).includes('私'));
@@ -39,9 +38,24 @@ test('Only owner can save category and music settings, concurrent edits fail saf
  assert.equal(new URL(base+categoryURL('C# 与 C++')).searchParams.get('name'),'C# 与 C++');
  assert.equal(new URL(base+tagged('Markdown & JS')).searchParams.get('name'),'Markdown & JS');
 });
+test('Retired audio stays private after a settings save',async t=>{
+ const DB=localDb();t.after(()=>DB.close());
+ const env={DB,OWNER_EMAIL:'author@example.invalid'},base='https://blog.example.invalid';
+ const tracks=[{title:'Archived',artist:'Author',src:'https://example.invalid/original.mp3'}];
+ await DB.prepare('INSERT INTO preferences(id,config,revision) VALUES (1,?,1)').bind(JSON.stringify({...initial,tracks})).run();
+ const url=base+'/api/desk/settings';
+ const headers={'oai-authenticated-user-id':'writer','oai-authenticated-user-email':env.OWNER_EMAIL,origin:base,'X-Writing':'1','Content-Type':'application/json'};
+ const changed=await api(new Request(url,{method:'POST',headers,body:JSON.stringify({revision:1,categories:['日记'],tracks:[]})}),env);
+ assert.equal(changed.status,200);assert.deepEqual((await changed.json()).tracks,[]);
+ assert.deepEqual((await (await api(new Request(url,{headers}),env)).json()).tracks,[]);
+ const feed=await (await api(new Request(base+'/api/feed'),env)).json();
+ assert.deepEqual(feed.settings.tracks,[]);assert.deepEqual(feed.settings.categories,['日记']);
+ assert.deepEqual(JSON.parse((await DB.prepare('SELECT config FROM preferences WHERE id=1').first()).config).tracks,tracks);
+});
 test('Public URLs serve the blog on deep links but reject all editor requests',async()=>{
  const get=(path,method='GET')=>pages.fetch(new Request('https://seriouslywhat.cn'+path,{method}),{ASSETS:{fetch:url=>new Response(url.pathname)}},{});
  for(const path of ['/categories','/categories/?name=abc','/album','/album/','/tags?name=test'])assert.equal(await (await get(path)).text(),'/');
+ assert.equal((await get('/assets/moonlit.mp3')).status,404);
  assert.equal((await get('/api/desk/settings')).status,403);
  assert.equal((await get('/api/desk/settings','POST')).status,405);
 });

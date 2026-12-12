@@ -5,6 +5,11 @@ async function config(db){
   const row=await db.prepare('SELECT config, revision FROM preferences WHERE id=1').first();
   return row?{...JSON.parse(row.config),revision:row.revision}:initial;
 }
+// Keep saved tracks in storage only. Older cached clients expect an empty array.
+function visibleConfig(data){
+ const {categories,revision}=data;
+ return {categories,revision,...cleanInfo(data),tracks:[]};
+}
 const common = {'cache-control':'private, no-store','x-content-type-options':'nosniff','vary':'Cookie'};
 const json=(data,status=200)=>Response.json(data,{status,headers:common});
 const error=(s,m)=>json({error:m},s);
@@ -34,7 +39,7 @@ export async function api(req,env){
  if((path==='/api/posts'||path==='/api/feed')&&req.method==='GET'){
   const {results}=await db.prepare("SELECT id,live FROM posts WHERE live IS NOT NULL ORDER BY json_extract(live,'$.publishedAt') DESC").all();
   const posts=results.map(r=>({id:r.id,...JSON.parse(r.live)}));
-  return Response.json(path==='/api/feed'?{posts,settings:await config(db)}:posts,{headers:{...common,'access-control-allow-origin':'https://seriouslywhat.cn'}});
+  return Response.json(path==='/api/feed'?{posts,settings:visibleConfig(await config(db))}:posts,{headers:{...common,'access-control-allow-origin':'https://seriouslywhat.cn'}});
  }
  if(path.startsWith('/api/posts/')&&req.method==='GET'){
   const r=await db.prepare('SELECT id,live FROM posts WHERE id=? AND live IS NOT NULL').bind(path.slice(11)).first();
@@ -44,7 +49,7 @@ export async function api(req,env){
  if(path==='/api/desk/statistics'&&req.method==='GET')return json(await statistics(db));
  const settings=path==='/api/desk/settings';
  if(path!=='/api/desk'&&!settings)return missing();
- if(settings&&req.method==='GET')return json(await config(db));
+ if(settings&&req.method==='GET')return json(visibleConfig(await config(db)));
  if(req.method==='GET'){
   const {results}=await db.prepare('SELECT * FROM posts ORDER BY updated DESC').all();
   return json(results.map(unpack));
@@ -57,12 +62,15 @@ export async function api(req,env){
  if(settings){
    const issue=checkSettings(d);
    if(issue)return error(400,issue);
-   const next={...cleanInfo(await config(db)),...normalized(d)},encoded=JSON.stringify(next);
+   const previous=await config(db);
+   const next={...cleanInfo(previous),...normalized(d)};
+   if(Array.isArray(previous.tracks))next.tracks=previous.tracks;
+   const encoded=JSON.stringify(next);
    const result=d.revision===0?
     await db.prepare('INSERT OR IGNORE INTO preferences(id,config,revision) VALUES (1,?,1)').bind(encoded).run():
     await db.prepare('UPDATE preferences SET config=?, revision=revision+1 WHERE id=1 AND revision=?').bind(encoded,d.revision).run();
    if(result.meta.changes!==1)return error(409,'另一窗口已更新，请重新打开设置。');
-   return json({...next,revision:d.revision+1});
+   return json(visibleConfig({...next,revision:d.revision+1}));
  }
  const issue=validate(d);if(issue)return error(400,issue);
  const id=d.id||crypto.randomUUID(),now=new Date().toISOString();

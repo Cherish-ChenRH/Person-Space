@@ -1,6 +1,6 @@
 import {esc} from './icons.js';
 export const tabBar=`<div class="pref-tabs">
-<button type="button" data-panel="playlist" aria-pressed="true">分类与歌单</button>
+<button type="button" data-panel="category-prefs" aria-pressed="true">文章分类</button>
 <button type="button" data-panel="friends" aria-pressed="false">友链</button>
 <button type="button" data-panel="events" aria-pressed="false">时间轴</button>
 <button type="button" data-panel="traffic" aria-pressed="false">访问统计</button></div>`;

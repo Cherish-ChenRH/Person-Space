@@ -7,7 +7,7 @@ export function friends(settings,empty){
  const items=list.map(t=>`<a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer" class="pal"><span>${esc([...t.name][0])}</span><div><b>${esc(t.name)}</b><small>${esc(t.note||new URL(t.url).hostname)}</small></div>${i('external')}</a>`).join('');
  return `<section class="panel article collection"><div class="section-title"><h1>${i('link')}友情链接</h1><span>${list.length} 个站点</span></div>
  ${empty?empty():items?'<div class="pals">'+items+'</div>':'<div class="empty blank"><img src="/assets/mitten.webp" alt="挥手的奶牛猫"><h3>这里还没有友链</h3><p>给下一位来串门的朋友留个座位。</p></div>'}
- <div class="our-link"><img src="/assets/portrait.webp" alt=""><div><b>Seriously What?</b><small>https://seriouslywhat.cn/</small></div><button class="primary" data-act="copy-blog">复制本站信息</button></div></section>`;
+ <div class="our-link"><img src="/assets/mai-cat.webp" alt=""><div><b>Seriously What?</b><small>https://seriouslywhat.cn/</small></div><button class="primary" data-act="copy-blog">复制本站信息</button></div></section>`;
 }
 export function timeline(settings,posts,empty,stamp){
  const entries=[...(settings.events||[]),...posts.map(p=>({day:stamp(p),title:p.title,note:p.category,id:p.id}))].sort((a,b)=>b.day.localeCompare(a.day));

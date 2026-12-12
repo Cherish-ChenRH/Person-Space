@@ -2,7 +2,7 @@
 const host='BACKEND_ORIGIN';
 async function readPosts(url,ctx){
  const list=['/api/posts','/api/feed'].includes(url.pathname);
- const key=url.origin+'/edge/v5'+url.pathname;
+ const key=url.origin+'/edge/v6'+url.pathname;
  const headers={'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store'};
  try{
    const response=await fetch(host+url.pathname,{
@@ -39,6 +39,7 @@ export default {
      }catch{return new Response(null,{status:503})}
    }
    if(req.method!=='GET'&&req.method!=='HEAD')return new Response('Read only',{status:405});
+   if(/\.mp3$/i.test(url.pathname))return new Response('Not found',{status:404});
    if(url.pathname==='/write'||url.pathname==='/write/')return Response.redirect(host+'/write',302);
    if(url.pathname==='/api/feed'||url.pathname==='/api/posts'||/^\/api\/posts\/[a-f0-9-]{36}$/.test(url.pathname))return readPosts(url,ctx);
    if(url.pathname.startsWith('/api/'))return new Response('Forbidden',{status:403});

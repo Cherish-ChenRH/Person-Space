@@ -1,7 +1,7 @@
 import {icon as i,esc} from './icons.js';
 import {categoriesFor} from './collection.js';
 const art=['desk','night','skyline','coast'];
-export const album=[['starlight','星空下的我们'],['skyline','暮色海岸'],['desk','猫咪书桌'],['night','深夜时分'],['coast','海边漫步'],['portrait','白发与白手套']];
+export const album=[['mai-sky','麻衣与白手套 · 湘南星夜'],['skyline','暮色海岸'],['desk','猫咪书桌'],['night','深夜时分'],['coast','海边漫步'],['mai-cat','麻衣与奶牛猫']];
 export const categoryURL=name=>'/categories?name='+encodeURIComponent(name);
 export const tagged=name=>'/tags?name='+encodeURIComponent(name);
 export const currentName=()=>new URLSearchParams(location.search).get('name')||'';

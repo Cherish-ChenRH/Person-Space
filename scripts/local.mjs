@@ -20,6 +20,6 @@ http.createServer(async(req,res)=>{
  }
  const file=/^\/(assets\/[a-z0-9.-]+|blog.js|theme.css|robots.txt)$/.test(url.pathname)?url.pathname:'/index.html';
  if(!existsSync(dir+file)){res.writeHead(404).end();return}
- res.writeHead(200,{'content-type':{'.html':'text/html;charset=utf-8','.css':'text/css','.webp':'image/webp','.js':'text/javascript','.mp3':'audio/mpeg','.woff2':'font/woff2','.txt':'text/plain'}[extname(file)]||'application/octet-stream','cache-control':'no-store'});
+ res.writeHead(200,{'content-type':{'.html':'text/html;charset=utf-8','.css':'text/css','.webp':'image/webp','.js':'text/javascript','.woff2':'font/woff2','.txt':'text/plain'}[extname(file)]||'application/octet-stream','cache-control':'no-store'});
  res.end(readFileSync(dir+file));
 }).listen(port,'127.0.0.1',()=>console.log(base));

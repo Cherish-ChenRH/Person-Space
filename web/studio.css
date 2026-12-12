@@ -38,7 +38,12 @@ body:not(.writing) footer{flex-wrap:wrap;padding-left:110px;padding-right:110px}
 #companion .mini-buddy,#companion.small .mascot,#companion.small .buddy-controls{display:none}
 #companion.small{width:54px}
 #companion.small .mini-buddy{display:block;box-shadow:0 3px 11px #111b4d29;overflow:hidden;border:2px solid white}
-.mini-buddy img{width:100%;display:block}
+.mini-buddy img{width:100%;display:block;background:#eeeaff}
+.portrait{display:inline-flex}
+.portrait:hover{transform:none}
+.panorama,.album button:first-child img,.album button:last-child img{animation:none;transition:none}
+html:is([data-wall=mai-sky],[data-wall=mai-cat]) body:before{animation:none!important}
+
 .buddy-controls{position:absolute;right:0;top:-5px;opacity:0;transition:opacity .2s;z-index:2}
 .buddy-controls button{padding:5px;background:var(--card);color:var(--accent);box-shadow:var(--shade)}
 .buddy-controls .i{width:17px;height:17px}
@@ -49,17 +54,15 @@ body:not(.writing) footer{flex-wrap:wrap;padding-left:110px;padding-right:110px}
 .mascot .head-rig{transform-origin:110px 151px;transition:transform .47s cubic-bezier(.15,.8,.24,1.29);transform:translate(var(--dx),var(--dy)) rotate(var(--tilt))}
 .mascot .face-rig,.mascot .look{transition:transform .27s ease-out;transform:translate(var(--dx),var(--dy))}
 .mascot .look{transition-duration:.14s}
-.mascot .eye-box{transform-origin:75px 107px;animation:eyelids 5.3s ease-in-out infinite}
+.mascot .eye-box{transform-origin:70px 100px;animation:eyelids 5.3s ease-in-out infinite}
 .mascot .cat-ear{transform-origin:52px 61px;animation:twitch 7.7s ease-in-out infinite}
-.mascot .bell{transform-origin:110px 177px;animation:nod 3.65s infinite ease-in-out}
-.mascot .curl{transform-origin:106px 32px;animation:nod 3.25s ease-in-out infinite}
-.mascot .sw-tail{transform-origin:144px 223px;animation:nod 3.1s ease-in-out infinite}
-.mascot .hair-side{transform-origin:43px 72px;animation:tip 3.6s ease-in-out infinite}
-.mascot .paw-wave{transform-origin:62px 225px}
+.mascot .bell{transform-origin:110px 171px;animation:nod 3.65s infinite ease-in-out}
+.mascot .sw-tail{transform-origin:158px 208px;animation:nod 3.1s ease-in-out infinite}
+.mascot .paw-wave{transform-origin:73px 197px}
 #companion.waving .eye-box{opacity:0}
 #companion.waving .happy-eye{opacity:1}
 #companion.waving .paw-wave{animation:wavePaw .47s ease-in-out 2}
-#companion.waving .smile{transform-origin:110px 131px;animation:speaking .23s ease-in-out 4}
+#companion.waving .smile{transform-origin:110px 119px;animation:speaking .23s ease-in-out 4}
 #companion.waving .cat-ear{animation:twitch .65s}
 #companion.waving .head-rig{transform:translateY(-3px) rotate(-7deg)}
 body:has(#companion:not(.small)) .to-top{bottom:calc(clamp(108px,10.6vw,190px) * 1.16 + 24px)}
@@ -73,7 +76,6 @@ body:has(.speech:not([hidden])) .to-top{visibility:hidden}
 @keyframes wavePaw{0%,100%{transform:rotate(0)}50%{transform:translate(-5px,-11px) rotate(-14deg)}}
 @keyframes speaking{50%{transform:scaleY(.45)}}
 @keyframes nod{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
-@keyframes tip{50%{transform:rotate(3deg)}}
 @keyframes breathe{0%,100%{transform:translateY(1px) scaleY(.993)}50%{transform:translateY(-2px) scaleY(1.012)}}
 [data-motion=off] .mascot .head-rig,[data-motion=off] .mascot .face-rig,[data-motion=off] .mascot .look{transform:none}
 /* Notebook and links */
@@ -101,8 +103,8 @@ body:has(.speech:not([hidden])) .to-top{visibility:hidden}
 .layout:has(article.article) aside{align-self:stretch}
 aside:has(.contents) .side{display:none}
 @media(max-width:760px){
- body:has(article.article) :is(.mini,#companion.small){transition:transform .22s,opacity .22s}
- body.reading-down:has(article.article) :is(.mini,#companion.small):not(:focus-within){transform:translateY(92px);opacity:0;pointer-events:none}
+ body:has(article.article) #companion.small{transition:transform .22s,opacity .22s}
+ body.reading-down:has(article.article) #companion.small:not(:focus-within){transform:translateY(92px);opacity:0;pointer-events:none}
  body.reading-down:has(article.article) .to-top{bottom:13px;width:34px}
  body.reading-down:has(article.article) .to-top svg{height:28px}
 }
@@ -148,14 +150,6 @@ aside:has(.contents) .side{display:none}
  .visit-total span{font-size:12px}
 }
 @media(max-width:365px){.pref-tabs button{padding:5px;font-size:12px}}
-@media(min-width:761px) and (max-width:1660px){
- #music{left:12px}
- .mini{padding:4px;gap:0}
- .mini [data-cmd=open]{width:43px;height:43px}
- .mini :is(.mini-label,.meter){display:none}
- #music .mini .mini-play{position:absolute;width:26px;height:26px;right:-5px;bottom:-3px;box-shadow:0 0 0 2px white}
- .mini .mini-play svg{width:15px}
-}
 @media(min-width:761px) and (max-width:1480px){
  #companion{right:9px;width:clamp(85px,9vw,132px)}
  body:not(.home) #companion:not(.small){width:92px}

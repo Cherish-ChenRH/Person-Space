@@ -26,9 +26,9 @@ export function scene({set,pick}){
    next.classList.add('showing');active.classList.remove('showing');slot=1-slot;
  },24000);
  const pet=document.createElement('div');pet.id='companion';
- pet.innerHTML=`<span role="status" class="speech" hidden></span><div class="buddy-controls"><button type="button" aria-label="收起看板娘" title="收起看板娘">${icon('down')}</button></div>
-   <button type="button" class="mascot" aria-label="和猫耳看板娘打招呼" title="戳戳我">${drawing}</button>
-   <button type="button" class="mini-buddy" aria-label="展开看板娘" title="展开看板娘"><img src="/assets/portrait.webp" alt=""></button>`;
+ pet.innerHTML=`<span role="status" class="speech" hidden></span><div class="buddy-controls"><button type="button" aria-label="收起奶牛猫" title="收起奶牛猫">${icon('down')}</button></div>
+   <button type="button" class="mascot" aria-label="和奶牛猫打招呼" title="戳戳我">${drawing}</button>
+   <button type="button" class="mini-buddy" aria-label="展开奶牛猫" title="展开奶牛猫"><img src="/assets/mitten.webp" alt=""></button>`;
  document.body.append(pet);
  const speech=pet.querySelector('.speech'),button=pet.querySelector('.mascot');
  let index=0,clearBubble,reactEnd,autoFold=false,folded=pick('folded','off')==='on',unfolded=false;
@@ -49,7 +49,7 @@ export function scene({set,pick}){
  };
  function wave(){
    const greeting=location.pathname==='/album'?'喜欢哪一张？点开就能设成壁纸。':location.pathname==='/categories'?'选个分类，我帮你翻笔记。':'喵！今天也来摸摸我的白手套吗？';
-   const lines=[greeting,'抬头看，今晚的星星像不像猫爪？','写累了就伸个懒腰，喵～','我的小鱼发夹闪亮吗？','按 Ctrl + K 可以找文章哦。','再戳一下，就送你一朵小梅花！'];
+   const lines=[greeting,'抬头看，今晚的星星像不像猫爪？','写累了就伸个懒腰，喵～','听见我脖子上的小铃铛了吗？','按 Ctrl + K 可以找文章哦。','再戳一下，就送你一朵小梅花！'];
    speech.textContent=lines[index++%lines.length];speech.hidden=false;
    clearTimeout(clearBubble);clearBubble=setTimeout(()=>speech.hidden=true,3600);
    pet.classList.add('waving');clearTimeout(reactEnd);reactEnd=setTimeout(()=>pet.classList.remove('waving'),1000);
@@ -82,7 +82,7 @@ export function scene({set,pick}){
  return {routeChange,reset};
 }
 export function sceneOptions(d,{set,visual}){
- const entries=[['companion','猫耳看板娘'],['prints','点击猫爪'],['moving','动态壁纸与流光'],['cycle','每 24 秒轮换风景壁纸']];
+ const entries=[['companion','奶牛猫'],['prints','点击猫爪'],['moving','动态壁纸与流光'],['cycle','每 24 秒轮换风景壁纸']];
  const html=document.documentElement;
  d.querySelector('.wallset').insertAdjacentHTML('beforebegin',entries.map(([k,label])=>`<label class="setting">${label}<input type="checkbox" data-pref="${k}" ${html.dataset[k]==='on'?'checked':''}></label>`).join(''));
  d.querySelectorAll('[data-pref]').forEach(input=>input.onchange=()=>{

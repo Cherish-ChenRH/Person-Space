@@ -1,6 +1,5 @@
 import {scene,sceneOptions} from './scene.js';
 import {friends,timeline,outline,countVisit,metricsLabel,copyBlog} from './journal.js';
-import {player} from './music.js';
 import {categoriesFor,initial} from './collection.js';
 import {album,categories,categoryURL,categoryList,currentName,gallery,lightbox,tagged} from './browse.js';
 import MarkdownIt from 'markdown-it';
@@ -18,31 +17,32 @@ const pick=(k,def)=>{try{return localStorage.getItem('sw-'+k)||def}catch{return 
 const set=(k,v)=>{try{localStorage.setItem('sw-'+k,v)}catch{}html.dataset[k]=v};
 set('theme',pick('theme','light'));set('motion',pick('motion',matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on'));
 set('view',pick('view','list'));set('hue',pick('hue','blue'));
-set('wall',pick('wall','skyline'));set('petals',pick('petals','off'));
-let posts=[],error=false,loading=true,nextToast,cat=0,settings=initial,music,visual,clearOutline=()=>{};
+const oldWall=pick('wall','skyline');
+set('wall',({art:'mai-sky',starlight:'mai-sky',portrait:'mai-cat',profile:'mai-cat'})[oldWall]||oldWall);set('petals',pick('petals','off'));
+let posts=[],error=false,loading=true,nextToast,cat=0,settings=initial,visual,clearOutline=()=>{};
 const writing=/^\/write\/?$/.test(location.pathname);
 const tags=p=>p.tags.split(/[,，、\s]+/).filter(Boolean);
 const unique=arr=>[...new Set(arr)];
 const stamp=p=>new Date(p.publishedAt).toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
 const route=()=>location.pathname.replace(/\/+$/,'')||'/';
 const nav={'/':['home','首页'],'/categories':['folder','分类'],'/archives':['archives','归档'],'/tags':['tag','标签'],'/album':['album','相册'],'/friends':['link','友链'],'/timeline':['clock','时间轴'],'/about':['about','关于我']};
-const avatar='<img class="avatar" src="/assets/portrait.webp" alt="白发猫耳女生与奶牛猫">';
+const avatar='<img class="avatar" src="/assets/mai-cat.webp" alt="樱岛麻衣与奶牛猫">';
 const btn=(act,inner,title,cl='')=>`<button type="button" class="${cl}" data-act="${act}" aria-label="${title}" title="${title}">${inner}</button>`;
 function toast(t){$('#notice').textContent=t;$('#notice').classList.add('visible');clearTimeout(nextToast);nextToast=setTimeout(()=>$('#notice').classList.remove('visible'),2300)}
 function head(){
  return `<header><div class="inner mast">
  <a href="/" class="brand">${i('paw')}Seriously What?</a>
  <nav>${Object.entries(nav).map(([url,[ic,n]])=>`<a href="${url}" class="${route()===url?'active':''}">${i(ic)}${n}</a>`).join('')}</nav>
- <div class="tools">${btn('music',i('music'),'音乐盒')}${btn('search',i('search'),'站内搜索')}${btn('theme',i(html.dataset.theme==='dark'?'sun':'moon'),'切换明暗主题')}${btn('settings',i('settings'),'外观与动效设置')}${btn('menu',i('menu'),'导航菜单','menu')}</div>
+ <div class="tools">${btn('search',i('search'),'站内搜索')}${btn('theme',i(html.dataset.theme==='dark'?'sun':'moon'),'切换明暗主题')}${btn('settings',i('settings'),'外观与动效设置')}${btn('menu',i('menu'),'导航菜单','menu')}</div>
  </div></header>`;
 }
 function banner(){
  const stars=Array.from({length:26},(_,n)=>`<i style="left:${(n*79)%54}%;top:${(n*n*7+4*n+5)%66}%;animation-delay:-${n/7}s"></i>`).join('');
- return `<div class="sky"><img class="panorama" src="/assets/starlight.webp" fetchpriority="high" alt="星光下，白发猫耳女生抱着正开脸、戴白手套的奶牛猫"><div class="stars" aria-hidden="true">${stars}<b></b><b></b></div><div class="inner hero"><div><h1>Seriously What?</h1><p>写点代码，吸一口猫。 ${i('paw')}</p></div></div><svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="currentColor" opacity=".32" d="M0 24 Q180 -2 420 21 T920 21 T1440 19V48H0Z"/><path fill="currentColor" d="M0 29 Q200 54 495 28T960 28T1440 22V48H0Z"/></svg></div>`
+ return `<div class="sky"><img class="panorama" src="/assets/mai-sky.webp" fetchpriority="high" alt="星光下，樱岛麻衣抱着正开脸、戴白手套的奶牛猫"><div class="stars" aria-hidden="true">${stars}<b></b><b></b></div><div class="inner hero"><div><h1>Seriously What?</h1><p>写点代码，吸一口猫。 ${i('paw')}</p></div></div><svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="currentColor" opacity=".32" d="M0 24 Q180 -2 420 21 T920 21 T1440 19V48H0Z"/><path fill="currentColor" d="M0 29 Q200 54 495 28T960 28T1440 22V48H0Z"/></svg></div>`
 }
 function profile(){
  const numbers=[['文章',posts.length,'/archives'],['分类',categoriesFor(settings,posts).length,'/categories'],['标签',unique(posts.flatMap(tags)).length,'/tags']];
- return `<aside><section class="panel profile">${btn('pet',avatar,'摸摸奶牛猫','portrait')}<div class="nickname"><h2>Seriously What? ${i('paw')}</h2><p>技术笔记 · 生活随笔</p></div>
+ return `<aside><section class="panel profile"><a class="portrait" href="/about" aria-label="查看个人介绍">${avatar}</a><div class="nickname"><h2>Seriously What? ${i('paw')}</h2><p>技术笔记 · 生活随笔</p></div>
  <div class="stats">${numbers.map(([t,v,u])=>`<a href="${u}"><b>${(loading||error)&&u!=='/categories'?'–':v}</b>${t}</a>`).join('')}</div></section>
  ${categoriesFor(settings,posts).length?`<section class="panel side side-cats"><h3><a href="/categories">${i('folder')} 文章分类</a></h3><div>${categoryList(settings,posts,loading||error,true)}</div></section>`:''}
  ${posts.some(p=>p.tags.trim())?`<section class="panel side"><h3>${i('tag')} 标签</h3>${cloud(unique(posts.flatMap(tags)).slice(0,12))||'<p>还没有标签</p>'}</section>`:''}</aside>`;
@@ -91,7 +91,7 @@ function fill(){
  document.body.classList.toggle('home',home);
  document.title=home?'Seriously What?':(nav[route()]?.[1]||posts.find(p=>route()==='/posts/'+p.id)?.title||'文章')+' · Seriously What?';
  $('#shell').innerHTML=head()+(home?banner():'')+`<main class="inner layout">${profile()}<div id="content">${main()}</div></main>`+bottom();
- music?.nav();clearOutline=outline();
+ clearOutline=outline();
  document.querySelectorAll('.prose pre').forEach(pre=>{pre.insertAdjacentHTML('beforeend',btn('copy','复制','复制代码','copy'))})
 }
 function bottom(){return `<footer>© ${new Date().getFullYear()} Seriously What? <span>·</span> <a href="/write" target="_top">${i('pen')} 站主写作台</a>${metricsLabel()}</footer>`}
@@ -155,14 +155,13 @@ async function load(){
      const result=await fetch(url,{credentials:'omit',signal:controller.signal,cache:'no-store',redirect:'error'});
      if(!result.ok)throw Error();
      const data=await result.json();
-     if(!Array.isArray(data.posts)||!Array.isArray(data.settings?.tracks)||!Array.isArray(data.settings?.categories))throw Error();
+     if(!Array.isArray(data.posts)||!Array.isArray(data.settings?.categories))throw Error();
      return data;
    }));
    posts=data.posts;settings=data.settings;error=false;
  }catch{error=true;posts=[]}
  finally{clearTimeout(timer);controller.abort()}
  loading=false;
- music.configure(settings);
  if(route()==='/'||route()==='/album'||route()==='/about'){
    $('aside').outerHTML=profile();if(route()==='/')$('#content').innerHTML=feed();
  }else fill();
@@ -187,4 +186,4 @@ else {
    topButton.style.setProperty('--scrolled',100*window.scrollY/Math.max(1,html.scrollHeight-innerHeight)+'%');
  }
  addEventListener('scroll',scrollState,{passive:true});scrollState();
- visual=scene({set,pick});music=player({toast,pick});fill();load();countVisit(pick);window.addEventListener('popstate',()=>{go(route(),true)});window.addEventListener('pageshow',e=>{if(e.persisted)load()})}
+ visual=scene({set,pick});fill();load();countVisit(pick);window.addEventListener('popstate',()=>{go(route(),true)});window.addEventListener('pageshow',e=>{if(e.persisted)load()})}
