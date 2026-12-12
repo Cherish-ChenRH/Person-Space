@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS posts (
+ id TEXT PRIMARY KEY,
+ working TEXT NOT NULL,
+ live TEXT,
+ revision INTEGER NOT NULL,
+ updated TEXT NOT NULL
+);

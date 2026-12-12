@@ -1,17 +1,17 @@
-# 成何体统 · 个人学习路径
+# Seriously What?
 
-## 中文
+奶牛猫主题技术博客。公开端沿用 seriouslywhat.cn 的 Cloudflare Pages，写作台与文章服务使用 Sites 和 D1。两者共用 web 目录的界面。
 
-这是一个用于记录个人计算机学习路径的静态网站。
+## 写作
 
-站点的核心目标是把长期学习过程整理成可追踪的结构：学习路径、阶段笔记、分类归档、检索入口和反馈评论。它不是资料堆叠页，也不是预设内容博客，而是一个可以随着学习推进持续补充的个人知识空间。
+从页脚进入站主写作台。使用创建站点时的 ChatGPT 账号登录。Markdown 支持标题、列表、代码块、图片链接和表格。按 Ctrl+S 保存草稿。只有点击发布并确认，读者才能看到新版本。撤回会保留草稿。
 
-“成何体统”代表这个站点的基本取向：把零散输入整理成体系，把阶段经验沉淀成笔记，把问题排查和项目实践转化为可复盘的记录。
+## 本地检查
 
-## English
+Node.js 22.13+ 或 24。运行 npm ci、npm test、npm run build、npm run preview。预览仅监听 127.0.0.1，默认只读。测试写作流程时在本机将 LOCAL_WRITER 设为 1，再运行预览。数据独立存放在 .state 目录。不要将本地预览服务器对外开放。
 
-This is a static website for documenting a personal computer science learning path.
+## 服务
 
-Its purpose is to turn long-term learning into a traceable structure: learning paths, study notes, category archives, search, and feedback. It is not a generic content blog with preset articles, but a personal knowledge space that can grow as learning continues.
+公开站点使用 backend.txt 内的 HTTPS 地址，仅转发公开文章读取，/write 跳转至写作台。站点服务运行于受信任的 Sites 身份网关之后，网关注入已登录用户身份。生产环境必须在 Sites 里设置 OWNER_EMAIL 秘密变量和 DB 绑定。不能把信任身份请求头的服务直接暴露到公网。不要提交凭据。SQL 迁移位于 drizzle 目录中。
 
-The name “成何体统” reflects the site's direction: organizing scattered inputs into structure, turning learning stages into notes, and preserving debugging or project experience as reviewable records.
+GET /api/posts 返回公开文章列表，GET /api/posts/{id} 返回单篇公开文章。GET /api/desk 和 POST /api/desk 仅限站主，采用同源请求，写操作需 application/json 和 X-Writing 请求头值 1。op 支持 save、publish 和 withdraw。修改已有文章必须带 id 和 revision。
