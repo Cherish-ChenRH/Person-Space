@@ -1,3 +1,6 @@
+import {player} from './music.js';
+import {categoriesFor,initial} from './collection.js';
+import {album,categories,categoryURL,categoryList,currentName,gallery,lightbox,tagged} from './browse.js';
 import MarkdownIt from 'markdown-it';
 import {esc,icon as i,svgs} from './icons.js';
 import {desk} from './desk.js';
@@ -13,13 +16,14 @@ const pick=(k,def)=>{try{return localStorage.getItem('sw-'+k)||def}catch{return 
 const set=(k,v)=>{try{localStorage.setItem('sw-'+k,v)}catch{}html.dataset[k]=v};
 set('theme',pick('theme','light'));set('motion',pick('motion',matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on'));
 set('view',pick('view','list'));set('hue',pick('hue','blue'));
-let posts=[],error=false,loading=true,filter='',nextToast,cat=0;
+set('wall',pick('wall','skyline'));set('petals',pick('petals','off'));
+let posts=[],error=false,loading=true,nextToast,cat=0,settings=initial,music;
 const writing=/^\/write\/?$/.test(location.pathname);
 const tags=p=>p.tags.split(/[,，、\s]+/).filter(Boolean);
 const unique=arr=>[...new Set(arr)];
 const stamp=p=>new Date(p.publishedAt).toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
 const route=()=>location.pathname.replace(/\/+$/,'')||'/';
-const nav={'/':['home','首页'],'/archives':['archives','归档'],'/tags':['tag','标签'],'/about':['about','关于我']};
+const nav={'/':['home','首页'],'/categories':['folder','分类'],'/archives':['archives','归档'],'/tags':['tag','标签'],'/album':['album','相册'],'/about':['about','关于我']};
 const avatar='<img class="avatar" src="/assets/profile.webp" alt="白发猫耳女生与奶牛猫">';
 const btn=(act,inner,title,cl='')=>`<button type="button" class="${cl}" data-act="${act}" aria-label="${title}" title="${title}">${inner}</button>`;
 function toast(t){$('#notice').textContent=t;$('#notice').classList.add('visible');clearTimeout(nextToast);nextToast=setTimeout(()=>$('#notice').classList.remove('visible'),2300)}
@@ -27,7 +31,7 @@ function head(){
  return `<header><div class="inner mast">
  <a href="/" class="brand">${i('paw')}奶牛猫的小窝</a>
  <nav>${Object.entries(nav).map(([url,[ic,n]])=>`<a href="${url}" class="${route()===url?'active':''}">${i(ic)}${n}</a>`).join('')}</nav>
- <div class="tools">${btn('search',i('search'),'站内搜索')}${btn('theme',i(html.dataset.theme==='dark'?'sun':'moon'),'切换明暗主题')}${btn('settings',i('settings'),'外观与动效设置')}${btn('menu',i('menu'),'导航菜单','menu')}</div>
+ <div class="tools">${btn('music',i('music'),'音乐盒')}${btn('search',i('search'),'站内搜索')}${btn('theme',i(html.dataset.theme==='dark'?'sun':'moon'),'切换明暗主题')}${btn('settings',i('settings'),'外观与动效设置')}${btn('menu',i('menu'),'导航菜单','menu')}</div>
  </div></header>`;
 }
 function banner(){
@@ -35,12 +39,16 @@ function banner(){
  return `<div class="sky"><img class="panorama" src="/assets/art.webp" fetchpriority="high" alt="星光下，白发猫耳女生抱着正开脸、戴白手套的奶牛猫"><div class="stars" aria-hidden="true">${stars}<b></b><b></b></div><div class="inner hero"><div><h1>Seriously What?</h1><p>写点代码，吸一口猫。 ${i('paw')}</p></div></div><svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="currentColor" opacity=".32" d="M0 24 Q180 -2 420 21 T920 21 T1440 19V48H0Z"/><path fill="currentColor" d="M0 29 Q200 54 495 28T960 28T1440 22V48H0Z"/></svg></div>`
 }
 function profile(){
- const numbers=[['文章',posts.length,'/archives'],['分类',unique(posts.map(p=>p.category)).length,'/tags'],['标签',unique(posts.flatMap(tags)).length,'/tags']];
+ const numbers=[['文章',posts.length,'/archives'],['分类',categoriesFor(settings,posts).length,'/categories'],['标签',unique(posts.flatMap(tags)).length,'/tags']];
  return `<aside><section class="panel profile">${btn('pet',avatar,'摸摸奶牛猫','portrait')}<div class="nickname"><h2>Seriously What? ${i('paw')}</h2><p>技术笔记 · 生活随笔</p></div>
- <div class="stats">${numbers.map(([t,v,u])=>`<a href="${u}"><b>${loading?'–':v}</b>${t}</a>`).join('')}</div></section>
- ${posts.length?`<section class="panel side"><h3>${i('tag')} 标签</h3>${cloud(unique(posts.flatMap(tags)).slice(0,12))||'<p>还没有标签</p>'}</section>`:''}</aside>`;
+ <div class="stats">${numbers.map(([t,v,u])=>`<a href="${u}"><b>${(loading||error)&&u!=='/categories'?'–':v}</b>${t}</a>`).join('')}</div></section>
+ ${categoriesFor(settings,posts).length?`<section class="panel side side-cats"><h3><a href="/categories">${i('folder')} 文章分类</a></h3><div>${categoryList(settings,posts,loading||error,true)}</div></section>`:''}
+ ${posts.some(p=>p.tags.trim())?`<section class="panel side"><h3>${i('tag')} 标签</h3>${cloud(unique(posts.flatMap(tags)).slice(0,12))||'<p>还没有标签</p>'}</section>`:''}</aside>`;
 }
-function cloud(arr){return arr.map(t=>`<button type="button" class="chip ${filter===t?'chosen':''}" data-filter="${esc(t)}">${esc(t)}</button>`).join('')}
+function cloud(arr){
+ const current=route()==='/tags'?currentName():'';
+ return arr.map(t=>`<a class="chip ${current===t?'chosen':''}" href="${current===t?'/tags':tagged(t)}"># ${esc(t)}</a>`).join('');
+}
 function empty(){
  if(error)return `<div class="empty"><p>没能加载文章。</p>${btn('reload','重新加载','重新加载','primary')}</div>`;
  if(loading)return '<div class="empty"><span class="loader"></span>正在找笔记…</div>';
@@ -50,6 +58,7 @@ function rows(arr){return arr.map(p=>`<a class="row" href="/posts/${p.id}"><time
 function feed(){
  const views=btn('list',i('list'),'列表视图',html.dataset.view==='list'?'on':'')+btn('grid',i('grid'),'网格视图',html.dataset.view==='grid'?'on':'');
  return `<div class="panel feed"><div class="feedhead"><h2>${i('paw')} 最新文章</h2><div class="switch">${views}</div></div>
+ <div class="shortcuts"><a href="/categories">${i('folder')} 分类</a>${categoriesFor(settings,posts).slice(0,6).map(t=>`<a href="${categoryURL(t)}">${esc(t)}</a>`).join('')}</div>
  ${posts.length?`<div class="cards">${posts.map((p,n)=>{
  const img=p.cover||['desk','coast','night'][n%3];
  return `<a class="postcard" href="/posts/${p.id}"><img alt="" loading="lazy" src="${/^https:\/\//.test(img)?esc(img):'/assets/'+esc(img)+'.webp'}"><div><span>${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.summary||p.body.replace(/[#*\x60>!_\[\]]/g,'').slice(0,96))}</p><time>${i('date')} ${stamp(p)}</time></div></a>`}).join('')}</div>`:empty()}</div>`;
@@ -59,16 +68,25 @@ function main(){
  if(u==='/')return feed();
  if(u==='/about')return `<section class="panel article bio"><h1>关于我</h1><p>你好，欢迎来到 Seriously What? </p><p>这里用来放技术笔记、折腾代码时碰到的小问题，还有偶尔想记下来的日常。</p><h2>关于这只猫</h2><p>鼻梁上有一道白色的倒 V，两只前爪像戴了白手套。点一下它，看看它今天想说什么。</p>${btn('pet','<img src="/assets/gloves.webp" alt="奶牛猫">','摸摸猫','kitten')}</section>`;
  if(u==='/archives')return `<section class="panel article"><h1>文章归档</h1>${posts.length?unique(posts.map(p=>stamp(p).slice(0,4))).map(y=>'<h2>'+y+'</h2>'+rows(posts.filter(p=>stamp(p).startsWith(y)))).join(''):empty()}</section>`;
- if(u==='/tags')return `<section class="panel article"><h1>分类与标签</h1>${posts.length?cloud(unique(posts.flatMap(p=>[p.category,...tags(p)])))+rows(posts.filter(p=>!filter||p.category===filter||tags(p).includes(filter))):empty()}</section>`;
+ if(u==='/categories')return categories({settings,posts,loading,error,rows,empty});
+ if(u==='/album')return gallery();
+ if(u==='/tags'){
+   const name=currentName(),all=unique(posts.flatMap(tags));
+   const matching=posts.filter(p=>tags(p).includes(name));
+   const result=loading||error?empty():!all.length?'<p class="vacant">还没有标签。发布带标签的文章后，标签会显示在这里。</p>':
+     cloud(all)+(name?rows(matching)||'<p class="vacant">没有带这个标签的公开文章。</p>':rows(posts.filter(p=>tags(p).length)));
+   return `<section class="panel article collection"><div class="section-title"><h1>${i('tag')}文章标签</h1><a href="/categories">按分类浏览</a></div>${result}</section>`;
+ }
  const p=posts.find(v=>u==='/posts/'+v.id);
  if(!p)return `<section class="panel article">${loading||error?empty():'<h1>这篇文章不存在或已撤回</h1><a href="/">回到首页</a>'}</section>`;
- return `<article class="panel article"><h1>${esc(p.title)}</h1><div class="meta">${esc(p.category)} · ${stamp(p)} · 约 ${Math.max(1,Math.ceil(p.body.length/400))} 分钟</div><div class="prose">${md.render(p.body)}</div>${cloud(tags(p))}</article>`;
+ return `<article class="panel article"><h1>${esc(p.title)}</h1><div class="meta"><a href="${categoryURL(p.category)}">${esc(p.category)}</a> · ${stamp(p)} · 约 ${Math.max(1,Math.ceil(p.body.length/400))} 分钟</div><div class="prose">${md.render(p.body)}</div>${cloud(tags(p))}</article>`;
 }
 function fill(){
  const home=route()==='/';
  document.body.classList.toggle('home',home);
  document.title=(nav[route()]?.[1]||posts.find(p=>route()==='/posts/'+p.id)?.title||'文章')+' · Seriously What?';
  $('#shell').innerHTML=head()+(home?banner():'')+`<main class="inner layout">${profile()}<div id="content">${main()}</div></main>`+bottom();
+ music?.nav();
  document.querySelectorAll('.prose pre').forEach(pre=>{pre.insertAdjacentHTML('beforeend',btn('copy','复制','复制代码','copy'))})
 }
 function bottom(){return `<footer>© ${new Date().getFullYear()} Seriously What? <span>·</span> <a href="/write" target="_top">${i('pen')} 站主写作台</a></footer>`}
@@ -90,19 +108,25 @@ function options(){
  modal('外观与动效',`<div class="setting">主题色 <div class="swatches">${['blue','violet','pink','teal'].map((c,n)=>`<button data-color="${c}" aria-label="${['海蓝','藤紫','樱粉','松绿'][n]}" aria-pressed="${html.dataset.hue===c}"></button>`).join('')}</div></div>
  <label class="setting">夜间模式<input type="checkbox" id="dark" ${html.dataset.theme==='dark'?'checked':''}></label>
  <label class="setting">进场动画、流星与页面过渡<input type="checkbox" id="motion" ${html.dataset.motion==='on'?'checked':''}></label>`);
- $('#dark').onchange=toggleTheme;$('#motion').onchange=e=>set('motion',e.target.checked?'on':'off');
+ const d=$('dialog');
+ d.insertAdjacentHTML('beforeend',`<label class="setting">飘落的樱花<input type="checkbox" id="petals" ${html.dataset.petals==='on'?'checked':''}></label>
+ <div class="setting wallset"><span>背景壁纸</span><div>${album.map(([src,title])=>`<button type="button" data-wall="${src}" aria-label="${title}" title="${title}" aria-pressed="${html.dataset.wall===src}"><img alt="" src="/assets/${src}.webp"></button>`).join('')}</div></div>`);
+ $('#petals').onchange=e=>{set('petals',e.target.checked?'on':'off');if(e.target.checked){set('motion','on');$('#motion').checked=true}};
+ $('#dark').onchange=toggleTheme;$('#motion').onchange=e=>{set('motion',e.target.checked?'on':'off');if(!e.target.checked){set('petals','off');$('#petals').checked=false}};
 }
 function toggleTheme(){set('theme',html.dataset.theme==='dark'?'light':'dark');$('[data-act="theme"]').innerHTML=i(html.dataset.theme==='dark'?'sun':'moon')}
 document.addEventListener('click',e=>{
  const el=e.target.closest('button,a');if(!el)return;
- const {act,color,filter:t}=el.dataset;
+ const {act,color,photo,wall}=el.dataset;
+ if(wall){set('wall',wall);document.querySelectorAll('[data-wall]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',b===el)});return}
+ if(photo!=null){lightbox(+photo,{modal,toast,set});return}
+ if(act==='top'){window.scrollTo({top:0,behavior:html.dataset.motion==='on'?'smooth':'instant'});return}
  if(color){set('hue',color);document.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',b===el));return}
  if(act==='close')$('dialog')?.close();
  if(act==='theme')toggleTheme();
  if(act==='settings')options();
  if(writing)return;
- if(el.tagName==='A'&&!el.target&&el.origin===location.origin&&!el.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();$('dialog')?.close();filter='';go(el.pathname);return}
- if(t!=null){filter=t===filter?'':t;if(route()==='/tags')$('#content').innerHTML=main();else go('/tags');return}
+ if(el.tagName==='A'&&!el.target&&el.origin===location.origin&&!el.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();$('dialog')?.close();go(el.pathname+el.search);return}
  if(act==='menu')$('header').classList.toggle('open');
  if(act==='reload')location.reload();
  if(act==='search')search();
@@ -115,29 +139,39 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!writing&&!$('dialog')){e.preventDefault();search()}});
 async function load(){
-  const sources=['/api/posts'];
- if(location.hostname==='seriouslywhat.cn')sources.unshift('https://seriouslywhat.valid-stork-5526.chatgpt.site/api/posts');
- error=true;
- for(const url of sources){
-   try {
-     const result=await fetch(url,{credentials:'omit',signal:globalThis.AbortSignal?.timeout?.(7000),cache:'no-store'});
-     if(!result.ok)continue;
+ const paths=location.hostname==='seriouslywhat.cn'?['/api/feed','https://seriouslywhat.valid-stork-5526.chatgpt.site/api/feed']:['/api/feed'];
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),12500);
+ try{
+   const data=await Promise.any(paths.map(async url=>{
+     const result=await fetch(url,{credentials:'omit',signal:controller.signal,cache:'no-store',redirect:'error'});
+     if(!result.ok)throw Error();
      const data=await result.json();
-     if(!Array.isArray(data))continue;
-     posts=data;error=false;break;
-   } catch { /* Try the public read endpoint from the visitor's browser. */ }
- }
- if(error)posts=[];
+     if(!Array.isArray(data.posts)||!Array.isArray(data.settings?.tracks)||!Array.isArray(data.settings?.categories))throw Error();
+     return data;
+   }));
+   posts=data.posts;settings=data.settings;error=false;
+ }catch{error=true;posts=[]}
+ finally{clearTimeout(timer);controller.abort()}
  loading=false;
- if(route()==='/'){
-   $('aside').outerHTML=profile();$('#content').innerHTML=feed();
+ music.configure(settings);
+ if(route()==='/'||route()==='/album'||route()==='/about'){
+   $('aside').outerHTML=profile();if(route()==='/')$('#content').innerHTML=feed();
  }else fill();
 }
 const motes=document.createElement("div");motes.id="snow";motes.setAttribute("aria-hidden","true");
 motes.innerHTML=Array.from({length:27},(_,k)=>'<b style="left:'+((k*37+3)%100)+'%;animation-delay:-'+(k*.735)+'s;animation-duration:'+(9+k%7)+'s"></b>').join('');
 document.body.prepend(motes);
 if(writing){document.title='写作台 · Seriously What?';desk({md,toast,btn,avatar,i})}
-else {fill();load();window.addEventListener('popstate',()=>{filter='';go(route(),true)});window.addEventListener('pageshow',e=>{if(e.persisted)load()})}
-
-
-
+else {
+ const petals=document.createElement('div');petals.id='sakura';petals.setAttribute('aria-hidden','true');
+ petals.innerHTML=Array.from({length:16},(_,k)=>'<i style="left:'+((k*23+2)%100)+'%;animation-delay:-'+(k*.81)+'s;animation-duration:'+(10+k%6)+'s"></i>').join('');
+ document.body.append(petals);
+ document.body.insertAdjacentHTML('beforeend',btn('top',i('up'),'回到顶部','to-top'));
+ const topButton=$('.to-top');
+ function scrollState(){
+   topButton.hidden=window.scrollY<280;
+   topButton.style.setProperty('--scrolled',100*window.scrollY/Math.max(1,html.scrollHeight-innerHeight)+'%');
+ }
+ addEventListener('scroll',scrollState,{passive:true});scrollState();
+ music=player({toast,pick});fill();load();window.addEventListener('popstate',()=>{go(route(),true)});window.addEventListener('pageshow',e=>{if(e.persisted)load()})}

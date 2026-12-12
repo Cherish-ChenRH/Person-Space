@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS preferences (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  config TEXT NOT NULL,
+  revision INTEGER NOT NULL
+);

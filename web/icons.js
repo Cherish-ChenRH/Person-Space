@@ -1,6 +1,19 @@
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pic=n=>'/assets/'+n+'.webp';
 const svgs={
+ folder:'<path d="M2.5 6a2 2 0 0 1 2-2h5l2.5 3h7.5a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2zM3 10h18"/>',
+ album:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.4"/><path d="m3 17 4-4 4 4 5-6 5 5"/>',
+ music:'<path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="5.8" cy="18" rx="3.2" ry="2.6"/><ellipse cx="17.8" cy="16" rx="3.2" ry="2.6"/>',
+ play:'<path fill="currentColor" d="M7 4.5v15l12-7.5Z"/>',
+ pause:'<path stroke-width="4.2" d="M8 5v14M16 5v14"/>',
+ prev:'<path fill="currentColor" d="M18 5 7 12l11 7Z"/><path d="M5 5v14"/>',
+ next:'<path fill="currentColor" d="m6 5 11 7-11 7Z"/><path d="M19 5v14"/>',
+ volume:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12"/>',
+ mute:'<path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/>',
+ repeat:'<path d="m15 2 3 3-3 3M18 5H8C4 5 3 8 3 11m6 11-3-3 3-3m-3 3h10q5 0 5-6"/>',
+ up:'<path d="M5 15l7-7 7 7"/>',
+ down:'<path d="M5 9l7 7 7-7"/>',
+
  paw:'<g fill="currentColor" stroke="none"><ellipse cx="4" cy="10" rx="2.45" ry="3.3" transform="rotate(-24 4 10)"/><ellipse cx="9" cy="5.6" rx="2.5" ry="3.5" transform="rotate(-9 9 5)"/><ellipse cx="15.3" cy="5.6" rx="2.5" ry="3.5" transform="rotate(10 15 5)"/><ellipse cx="20.3" cy="10" rx="2.4" ry="3.25" transform="rotate(24 20 10)"/><path d="M6 14Q12 5 18 14C23 21 18 23 14 21Q12 20 10 21C6 23 1 21 6 14Z"/></g>',
  search:'<circle cx="10.5" cy="10.5" r="7.2"/><path d="m16 16 5.4 5.4"/>',
  moon:'<path d="M20.8 14a9 9 0 0 1-11-11A9.25 9.25 0 1 0 20.8 14Z"/>',

@@ -1,6 +1,8 @@
 // Public site serves read requests only. Owner identity stays on the editor origin.
 const host='BACKEND_ORIGIN';
 async function readPosts(url,ctx){
+ const list=['/api/posts','/api/feed'].includes(url.pathname);
+ const key=url.origin+'/edge/v4'+url.pathname;
  const headers={'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store'};
  try{
    const response=await fetch(host+url.pathname,{
@@ -9,16 +11,16 @@ async function readPosts(url,ctx){
    });
    if(response.headers.get('content-type')?.includes('application/json')&&[200,404].includes(response.status)){
      const result=new Response(response.body,{status:response.status,headers});
-     if(result.status===200&&url.pathname==='/api/posts'){
+     if(result.status===200&&list){
        const copy=new Response(result.clone().body,{headers:{'Cache-Control':'public,max-age=45','Content-Type':'application/json'}});
-       ctx.waitUntil(caches.default.put(url.origin+'/edge/feed-v3',copy).catch(()=>{}));
+       ctx.waitUntil(caches.default.put(key,copy).catch(()=>{}));
      }
      return result;
    }
    headers['X-Source-Status']=String(response.status);
  }catch{headers['X-Source-Status']='connection-error'}
- if(url.pathname==='/api/posts'){
-   const copy=await caches.default.match(url.origin+'/edge/feed-v3');
+ if(list){
+   const copy=await caches.default.match(key);
    if(copy)return new Response(copy.body,{headers});
  }
  return Response.redirect(host+url.pathname,307);
@@ -28,10 +30,10 @@ export default {
    const url=new URL(req.url);
    if(req.method!=='GET'&&req.method!=='HEAD')return new Response('Read only',{status:405});
    if(url.pathname==='/write'||url.pathname==='/write/')return Response.redirect(host+'/write',302);
-   if(url.pathname==='/api/posts'||/^\/api\/posts\/[a-f0-9-]{36}$/.test(url.pathname))return readPosts(url,ctx);
+   if(url.pathname==='/api/feed'||url.pathname==='/api/posts'||/^\/api\/posts\/[a-f0-9-]{36}$/.test(url.pathname))return readPosts(url,ctx);
    if(url.pathname.startsWith('/api/'))return new Response('Forbidden',{status:403});
    if(!/^\/(?:assets\/[^/]+|index.html|blog.js|theme.css|favicon.ico|robots.txt)?$/.test(url.pathname)){
-      const allowed=/^\/(about|archives|tags|posts\/[a-f0-9-]{36})\/?$/.test(url.pathname);
+      const allowed=/^\/(about|archives|categories|album|tags|posts\/[a-f0-9-]{36})\/?$/.test(url.pathname);
       if(!allowed)return new Response('页面已移除。',{status:404,headers:{'content-type':'text/plain;charset=utf-8'}});
       return env.ASSETS.fetch(new URL('/',url.origin));
    }

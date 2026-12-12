@@ -1,8 +1,9 @@
 import {DatabaseSync} from 'node:sqlite';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 export function localDb(file=':memory:'){
  const db=new DatabaseSync(file);
- db.exec(readFileSync(new URL('../drizzle/0000_posts.sql',import.meta.url),'utf8'));
+ const dir=new URL('../drizzle/',import.meta.url);
+ for(const migration of readdirSync(dir).filter(n=>n.endsWith('.sql')).sort())db.exec(readFileSync(new URL(migration,dir),'utf8'));
  function statement(sql){
    const s=db.prepare(sql);
    function bound(args){return {
