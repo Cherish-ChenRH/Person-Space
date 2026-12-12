@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS visits (
+  day TEXT PRIMARY KEY,
+  views INTEGER NOT NULL,
+  browsers INTEGER NOT NULL
+);

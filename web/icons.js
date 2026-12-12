@@ -1,6 +1,9 @@
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pic=n=>'/assets/'+n+'.webp';
 const svgs={
+ link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8"/>',
+ external:'<path d="M14 4h6v6M20 4 9 15M11 5H4v15h15v-7"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
  folder:'<path d="M2.5 6a2 2 0 0 1 2-2h5l2.5 3h7.5a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2zM3 10h18"/>',
  album:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.4"/><path d="m3 17 4-4 4 4 5-6 5 5"/>',
  music:'<path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="5.8" cy="18" rx="3.2" ry="2.6"/><ellipse cx="17.8" cy="16" rx="3.2" ry="2.6"/>',

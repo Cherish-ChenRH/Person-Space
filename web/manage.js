@@ -1,3 +1,4 @@
+import {tabBar,panes,station} from './station.js';
 import {esc,icon} from './icons.js';
 import {initial,categoriesFor,originalTracks,checkSettings} from './collection.js';
 export function setupCollection(listPosts,toast){
@@ -17,14 +18,14 @@ export function setupCollection(listPosts,toast){
    try{await read()}catch{toast('暂时无法读取设置，请稍后再试。');return}finally{open.disabled=false}
    const dialog=document.createElement('dialog');
    dialog.className='manage';
-   dialog.innerHTML=`<form><div class="dlghead"><h2>分类与歌单</h2><button type="button" data-act="close" aria-label="关闭">${icon('close')}</button></div>
-   <label for="pinned">常驻分类</label>
+   dialog.innerHTML=`<form><div class="dlghead"><h2>站点管理</h2><button type="button" data-act="close" aria-label="关闭">${icon('close')}</button></div>
+   ${tabBar}<section class="pref-pane" id="playlist"><label for="pinned">常驻分类</label>
    <p>每行一个，按顺序显示。已发布文章的分类会自动补充，移除常驻分类不会改变文章。</p>
    <textarea id="pinned" rows="4" placeholder="每行一个分类名"></textarea>
    <h3>音乐列表</h3><p>可添加你有权公开播放的 HTTPS 音频直链。访客点播放后才会加载音频。清空歌单可隐藏播放器。</p>
    <div class="tracks"></div>
    <div class="track-buttons"><button type="button" data-do="new">＋ 添加音乐</button><button type="button" data-do="restore">补回内置曲目</button></div>
-   <div class="save-pref"><small role="status">保存后访客刷新即可看到</small><button class="primary" type="submit">保存设置</button></div></form>`;
+   </section>${panes}<div class="save-pref"><small role="status">保存后访客刷新即可看到</small><button class="primary" type="submit">保存设置</button></div></form>`;
    document.body.append(dialog);
    const $=s=>dialog.querySelector(s), list=$('.tracks'), status=$('[role=status]');
    $('#pinned').value=config.categories.join('\n');
@@ -45,6 +46,7 @@ export function setupCollection(listPosts,toast){
      return {title:title.value.trim(),artist:artist.value.trim(),src:src.value.trim()};
    });
    function changed(){status.textContent='有未保存的修改'}
+   const readInfo=station(dialog,config,changed);
    dialog.oninput=changed;
    dialog.onclick=e=>{
      const button=e.target.closest('[data-do]');if(!button)return;
@@ -63,7 +65,7 @@ export function setupCollection(listPosts,toast){
    $('form').onsubmit=async e=>{
      e.preventDefault();
      if(dialog.hasAttribute('inert'))return;
-     const next={revision:config.revision,categories:$('#pinned').value.split('\n').map(v=>v.trim()).filter(Boolean),tracks:sources()};
+     const next={...readInfo(),revision:config.revision,categories:$('#pinned').value.split('\n').map(v=>v.trim()).filter(Boolean),tracks:sources()};
      const issue=checkSettings(next);
      if(issue){status.textContent=issue;return}
      dialog.inert=true;status.textContent='正在保存…';
@@ -71,7 +73,7 @@ export function setupCollection(listPosts,toast){
        const resp=await fetch('/api/desk/settings',{method:'POST',headers:{'Content-Type':'application/json','X-Writing':'1'},body:JSON.stringify(next)});
        const data=await resp.json();
        if(!resp.ok){status.textContent=data.error||'保存失败';return}
-       config=data;suggest();dialog.close();toast('分类和歌单已保存');
+       config=data;suggest();dialog.close();toast('站点设置已保存');
      }catch{status.textContent='保存失败，请检查连接并重试。'}finally{dialog.inert=false}
    };
    dialog.showModal();

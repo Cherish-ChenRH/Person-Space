@@ -5,7 +5,7 @@ const format=s=>Number.isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60))
 const base=location.hostname.endsWith('.chatgpt.site')?'https://seriouslywhat.cn':'';
 export function player({toast,pick}){
  const panel=document.createElement('section');
- panel.id='music';panel.setAttribute('aria-label','小窝音乐盒');
+ panel.id='music';panel.setAttribute('aria-label','音乐盒');
  const audio=new Audio();
  audio.preload='none';
  let tracks=[],index=0,mode=pick('repeat','list'),vol=Number(pick('volume','0.45'));
@@ -15,7 +15,7 @@ export function player({toast,pick}){
  const cover=t=>art[t.src]||'skyline';
  const action=(k,label,svg,cls='')=>`<button type="button" data-cmd="${k}" title="${label}" aria-label="${label}" class="${cls}">${i(svg)}</button>`;
  panel.innerHTML=`<div class="player-pop" hidden>
-  <div class="record-top"><span>${i('music')} 小窝音乐盒</span>${action('hide','收起歌单','down')}</div>
+  <div class="record-top"><span>${i('music')} 音乐盒</span>${action('hide','收起歌单','down')}</div>
   <div class="now"><span class="disc"><img alt=""></span><div><strong></strong><small></small></div></div>
   <div class="scrubber"><input type="range" aria-label="播放进度" min="0" max="1000" value="0" disabled><span>0:00</span><span>0:00</span></div>
   <div class="transport">${action('mode','列表循环','repeat')}${action('prev','上一首','prev')}${action('toggle','播放','play','big-play')}${action('next','下一首','next')}${action('mute','静音','volume')}</div>
@@ -66,7 +66,7 @@ export function player({toast,pick}){
    const t=tracks[index];if(!t)return;
    message.hidden=true;
    $('.mini b').textContent=$('.now strong').textContent=t.title;
-   $('.now small').textContent=t.artist||'小窝歌单';
+   $('.now small').textContent=t.artist||'Seriously What?';
    $('.disc img').src=$('.mini img').src='/assets/'+cover(t)+'.webp';
    $('.queue').innerHTML=tracks.map((t,n)=>`<button type="button" data-track="${n}" aria-current="${n===index}"><span>${String(n+1).padStart(2,'0')}</span><b>${esc(t.title)}</b><small>${esc(t.artist)}</small>${n===index?i('music'):''}</button>`).join('');
    status();tick();

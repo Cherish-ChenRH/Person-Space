@@ -1,7 +1,8 @@
+import {checkInfo,cleanInfo} from './public-info.js';
 export const originalTracks = [
-  {title:'月光下的猫',artist:'奶牛猫的小窝',src:'moonlit'},
-  {title:'白手套的小步舞',artist:'奶牛猫的小窝',src:'paws'},
-  {title:'窗边的晚风',artist:'奶牛猫的小窝',src:'window'}
+  {title:'月光下的猫',artist:'Seriously What?',src:'moonlit'},
+  {title:'白手套的小步舞',artist:'Seriously What?',src:'paws'},
+  {title:'窗边的晚风',artist:'Seriously What?',src:'window'}
 ];
 export const initial = {categories:['技术教程','排错复盘','学习笔记','日常随笔'],tracks:originalTracks,revision:0};
 export function categoriesFor(options,posts){
@@ -22,8 +23,8 @@ export function checkSettings(value){
       if(url.protocol!=='https:'||url.username||url.password||!/^https:\/\//i.test(t.src))throw Error();
     }catch{return '音频需要使用公开的 HTTPS 直链。'}
   }
-  return '';
+  return checkInfo(value);
 }
 export function normalized(value){
-  return {categories:value.categories.map(t=>t.trim()),tracks:value.tracks.map(t=>({title:t.title.trim(),artist:t.artist.trim(),src:t.src.trim()}))};
+  return {...cleanInfo(value),categories:value.categories.map(t=>t.trim()),tracks:value.tracks.map(t=>({title:t.title.trim(),artist:t.artist.trim(),src:t.src.trim()}))};
 }

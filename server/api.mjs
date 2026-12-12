@@ -1,3 +1,5 @@
+import {recordVisit,statistics} from './metrics.mjs';
+import {cleanInfo} from '../web/public-info.js';
 import {initial,checkSettings,normalized} from '../web/collection.js';
 async function config(db){
   const row=await db.prepare('SELECT config, revision FROM preferences WHERE id=1').first();
@@ -28,6 +30,7 @@ function validate(d){
 function unpack(r){return {id:r.id,revision:r.revision,updated:r.updated,published:!!r.live,changed:!!r.live&&r.working!==r.live,...JSON.parse(r.working)}}
 export async function api(req,env){
  const url=new URL(req.url),path=url.pathname,db=env.DB;
+ if(path==='/api/visit')return recordVisit(req,db);
  if((path==='/api/posts'||path==='/api/feed')&&req.method==='GET'){
   const {results}=await db.prepare("SELECT id,live FROM posts WHERE live IS NOT NULL ORDER BY json_extract(live,'$.publishedAt') DESC").all();
   const posts=results.map(r=>({id:r.id,...JSON.parse(r.live)}));
@@ -38,6 +41,7 @@ export async function api(req,env){
   return r?json({id:r.id,...JSON.parse(r.live)}):missing();
  }
  if(!isOwner(req,env))return error(403,'仅站主可以访问写作台。');
+ if(path==='/api/desk/statistics'&&req.method==='GET')return json(await statistics(db));
  const settings=path==='/api/desk/settings';
  if(path!=='/api/desk'&&!settings)return missing();
  if(settings&&req.method==='GET')return json(await config(db));
@@ -53,7 +57,7 @@ export async function api(req,env){
  if(settings){
    const issue=checkSettings(d);
    if(issue)return error(400,issue);
-   const next=normalized(d),encoded=JSON.stringify(next);
+   const next={...cleanInfo(await config(db)),...normalized(d)},encoded=JSON.stringify(next);
    const result=d.revision===0?
     await db.prepare('INSERT OR IGNORE INTO preferences(id,config,revision) VALUES (1,?,1)').bind(encoded).run():
     await db.prepare('UPDATE preferences SET config=?, revision=revision+1 WHERE id=1 AND revision=?').bind(encoded,d.revision).run();

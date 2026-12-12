@@ -1,7 +1,7 @@
 import {icon as i,esc} from './icons.js';
 import {categoriesFor} from './collection.js';
 const art=['desk','night','skyline','coast'];
-export const album=[['art','星空下的我们'],['skyline','暮色海岸'],['desk','猫咪书桌'],['night','深夜时分'],['coast','海边漫步'],['profile','白发与白手套']];
+export const album=[['starlight','星空下的我们'],['skyline','暮色海岸'],['desk','猫咪书桌'],['night','深夜时分'],['coast','海边漫步'],['portrait','白发与白手套']];
 export const categoryURL=name=>'/categories?name='+encodeURIComponent(name);
 export const tagged=name=>'/tags?name='+encodeURIComponent(name);
 export const currentName=()=>new URLSearchParams(location.search).get('name')||'';
@@ -27,12 +27,12 @@ export function categories({settings,posts,loading,error,rows,empty}){
  return '<section class="panel article collection">'+header+body+'</section>';
 }
 export function gallery(){
- return `<section class="panel article collection"><div class="section-title"><h1>${i('album')}小窝相册</h1><span>${album.length} 张插画</span></div>
+ return `<section class="panel article collection"><div class="section-title"><h1>${i('album')}插画相册</h1><span>${album.length} 张插画</span></div>
  <div class="album">${album.map(([src,title],n)=>`<button data-photo="${n}" type="button"><img alt="" src="/assets/${src}.webp"><b>${title}</b></button>`).join('')}</div></section>`;
 }
 export function lightbox(index,{modal,toast,set}){
  let n=index;
- const d=modal('小窝相册',`<img class="photo" alt=""><div class="photo-ops"><button data-dir="-1" aria-label="上一张">${i('prev')}</button><span></span><button data-dir="1" aria-label="下一张">${i('next')}</button><button class="primary">设为壁纸</button></div>`);
+ const d=modal('插画相册',`<img class="photo" alt=""><div class="photo-ops"><button data-dir="-1" aria-label="上一张">${i('prev')}</button><span></span><button data-dir="1" aria-label="下一张">${i('next')}</button><button class="primary">设为壁纸</button></div>`);
  d.className='lightbox';
  function update(delta){
    n=(n+album.length+delta)%album.length;

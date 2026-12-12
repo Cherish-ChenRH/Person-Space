@@ -61,11 +61,11 @@
 body:not(.writing) footer{padding-bottom:93px}
 .to-top{position:fixed;z-index:7;right:22px;bottom:24px;padding:3px;border-radius:50%;color:var(--accent);background:conic-gradient(var(--accent) var(--scrolled),#ffffff7a 0);box-shadow:var(--shade)}
 .to-top .i{background:var(--card);border-radius:50%;width:40px;height:40px;padding:8px}
-html[data-wall=art]{--paper:url(/assets/art.webp)}
+html:is([data-wall=starlight],[data-wall=art]){--paper:url(/assets/starlight.webp)}
 html[data-wall=desk]{--paper:url(/assets/desk.webp)}
 html[data-wall=coast]{--paper:url(/assets/coast.webp)}
 html[data-wall=night]{--paper:url(/assets/night.webp)}
-html[data-wall=profile]{--paper:url(/assets/profile.webp)}
+html:is([data-wall=portrait],[data-wall=profile]){--paper:url(/assets/portrait.webp)}
 body:before{background-image:linear-gradient(var(--mist),var(--mist)),var(--paper,url(/assets/skyline.webp))}
 .wallset{align-items:start;flex-direction:column;padding-bottom:0}
 .wallset div{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%}
