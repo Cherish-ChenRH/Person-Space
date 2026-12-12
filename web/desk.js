@@ -7,7 +7,7 @@ export async function desk({md,toast,btn,avatar,i}){
  const shell=$('#shell');
  document.body.classList.add('writing');
  let view='全部';
- const templatesBox=templates.map((t,n)=>`<button type="button" class="tpl tpl-${n}" data-tpl="${n}"><img src="/assets/${t.art==='gloves'?'mitten':t.art}.webp" alt=""><b>${t.name}</b><small>${t.sub}</small></button>`).join("");
+ const templatesBox=templates.map((t,n)=>`<button type="button" class="tpl tpl-${t.art}${t.starter?' starter':''}" data-tpl="${n}"><img src="/assets/${t.art==='gloves'?'mitten':t.art}.webp" alt=""><b>${t.name}</b><small>${t.sub}</small></button>`).join("");
  shell.innerHTML=`<header><div class="inner mast"><a href="/" class="brand">${i('paw')}站主写作台</a><div class="tools"><button type="button" id="manage">${i('settings')} 站点管理</button><a href="https://seriouslywhat.cn" target="_blank" rel="noopener">查看博客</a>${btn('theme',i('moon'),'切换明暗主题')}${avatar}</div></div></header><div class="inner layout" id="desk"><aside class="panel library"><div class="libhead"><h2>我的文章</h2><img src="/assets/mitten.webp" alt=""></div><button type="button" id="create" class="primary" disabled>${i('pen')} 写新文章</button><div class="library-tabs"><button class="current">全部</button><button>草稿</button><button>已发布</button></div><div id="shelf">正在读取…</div></aside><section class="panel editor"><form id="editor"><fieldset disabled>
  <div class="actions"><span id="status" role="status">连接中…</span><button type="button" id="focus" title="切换专注写作">专注</button><button type="button" id="toggle">预览</button><button type="button" id="draft">保存草稿</button><button type="button" class="primary" id="publish">发布</button></div>
  <div id="fields">
@@ -19,23 +19,27 @@ export async function desk({md,toast,btn,avatar,i}){
  <textarea name="body" maxlength="120000" placeholder="在这里开始写，或从上方选一个模板。" aria-label="Markdown 正文"></textarea></div>
  <div id="preview" hidden></div><div class="actions end"><span id="count"></span><button type="button" id="download">导出 Markdown</button><button id="withdraw" type="button" hidden>撤回发布</button></div>
  </fieldset></form></section></div>`;
- const suggest=setupCollection(()=>all,toast);
  const form=$('#editor'),fields=form.elements,body=fields.namedItem('body');
+ const suggest=setupCollection(()=>all,toast,category=>{
+   if(!selected&&!dirty)fields.namedItem('category').value=category;
+ });
  const keys=['title','category','tags','summary','cover','body'];
  function showList(){
   suggest();
   const items=all.filter(p=>view==='全部'||(view==='草稿'?(!p.published||p.changed):p.published));
   $('#shelf').innerHTML=items.map(p=>`<button data-id="${p.id}" class="book ${p.id===selected?.id?'chosen':''}"><b>${esc(p.title)}</b><span>${p.published?(p.changed?'已发布 · 另有草稿':'已发布'):'草稿'} · ${new Date(p.updated).toLocaleDateString('zh-CN')}</span></button>`).join('')||'<p>暂无'+(view==='全部'?'文章':view==='草稿'?'草稿':'已发布文章')+'</p>';
  }
+ function codeLanguage(){return /^(go|golang)$/i.test(fields.namedItem('category').value.trim())?'go':'js'}
  function applyTemplate(t){
    if(busy)return;
    const before=read();
-   if(Object.values(before).some(v=>v.trim())&&!confirm('使用模板会替换编辑器里的内容，已保存的版本不受影响。继续吗？'))return;
+   if((selected||keys.some(k=>k!=='category'&&before[k].trim()))&&!confirm('使用模板会替换编辑器里的内容，已保存的版本不受影响。继续吗？'))return;
    for(const key of keys)fields.namedItem(key).value='';
    fields.namedItem('title').value=t.title;
-   fields.namedItem('category').value=t.category;
+   fields.namedItem('category').value=t.starter?t.category:(before.category.trim()||t.category);
+   fields.namedItem('tags').value=t.tags||'';
    fields.namedItem('cover').value=t.art==='gloves'?'desk':t.art;
-   body.value=t.body.join('\n');
+   body.value=t.body.map(line=>line==='```js'?'```'+codeLanguage():line).join('\n');
    $('#templates').open=false;dirty=true;info();fields.namedItem('title').focus();fields.namedItem('title').select();
  }
  function read(){return Object.fromEntries(keys.map(k=>[k,fields.namedItem(k).value]))}
@@ -85,7 +89,8 @@ export async function desk({md,toast,btn,avatar,i}){
    if(b.dataset.tpl!=null)applyTemplate(templates[Number(b.dataset.tpl)]);
    if(b.dataset.id)choose(all.find(p=>p.id===b.dataset.id));
    if(b.dataset.fmt!=null){
-     const [pre,post,placeholder]=[['\n## ','','小标题'],['**','**','文字'],['\n> ','','引文'],['\n```js\n','\n```\n','代码'],['[','](https://)','链接文字'],['![','](https://)','图片描述']][+b.dataset.fmt];
+     const lang=codeLanguage();
+     const [pre,post,placeholder]=[['\n## ','','小标题'],['**','**','文字'],['\n> ','','引文'],['\n```'+lang+'\n','\n```\n','代码'],['[','](https://)','链接文字'],['![','](https://)','图片描述']][+b.dataset.fmt];
      const start=body.selectionStart,end=body.selectionEnd,s=body.value.slice(start,end)||placeholder;
      body.setRangeText(pre+s+post,start,end,'end');body.focus();body.setSelectionRange(start+pre.length,start+pre.length+s.length);dirty=true;info();
    }

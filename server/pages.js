@@ -2,7 +2,7 @@
 const host='BACKEND_ORIGIN';
 async function readPosts(url,ctx){
  const list=['/api/posts','/api/feed'].includes(url.pathname);
- const key=url.origin+'/edge/v6'+url.pathname;
+ const key=url.origin+'/edge/v7'+url.pathname;
  const headers={'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store'};
  try{
    const response=await fetch(host+url.pathname,{

@@ -1,11 +1,12 @@
 import {tabBar,panes,station} from './station.js';
 import {esc,icon} from './icons.js';
-import {initial,categoriesFor,checkSettings} from './collection.js';
-export function setupCollection(listPosts,toast){
+import {initial,categoriesFor,checkSettings,defaultCategory} from './collection.js';
+export function setupCollection(listPosts,toast,applyDefault){
  const open=document.querySelector('#manage');
  let config=initial;
  function suggest(){
    const options=categoriesFor(config,listPosts());
+   applyDefault(defaultCategory(config));
    document.querySelector('#categories').innerHTML=options.map(t=>'<option value="'+esc(t)+'"></option>').join('');
  }
  async function read(){

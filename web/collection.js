@@ -1,5 +1,6 @@
 import {checkInfo,cleanInfo} from './public-info.js';
-export const initial = {categories:['技术教程','排错复盘','学习笔记','日常随笔'],revision:0};
+export const initial = {categories:['Golang'],revision:0};
+export function defaultCategory(settings){return settings.categories[0]||'未分类'}
 export function categoriesFor(options,posts){
   return [...new Set([...options.categories,...posts.map(a=>a.category).filter(Boolean)])];
 }

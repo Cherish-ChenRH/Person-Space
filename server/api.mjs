@@ -1,6 +1,6 @@
 import {recordVisit,statistics} from './metrics.mjs';
 import {cleanInfo} from '../web/public-info.js';
-import {initial,checkSettings,normalized} from '../web/collection.js';
+import {initial,checkSettings,normalized,defaultCategory} from '../web/collection.js';
 async function config(db){
   const row=await db.prepare('SELECT config, revision FROM preferences WHERE id=1').first();
   return row?{...JSON.parse(row.config),revision:row.revision}:initial;
@@ -80,7 +80,7 @@ export async function api(req,env){
  let live=prev?.live??null,working=prev?.working;
  if(d.op==='withdraw')live=null;
  else {
-  working=JSON.stringify({title:d.title.trim(),body:d.body,tags:d.tags.trim(),category:d.category.trim()||'技术笔记',cover:d.cover.trim(),summary:d.summary.trim(),publishedAt:old?.publishedAt||(d.op==='publish'?now:null)});
+  working=JSON.stringify({title:d.title.trim(),body:d.body,tags:d.tags.trim(),category:d.category.trim()||defaultCategory(await config(db)),cover:d.cover.trim(),summary:d.summary.trim(),publishedAt:old?.publishedAt||(d.op==='publish'?now:null)});
   if(d.op==='publish')live=working;
  }
  if(prev){

@@ -19,10 +19,13 @@ export function categoryList(settings,posts,loading,compact=false){
 }
 export function categories({settings,posts,loading,error,rows,empty}){
  const name=currentName(),cards=categoryList(settings,posts,loading||error);
+ const topics=categoriesFor(settings,posts);
  const result=posts.filter(p=>p.category===name);
  const header=`<div class="section-title"><h1>${i('folder')}${name?esc(name):'文章分类'}</h1>
  ${name?'<a href="/categories">所有分类</a>':'<a href="/archives">时间归档</a>'}</div>`;
- const none=name?`<p class="vacant">这个分类里还没有公开文章。<a href="/categories">看看其他分类</a></p>`:'<p class="vacant">暂时还没有分类。</p>';
+ const none=!name?'<p class="vacant">暂时还没有分类。</p>':topics.includes(name)?
+   '<p class="vacant">这个分类里还没有公开文章。</p>':
+   '<p class="vacant">这个分类已不在列表里了。</p><div class="category-cards">'+cards+'</div>';
  const body=name?(loading||error?empty():rows(result)||none):`<div class="category-cards">${cards}</div>`+(error?empty():!cards&&!loading?none:'');
  return '<section class="panel article collection">'+header+body+'</section>';
 }

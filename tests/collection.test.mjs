@@ -14,6 +14,8 @@ test('Only owner can save category settings, concurrent edits fail safely',async
  const settings='/api/desk/settings';
  const feed=async()=>await (await call('/api/feed')).json();
  assert.deepEqual((await feed()).settings,{...initial,tracks:[]});
+ assert.deepEqual((await feed()).settings.categories,['Golang']);
+ assert.equal(categoryURL('Golang'),'/categories?name=Golang');
  const newConfig={categories:['C# 与 C++','笔记'],revision:0};
  for(const email of ['','visitor@example.invalid']){
    assert.equal((await call(settings,email)).status,403);
@@ -37,6 +39,22 @@ test('Only owner can save category settings, concurrent edits fail safely',async
  assert.deepEqual(categoriesFor(page.settings,page.posts),['C# 与 C++','笔记','私有分类']);
  assert.equal(new URL(base+categoryURL('C# 与 C++')).searchParams.get('name'),'C# 与 C++');
  assert.equal(new URL(base+tagged('Markdown & JS')).searchParams.get('name'),'Markdown & JS');
+});
+test('New notes use Golang until the owner changes the preferred category',async t=>{
+ const DB=localDb();t.after(()=>DB.close());
+ const env={DB,OWNER_EMAIL:'author@example.invalid'},base='https://blog.example.invalid';
+ const headers={'oai-authenticated-user-id':'writer','oai-authenticated-user-email':env.OWNER_EMAIL,origin:base,'X-Writing':'1','Content-Type':'application/json'};
+ const post=async(path,body)=>{
+   const response=await api(new Request(base+path,{method:'POST',headers,body:JSON.stringify(body)}),env);
+   assert.equal(response.status,200);
+   return response.json();
+ };
+ const draft={op:'save',title:'试写',body:'笔记',category:'',cover:'',summary:'',tags:''};
+ assert.equal((await post('/api/desk',draft)).category,'Golang');
+ await post('/api/desk/settings',{categories:['读书','Golang'],revision:0});
+ assert.equal((await post('/api/desk',draft)).category,'读书');
+ assert.equal((await post('/api/desk',{...draft,category:'摄影'})).category,'摄影');
+ assert.deepEqual((await (await api(new Request(base+'/api/feed'),env)).json()).posts,[]);
 });
 test('Retired audio stays private after a settings save',async t=>{
  const DB=localDb();t.after(()=>DB.close());

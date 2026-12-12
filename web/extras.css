@@ -41,6 +41,7 @@
 .section-title>span,.vacant{color:var(--muted)}
 .category-cards,.album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .category-cards a,.album button{border-radius:17px;height:clamp(140px,14vw,191px);display:flex;justify-content:space-between;align-items:end;position:relative;overflow:hidden;background:#20265c;padding:18px 20px;gap:10px}
+.category-cards a:only-child{grid-column:1/-1}
 .category-cards img,.album img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .55s}
 .category-cards a:hover img,.album button:not(:first-child,:last-child):hover img{transform:scale(1.085)}
 .category-cards a:after,.album button:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 18%,#11123735 48%,#080d39d9)}

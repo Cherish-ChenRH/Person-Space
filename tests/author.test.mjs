@@ -7,7 +7,9 @@ import {localDb} from '../server/localdb.mjs';
 test('Each writing template renders as Markdown and can be saved privately',async()=>{
  const db=localDb(),env={DB:db,OWNER_EMAIL:'author@example.invalid'};
  const base='https://blog.example.invalid',md=new MarkdownIt({html:false});
- assert.equal(templates.length,4);
+ assert.equal(templates.length,5);
+ assert.equal(templates[0].category,'Golang');
+ assert.match(md.render(templates[0].body.join('\n')),/class="language-go"/);
  for (const t of templates) {
   const body=t.body.join('\n');
   assert.ok(md.render(body).includes('<h2>'));
