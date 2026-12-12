@@ -15,21 +15,69 @@ function suite(t){
   headers:{'content-type':typeof body==='string'?'text/plain':'application/json','oai-authenticated-user-id':login?'local':'','oai-authenticated-user-email':login,origin,'x-writing':'1'},
   body:typeof body==='string'?body:JSON.stringify(body)}),{DB:db,OWNER_EMAIL:owner});
 }
-test('published links and timeline accept only owner edits and handle legacy settings',async t=>{
+test('Only the owner edits links and legacy manual entries stay off the publication timeline',async t=>{
  const call=suite(t),settings='/api/desk/settings';
  const conf={...initial,friends:[{name:'Hello & Co',url:'https://example.org/',note:'<em>blog</em>'}],events:[{day:'2026-12-12',title:'<初雪>',note:'冬天'}]};
  for(const who of ['','other@example.invalid'])assert.equal((await call(settings,who,conf)).status,403);
- for(const events of [[{day:'2026-02-30',title:'invalid',note:''}],[null]])assert.equal((await call(settings,owner,{...conf,events})).status,400);
  for(const url of ['javascript:alert(1)','http://insecure.invalid','https://x:y@example.invalid/'])assert.equal((await call(settings,owner,{...conf,friends:[{...conf.friends[0],url}]})).status,400);
  assert.equal((await call(settings,owner,conf)).status,200);
  assert.equal((await call(settings,owner,{...initial,revision:1})).status,200);
  const feed=await (await call('/api/feed')).json();
- assert.deepEqual(feed.settings.events,conf.events);assert.deepEqual(feed.settings.friends,conf.friends);
- assert.ok(friends(feed.settings).includes('&lt;em&gt;'));assert.ok(timeline(feed.settings,[],null).includes('&lt;初雪&gt;'));
- const events=timeline(feed.settings,[{id:'abc',category:'示例',title:'标题'}],null,()=> '2026-12-11');
- assert.ok(events.indexOf('初雪')<events.indexOf('标题'));
- assert.equal((await call(settings,owner,{...initial,revision:2,events:[],friends:[]})).status,200);
- assert.deepEqual((await (await call('/api/feed')).json()).settings.events,[]);
+ assert.equal(feed.settings.events,undefined);
+ assert.deepEqual(feed.settings.friends,conf.friends);
+ assert.ok(friends(feed.settings).includes('&lt;em&gt;'));
+ assert.ok(!timeline(feed.posts).includes('初雪'));
+ assert.equal((await call(settings,owner,{...initial,revision:2,friends:[]})).status,200);
+ assert.deepEqual((await (await call('/api/feed')).json()).settings.friends,[]);
+});
+test('Timeline shows Beijing time, groups by local year and sorts same-day posts by instant',()=>{
+ const html=timeline([
+  {id:'early',category:'Golang',title:'Hello <Go>',publishedAt:'2026-12-31T16:02:01Z'},
+  {id:'last-year',category:'Golang',title:'回顾',publishedAt:'2026-12-31T15:59:00Z'},
+  {id:'later',category:'Golang',title:'函数',publishedAt:'2026-12-31T19:45:00Z'},
+  {id:'draft',title:'草稿',publishedAt:null}
+ ]);
+ assert.match(html,/3 篇 · 北京时间/);
+ assert.ok(html.includes('Hello &lt;Go&gt;'));
+ assert.ok(html.includes('01 月 01 日 <strong>00:02</strong>'));
+ assert.ok(html.includes('12 月 31 日 <strong>23:59</strong>'));
+ assert.equal(html.match(/<h2>2027<\/h2>/g).length,1);
+ assert.ok(html.indexOf('03:45')<html.indexOf('00:02'));
+ assert.ok(html.indexOf('00:02')<html.indexOf('<h2>2026</h2>'));
+ assert.match(html,/href="\/posts\/early"/);
+ assert.ok(!html.includes('草稿'));
+});
+test('Only public posts enter the timeline, keeping the first timestamp through revisions and withdrawal',async t=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-12T02:00:00Z')});
+ const call=suite(t);
+ const update=async(article,op)=>{
+   const r=await call('/api/desk',owner,{...article,op});
+   assert.equal(r.status,200);
+   return r.json();
+ };
+ const read=async()=>timeline((await (await call('/api/feed')).json()).posts);
+ const d=await update({title:'第一篇',body:'Hello',category:'Golang',cover:'',summary:''},'save');
+ assert.equal(d.publishedAt,null);
+ assert.match(await read(),/还没有公开文章/);
+ t.mock.timers.tick(7200000);
+ const first=await update(d,'publish');
+ assert.equal(first.publishedAt,'2026-12-12T04:00:00.000Z');
+ assert.match(await read(),/12:00/);
+ t.mock.timers.tick(3600000);
+ const draft=await update({...first,title:'草稿修改'},'save');
+ assert.match(await read(),/第一篇/);
+ assert.doesNotMatch(await read(),/草稿修改/);
+ const edited=await update({...draft,title:'新版'},'publish');
+ assert.equal(edited.publishedAt,first.publishedAt);
+ assert.match(await read(),/新版/);
+ assert.equal((await read()).match(/class="moment"/g).length,1);
+ const hidden=await update(edited,'withdraw');
+ assert.match(await read(),/还没有公开文章/);
+ t.mock.timers.tick(86400000);
+ const saved=await update(hidden,'save');
+ const restored=await update(saved,'publish');
+ assert.equal(restored.publishedAt,first.publishedAt);
+ assert.match(await read(),/12 月 12 日 <strong>12:00/);
 });
 test('Daily visits are aggregate only and detailed stats are restricted to owner',async t=>{
  const call=suite(t),stats='/api/desk/statistics';

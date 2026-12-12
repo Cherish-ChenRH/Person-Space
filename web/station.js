@@ -10,8 +10,9 @@ export const panes=`
   <div class="records"></div><button type="button" class="add-info" data-add="friends">＋ 添加友链</button>
  </section>
  <section class="pref-pane" id="events" hidden>
-  <h3>个人时间轴</h3><p>这里写的片段保存后立即公开，按日期倒序排列。发布过的文章也会自动显示。</p>
-  <div class="records"></div><button type="button" class="add-info" data-add="events">＋ 添加记录</button>
+  <h3>文章发布时间</h3><p>文章首次发布时自动加入时间轴，按北京时间从新到旧排列。保存草稿和更新文章都不会改变首次发布时间。</p>
+  <p>撤回后，文章会从时间轴隐藏。再次发布时会回到原来的位置。</p>
+  <a href="https://seriouslywhat.cn/timeline" target="_blank" rel="noopener">查看时间轴</a>
  </section>
  <section class="pref-pane" id="traffic" hidden>
   <h3>最近七天</h3><div class="traffic-data" role="status"></div>
@@ -38,26 +39,25 @@ export function station(dialog,config,changed){
    dialog.querySelectorAll('.pref-pane').forEach(e=>e.hidden=e.id!==name);
    dialog.querySelectorAll('[data-panel]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.panel===name)));
    dialog.scrollTop=0;
-   $('.save-pref').hidden=name==='traffic';
+   $('.save-pref').hidden=name==='traffic'||name==='events';
    if(name==='traffic'&&!loaded)refresh();
  }
  const input=(key,label,n,data,type='text')=>`<label>${label}<input type="${type}" data-field="${key}" maxlength="${n}" value="${esc(data[key]||'')}" placeholder="${key==='url'?'https://':label}" ${key==='note'?'':'required'}></label>`;
- function append(name,record){
+ function append(record){
    const e=document.createElement('div');e.className='record-row';
-   const friend=name==='friends';
-   e.innerHTML=(friend?input('name','站名',40,record)+input('url','网站地址',600,record,'url'):input('day','日期',10,record,'date')+input('title','标题',70,record))+
-      input('note',friend?'简介（选填）':'内容（选填）',200,record)+
-      '<div class="row-ops">'+(friend?'<button type="button" data-row="up" title="上移">↑</button><button type="button" data-row="down" title="下移">↓</button>':'')+'<button type="button" data-row="remove">移除</button></div>';
-   $('#'+name+' .records').append(e);return e;
+   e.innerHTML=input('name','站名',40,record)+input('url','网站地址',600,record,'url')+
+     input('note','简介（选填）',200,record)+
+     '<div class="row-ops"><button type="button" data-row="up" title="上移">↑</button><button type="button" data-row="down" title="下移">↓</button><button type="button" data-row="remove">移除</button></div>';
+   $('#friends .records').append(e);return e;
  }
- for(const key of ['events','friends'])for(const record of config[key]||[])append(key,record);
+ for(const record of config.friends||[])append(record);
  dialog.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;
    const {panel,add,row}=b.dataset;
    if(panel)show(panel);
    if(b.hasAttribute('data-refresh'))refresh();
    if(add){
-     const entry=append(add,{day:new Date(Date.now()+28800000).toISOString().slice(0,10)});
+     const entry=append({});
      entry.querySelector('input').focus();changed();
    }
    if(row){
@@ -74,6 +74,6 @@ export function station(dialog,config,changed){
  },true);
  return ()=>{
    const read=name=>Array.from(dialog.querySelectorAll('#'+name+' .record-row'),el=>Object.fromEntries(Array.from(el.querySelectorAll('[data-field]'),field=>[field.dataset.field,field.value.trim()])));
-   return {friends:read('friends'),events:read('events')};
+   return {friends:read('friends')};
  };
 }

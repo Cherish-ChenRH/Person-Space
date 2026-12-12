@@ -41,7 +41,7 @@ body:not(.writing) footer{flex-wrap:wrap;padding-left:110px;padding-right:110px}
 .mini-buddy img{width:100%;display:block;background:#eeeaff}
 .portrait{display:inline-flex}
 .portrait:hover{transform:none}
-.panorama,.album button:first-child img,.album button:last-child img{animation:none;transition:none}
+.panorama{animation:none;transition:none}
 html:is([data-wall=mai-sky],[data-wall=mai-cat]) body:before{animation:none!important}
 
 .buddy-controls{position:absolute;right:0;top:-5px;opacity:0;transition:opacity .2s;z-index:2}
@@ -98,8 +98,18 @@ body:has(.speech:not([hidden])) .to-top{visibility:hidden}
 .moment:before{content:"";width:2px;position:absolute;left:18px;top:10px;height:100%;background:var(--line)}
 .moment:last-child:before{display:none}
 .moment>span{z-index:1;display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:var(--card);color:var(--accent);border:1px solid var(--line);box-shadow:0 3px 11px #19205f12}
-.moment h3{font-size:18px;margin:2px 0 0}
-.moment p{margin:2px 0 0;color:var(--muted);font-size:14px;white-space:pre-wrap}
+.moment>div{min-width:0;flex:1}
+.moment h3{font-size:18px;line-height:1.55;margin:5px 0 0;overflow-wrap:anywhere}
+.moment h3 a{color:var(--ink)}
+.moment h3 a:hover{text-decoration:underline;color:var(--accent)}
+.moment .when{display:flex;flex-wrap:wrap;gap:6px 13px;align-items:center}
+.moment time{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+.moment time strong{font-weight:600;color:var(--ink);margin-left:6px}
+.moment .when a{color:var(--accent);background:var(--tint);border-radius:10px;padding:2px 10px;font-size:14px;overflow-wrap:anywhere}
+.moment .when a:hover{text-decoration:underline}
+.chronicle h2:not(:first-child){margin-top:10px}
+.moment:has(+h2):before{display:none}
+@media(max-width:530px){.chronicle{padding:0}.moment{gap:10px}.moment .when{gap:4px 7px}.moment time{font-size:14px}.moment .when a{padding:2px 7px}.moment h3{font-size:17px}}
 .layout:has(article.article) aside{align-self:stretch}
 aside:has(.contents) .side{display:none}
 @media(max-width:760px){

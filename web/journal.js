@@ -1,4 +1,6 @@
 import {icon as i,esc} from './icons.js';
+import {beijingTime} from './published.js';
+import {categoryURL} from './browse.js';
 import {validLink} from './public-info.js';
 const publicName='Seriously What?';
 const friendInfo=publicName+'\nhttps://seriouslywhat.cn/\n技术笔记、生活随笔和一只奶牛猫。';
@@ -9,16 +11,21 @@ export function friends(settings,empty){
  ${empty?empty():items?'<div class="pals">'+items+'</div>':'<div class="empty blank"><img src="/assets/mitten.webp" alt="挥手的奶牛猫"><h3>这里还没有友链</h3><p>给下一位来串门的朋友留个座位。</p></div>'}
  <div class="our-link"><img src="/assets/mai-cat.webp" alt=""><div><b>Seriously What?</b><small>https://seriouslywhat.cn/</small></div><button class="primary" data-act="copy-blog">复制本站信息</button></div></section>`;
 }
-export function timeline(settings,posts,empty,stamp){
- const entries=[...(settings.events||[]),...posts.map(p=>({day:stamp(p),title:p.title,note:p.category,id:p.id}))].sort((a,b)=>b.day.localeCompare(a.day));
+export function timeline(posts,empty){
+ const published=posts.filter(p=>p.publishedAt&&Number.isFinite(Date.parse(p.publishedAt)))
+   .sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
  let year='';
- const items=entries.map(t=>{
-   const title=year!==t.day.slice(0,4)?'<h2>'+(year=t.day.slice(0,4))+'</h2>':'';
-   const text=t.id?`<a href="/posts/${t.id}">${esc(t.title)}</a>`:`<b>${esc(t.title)}</b>`;
-   return `${title}<div class="moment"><span>${i(t.id?'pen':'paw')}</span><div><time datetime="${esc(t.day)}">${esc(t.day.slice(5).replace('-',' 月 '))} 日</time><h3>${text}</h3>${t.note?'<p>'+esc(t.note)+'</p>':''}</div></div>`;
+ const items=published.map(p=>{
+   const stamp=beijingTime(p.publishedAt),current=stamp.slice(0,4);
+   const heading=year===current?'':'<h2>'+current+'</h2>';
+   year=current;
+   return `${heading}<div class="moment"><span>${i('pen')}</span><div>
+     <div class="when"><time datetime="${esc(p.publishedAt)}">${stamp.slice(5,7)} 月 ${stamp.slice(8,10)} 日 <strong>${stamp.slice(11)}</strong></time>
+     <a href="${categoryURL(p.category)}">${esc(p.category)}</a></div>
+     <h3><a href="/posts/${esc(p.id)}">${esc(p.title)}</a></h3></div></div>`;
  }).join('');
- return `<section class="panel article collection"><div class="section-title"><h1>${i('clock')}时间轴</h1><a href="/archives">文章归档</a></div>
- ${empty?empty():items?'<div class="chronicle">'+items+'</div>':'<div class="empty blank"><img alt="" src="/assets/mitten.webp"><h3>还没有留下足迹</h3><p>这里会按日期收录生活片段和公开文章。</p></div>'}</section>`;
+ return `<section class="panel article collection"><div class="section-title"><h1>${i('clock')}时间轴</h1><span>${empty?'':published.length+' 篇 · '}北京时间</span></div>
+ ${empty?empty():items?'<div class="chronicle">'+items+'</div>':'<div class="empty blank"><img src="/assets/mitten.webp" alt="举爪的奶牛猫"><h3>还没有公开文章</h3><p>第一篇文章发布后，这里会自动记下它的发布时间。</p></div>'}</section>`;
 }
 export async function copyBlog(toast,modal){
  try{await navigator.clipboard.writeText(friendInfo);toast('已复制站名、地址和简介')}catch{modal('本站信息','<textarea readonly rows="4">'+esc(friendInfo)+'</textarea>')}

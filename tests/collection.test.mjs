@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {api} from '../server/api.mjs';
 import {localDb} from '../server/localdb.mjs';
 import {initial,categoriesFor} from '../web/collection.js';
-import {categoryURL,tagged} from '../web/browse.js';
+import {categoryURL} from '../web/browse.js';
 import pages from '../server/pages.js';
 
 test('Only owner can save category settings, concurrent edits fail safely',async t=>{
@@ -38,7 +38,6 @@ test('Only owner can save category settings, concurrent edits fail safely',async
  const page=await feed();
  assert.deepEqual(categoriesFor(page.settings,page.posts),['C# 与 C++','笔记','私有分类']);
  assert.equal(new URL(base+categoryURL('C# 与 C++')).searchParams.get('name'),'C# 与 C++');
- assert.equal(new URL(base+tagged('Markdown & JS')).searchParams.get('name'),'Markdown & JS');
 });
 test('New notes use Golang until the owner changes the preferred category',async t=>{
  const DB=localDb();t.after(()=>DB.close());
@@ -72,7 +71,11 @@ test('Retired audio stays private after a settings save',async t=>{
 });
 test('Public URLs serve the blog on deep links but reject all editor requests',async()=>{
  const get=(path,method='GET')=>pages.fetch(new Request('https://seriouslywhat.cn'+path,{method}),{ASSETS:{fetch:url=>new Response(url.pathname)}},{});
- for(const path of ['/categories','/categories/?name=abc','/album','/album/','/tags?name=test'])assert.equal(await (await get(path)).text(),'/');
+ for(const path of ['/categories','/categories/?name=abc','/timeline'])assert.equal(await (await get(path)).text(),'/');
+ for(const [old,now] of [['/archives','/timeline'],['/archives/','/timeline'],['/tags?name=test','/categories'],['/album/','/']]){
+   const r=await get(old);
+   assert.equal(r.status,302);assert.equal(r.headers.get('location'),'https://seriouslywhat.cn'+now);
+ }
  assert.equal((await get('/assets/moonlit.mp3')).status,404);
  assert.equal((await get('/api/desk/settings')).status,403);
  assert.equal((await get('/api/desk/settings','POST')).status,405);

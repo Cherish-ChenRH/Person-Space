@@ -2,7 +2,7 @@
 const host='BACKEND_ORIGIN';
 async function readPosts(url,ctx){
  const list=['/api/posts','/api/feed'].includes(url.pathname);
- const key=url.origin+'/edge/v7'+url.pathname;
+ const key=url.origin+'/edge/v8'+url.pathname;
  const headers={'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store'};
  try{
    const response=await fetch(host+url.pathname,{
@@ -39,12 +39,17 @@ export default {
      }catch{return new Response(null,{status:503})}
    }
    if(req.method!=='GET'&&req.method!=='HEAD')return new Response('Read only',{status:405});
+   const oldPage=/^\/(archives|tags|album)\/?$/.exec(url.pathname);
+   if(oldPage){
+     const target={archives:'/timeline',tags:'/categories',album:'/'}[oldPage[1]];
+     return Response.redirect(url.origin+target,302);
+   }
    if(/\.mp3$/i.test(url.pathname))return new Response('Not found',{status:404});
    if(url.pathname==='/write'||url.pathname==='/write/')return Response.redirect(host+'/write',302);
    if(url.pathname==='/api/feed'||url.pathname==='/api/posts'||/^\/api\/posts\/[a-f0-9-]{36}$/.test(url.pathname))return readPosts(url,ctx);
    if(url.pathname.startsWith('/api/'))return new Response('Forbidden',{status:403});
    if(!/^\/(?:assets\/[^/]+|index.html|blog.js|theme.css|favicon.ico|robots.txt)?$/.test(url.pathname)){
-      const allowed=/^\/(about|archives|categories|album|tags|friends|timeline|posts\/[a-f0-9-]{36})\/?$/.test(url.pathname);
+      const allowed=/^\/(about|categories|friends|timeline|posts\/[a-f0-9-]{36})\/?$/.test(url.pathname);
       if(!allowed)return new Response('页面已移除。',{status:404,headers:{'content-type':'text/plain;charset=utf-8'}});
       return env.ASSETS.fetch(new URL('/',url.origin));
    }

@@ -48,7 +48,7 @@ export function scene({set,pick}){
    folded=false;unfolded=true;set('folded','off');size();button.focus({preventScroll:true});wave();
  };
  function wave(){
-   const greeting=location.pathname==='/album'?'喜欢哪一张？点开就能设成壁纸。':location.pathname==='/categories'?'选个分类，我帮你翻笔记。':'喵！今天也来摸摸我的白手套吗？';
+   const greeting=location.pathname==='/timeline'?'跟着猫爪，看看以前写的文章吧。':location.pathname==='/categories'?'选个分类，我帮你翻笔记。':'喵！今天也来摸摸我的白手套吗？';
    const lines=[greeting,'抬头看，今晚的星星像不像猫爪？','写累了就伸个懒腰，喵～','听见我脖子上的小铃铛了吗？','按 Ctrl + K 可以找文章哦。','再戳一下，就送你一朵小梅花！'];
    speech.textContent=lines[index++%lines.length];speech.hidden=false;
    clearTimeout(clearBubble);clearBubble=setTimeout(()=>speech.hidden=true,3600);

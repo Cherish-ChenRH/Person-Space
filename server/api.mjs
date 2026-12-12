@@ -22,7 +22,7 @@ function validate(d){
  if(!d||typeof d!=='object'||!['save','publish','withdraw'].includes(d.op))return '未知操作。';
  if(d.id!=null&&(!/^[a-f0-9-]{36}$/.test(d.id)||!Number.isInteger(d.revision)))return '文章或版本号无效。';
  if(d.op==='withdraw')return d.id?'':'请先选择要撤回的文章。';
- for(const [k,n] of Object.entries({title:100,body:120000,category:30,tags:160,summary:220,cover:600})){
+ for(const [k,n] of Object.entries({title:100,body:120000,category:30,summary:220,cover:600})){
     if(typeof d[k]!=='string'||d[k].length>n)return '请检查输入内容和字数。';
  }
  if(!d.title.trim())return '请先填写标题。';
@@ -64,6 +64,7 @@ export async function api(req,env){
    if(issue)return error(400,issue);
    const previous=await config(db);
    const next={...cleanInfo(previous),...normalized(d)};
+   if(Array.isArray(previous.events))next.events=previous.events;
    if(Array.isArray(previous.tracks))next.tracks=previous.tracks;
    const encoded=JSON.stringify(next);
    const result=d.revision===0?
@@ -77,10 +78,13 @@ export async function api(req,env){
  const prev=d.id?await db.prepare('SELECT * FROM posts WHERE id=?').bind(id).first():null;
  if(d.id&&!prev)return missing();
  const old=prev?.live?JSON.parse(prev.live):null;
+ const previousDraft=prev?JSON.parse(prev.working):null;
+ // Keep the original publication time through edits, withdrawal, draft saves and republication.
+ const publishedAt=old?.publishedAt||previousDraft?.publishedAt||(d.op==='publish'?now:null);
  let live=prev?.live??null,working=prev?.working;
  if(d.op==='withdraw')live=null;
  else {
-  working=JSON.stringify({title:d.title.trim(),body:d.body,tags:d.tags.trim(),category:d.category.trim()||defaultCategory(await config(db)),cover:d.cover.trim(),summary:d.summary.trim(),publishedAt:old?.publishedAt||(d.op==='publish'?now:null)});
+  working=JSON.stringify({title:d.title.trim(),body:d.body,tags:previousDraft?.tags||'',category:d.category.trim()||defaultCategory(await config(db)),cover:d.cover.trim(),summary:d.summary.trim(),publishedAt});
   if(d.op==='publish')live=working;
  }
  if(prev){

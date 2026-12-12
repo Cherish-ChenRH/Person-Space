@@ -1,5 +1,5 @@
 export const templates=[
- {name:'Golang 入门',starter:true,sub:'第 1 课 · 让奶牛猫打个招呼',art:'desk',title:"Golang 01 · 让奶牛猫打个招呼",category:'Golang',tags:'Go, 入门',body:[
+ {name:'Golang 入门',starter:true,sub:'第 1 课 · 让奶牛猫打个招呼',art:'desk',title:"Golang 01 · 让奶牛猫打个招呼",category:'Golang',body:[
   "## 先猜一猜",
   "",
   "这段代码里，哪一行决定了猫叫什么名字？哪一行让名字出现在屏幕上？",

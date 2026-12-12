@@ -10,6 +10,9 @@ const env={DB:localDb('.state/test.sqlite'),OWNER_EMAIL:'local@example.invalid'}
 http.createServer(async(req,res)=>{
  if(req.headers.host!==address){res.writeHead(403).end();return}
  const url=new URL(req.url,base);
+ const routes={'/archives':'/timeline','/tags':'/categories','/album':'/'};
+ const retired=routes[url.pathname.replace(/\/$/,'')];
+ if(retired){res.writeHead(302,{location:retired}).end();return}
  if(url.pathname.startsWith('/api/')){
    const raw=[];for await(const part of req)raw.push(part);
    const headers=new Headers(req.headers);

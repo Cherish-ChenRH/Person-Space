@@ -1,3 +1,4 @@
+import {beijingTime} from './published.js';
 import {setupCollection} from './manage.js';
 import {templates} from './templates.js';
 import {esc} from './icons.js';
@@ -13,7 +14,7 @@ export async function desk({md,toast,btn,avatar,i}){
  <div id="fields">
  <details id="templates" open><summary>${i('star')} 从模板开始</summary><div class="templates">${templatesBox}</div></details>
  <input name="title" maxlength="100" placeholder="输入文章标题…" required aria-label="文章标题" autocomplete="off">
- <div class="pair"><label>分类<input name="category" maxlength="30" placeholder="选择或新建分类" list="categories"><datalist id="categories"></datalist></label><label>标签<input name="tags" maxlength="160" placeholder="用逗号分隔"></label></div>
+ <div class="pair"><label>分类<input name="category" maxlength="30" placeholder="选择或新建分类" list="categories"><datalist id="categories"></datalist></label></div>
  <details><summary>摘要和封面</summary><label>文章摘要<input name="summary" maxlength="220" placeholder="留空时自动截取正文"></label><label>封面<input name="cover" maxlength="600" list="covers" placeholder="选择预设或粘贴 HTTPS 图片地址"><datalist id="covers"><option value="desk">书桌</option><option value="coast">海边</option><option value="night">夜晚</option></datalist></label></details>
  <div class="formats"><button type="button" data-fmt="0">标题</button><button type="button" data-fmt="1"><strong>粗体</strong></button><button type="button" data-fmt="2">引用</button><button type="button" data-fmt="3">代码块</button><button type="button" data-fmt="4">链接</button><button type="button" data-fmt="5">图片</button></div>
  <textarea name="body" maxlength="120000" placeholder="在这里开始写，或从上方选一个模板。" aria-label="Markdown 正文"></textarea></div>
@@ -23,11 +24,11 @@ export async function desk({md,toast,btn,avatar,i}){
  const suggest=setupCollection(()=>all,toast,category=>{
    if(!selected&&!dirty)fields.namedItem('category').value=category;
  });
- const keys=['title','category','tags','summary','cover','body'];
+ const keys=['title','category','summary','cover','body'];
  function showList(){
   suggest();
   const items=all.filter(p=>view==='全部'||(view==='草稿'?(!p.published||p.changed):p.published));
-  $('#shelf').innerHTML=items.map(p=>`<button data-id="${p.id}" class="book ${p.id===selected?.id?'chosen':''}"><b>${esc(p.title)}</b><span>${p.published?(p.changed?'已发布 · 另有草稿':'已发布'):'草稿'} · ${new Date(p.updated).toLocaleDateString('zh-CN')}</span></button>`).join('')||'<p>暂无'+(view==='全部'?'文章':view==='草稿'?'草稿':'已发布文章')+'</p>';
+  $('#shelf').innerHTML=items.map(p=>`<button data-id="${p.id}" class="book ${p.id===selected?.id?'chosen':''}"><b>${esc(p.title)}</b><span>${p.published?(p.changed?'已发布 · 另有草稿':'已发布'):'草稿'} · ${p.published?beijingTime(p.publishedAt):beijingTime(p.updated)}</span></button>`).join('')||'<p>暂无'+(view==='全部'?'文章':view==='草稿'?'草稿':'已发布文章')+'</p>';
  }
  function codeLanguage(){return /^(go|golang)$/i.test(fields.namedItem('category').value.trim())?'go':'js'}
  function applyTemplate(t){
@@ -37,7 +38,6 @@ export async function desk({md,toast,btn,avatar,i}){
    for(const key of keys)fields.namedItem(key).value='';
    fields.namedItem('title').value=t.title;
    fields.namedItem('category').value=t.starter?t.category:(before.category.trim()||t.category);
-   fields.namedItem('tags').value=t.tags||'';
    fields.namedItem('cover').value=t.art==='gloves'?'desk':t.art;
    body.value=t.body.map(line=>line==='```js'?'```'+codeLanguage():line).join('\n');
    $('#templates').open=false;dirty=true;info();fields.namedItem('title').focus();fields.namedItem('title').select();
@@ -68,7 +68,7 @@ export async function desk({md,toast,btn,avatar,i}){
    try{
     const resp=await fetch('/api/desk',{method:'POST',headers:{'Content-Type':'application/json','X-Writing':'1'},body:JSON.stringify({...d,op,id:selected?.id,revision:selected?.revision})});
     const result=await resp.json();if(!resp.ok)throw new Error(result.error||'保存失败');
-    all=[result,...all.filter(v=>v.id!==result.id)];selected=result;dirty=false;showList();toast(op==='publish'?'已发布':op==='save'?'已保存草稿':'已撤回，文章已转为草稿');
+    all=[result,...all.filter(v=>v.id!==result.id)];selected=result;dirty=false;showList();toast(op==='publish'?'已发布，可在时间轴查看':op==='save'?'已保存草稿':'已撤回，文章已转为草稿');
    }catch(e){toast(e.message||'连接失败，修改还在编辑器中。')}
    finally{busy=false;$('fieldset').disabled=false;info()}
  }
