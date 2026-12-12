@@ -4,7 +4,7 @@ import {extname} from 'node:path';
 const hosted=exists('.openai/hosting.json'), dir=hosted?'dist/client':'public';
 mkdir(dir,{recursive:true});cp('web/assets',dir+'/assets',{recursive:true});
 for(const f of ['index.html','robots.txt'])copy('web/'+f,dir+'/'+f);
-write(dir+'/theme.css',read('web/theme.css','utf8')+'\n'+read('web/mobile.css','utf8'));
+write(dir+'/theme.css',read('web/theme.css','utf8')+'\n'+read('web/mobile.css','utf8')+'\n'+read('web/night.css','utf8'));
 await build({entryPoints:['web/app.js'],bundle:true,outfile:dir+'/blog.js',minify:true,legalComments:'inline',target:'es2020'});
 if(hosted){
  const files={};
@@ -23,3 +23,4 @@ if(hosted){
  write(dir+'/_worker.js',read('server/pages.js','utf8').replace('BACKEND_ORIGIN',host));
 }
 console.log('Built '+dir);
+

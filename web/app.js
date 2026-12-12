@@ -20,7 +20,7 @@ const unique=arr=>[...new Set(arr)];
 const stamp=p=>new Date(p.publishedAt).toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
 const route=()=>location.pathname.replace(/\/+$/,'')||'/';
 const nav={'/':['home','首页'],'/archives':['archives','归档'],'/tags':['tag','标签'],'/about':['about','关于我']};
-const avatar='<img class="avatar" src="/assets/avatar.webp" alt="白发猫耳女生与奶牛猫">';
+const avatar='<img class="avatar" src="/assets/profile.webp" alt="白发猫耳女生与奶牛猫">';
 const btn=(act,inner,title,cl='')=>`<button type="button" class="${cl}" data-act="${act}" aria-label="${title}" title="${title}">${inner}</button>`;
 function toast(t){$('#notice').textContent=t;$('#notice').classList.add('visible');clearTimeout(nextToast);nextToast=setTimeout(()=>$('#notice').classList.remove('visible'),2300)}
 function head(){
@@ -32,7 +32,7 @@ function head(){
 }
 function banner(){
  const stars=Array.from({length:26},(_,n)=>`<i style="left:${(n*79)%54}%;top:${(n*n*7+4*n+5)%66}%;animation-delay:-${n/7}s"></i>`).join('');
- return `<div class="sky"><img class="panorama" src="/assets/banner.webp" fetchpriority="high" alt="星光下，白发猫耳女生抱着正开脸、戴白手套的奶牛猫"><div class="stars" aria-hidden="true">${stars}<b></b><b></b></div><div class="inner hero"><div><h1>Seriously What?</h1><p>写点代码，吸一口猫。 ${i('paw')}</p></div></div><svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="currentColor" opacity=".32" d="M0 24 Q180 -2 420 21 T920 21 T1440 19V48H0Z"/><path fill="currentColor" d="M0 29 Q200 54 495 28T960 28T1440 22V48H0Z"/></svg></div>`
+ return `<div class="sky"><img class="panorama" src="/assets/art.webp" fetchpriority="high" alt="星光下，白发猫耳女生抱着正开脸、戴白手套的奶牛猫"><div class="stars" aria-hidden="true">${stars}<b></b><b></b></div><div class="inner hero"><div><h1>Seriously What?</h1><p>写点代码，吸一口猫。 ${i('paw')}</p></div></div><svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="currentColor" opacity=".32" d="M0 24 Q180 -2 420 21 T920 21 T1440 19V48H0Z"/><path fill="currentColor" d="M0 29 Q200 54 495 28T960 28T1440 22V48H0Z"/></svg></div>`
 }
 function profile(){
  const numbers=[['文章',posts.length,'/archives'],['分类',unique(posts.map(p=>p.category)).length,'/tags'],['标签',unique(posts.flatMap(tags)).length,'/tags']];
@@ -44,7 +44,7 @@ function cloud(arr){return arr.map(t=>`<button type="button" class="chip ${filte
 function empty(){
  if(error)return `<div class="empty"><p>没能加载文章。</p>${btn('reload','重新加载','重新加载','primary')}</div>`;
  if(loading)return '<div class="empty"><span class="loader"></span>正在找笔记…</div>';
- return `<div class="empty">${btn('pet','<img src="/assets/kitty.webp" alt="探出两只白爪的奶牛猫">','摸摸我','kitten')}<h3>还没有文章</h3><p>第一篇笔记还在路上，先摸摸猫吧。</p></div>`;
+ return `<div class="empty">${btn('pet','<img src="/assets/gloves.webp" alt="探出两只白爪的奶牛猫">','摸摸我','kitten')}<h3>还没有文章</h3><p>第一篇笔记还在路上，先摸摸猫吧。</p></div>`;
 }
 function rows(arr){return arr.map(p=>`<a class="row" href="/posts/${p.id}"><time>${stamp(p)}</time><b>${esc(p.title)}</b><span>${esc(p.category)}</span></a>`).join('')}
 function feed(){
@@ -57,7 +57,7 @@ function feed(){
 function main(){
  const u=route();
  if(u==='/')return feed();
- if(u==='/about')return `<section class="panel article bio"><h1>关于我</h1><p>你好，欢迎来到 Seriously What? </p><p>这里用来放技术笔记、折腾代码时碰到的小问题，还有偶尔想记下来的日常。</p><h2>关于这只猫</h2><p>鼻梁上有一道白色的倒 V，两只前爪像戴了白手套。点一下它，看看它今天想说什么。</p>${btn('pet','<img src="/assets/kitty.webp" alt="奶牛猫">','摸摸猫','kitten')}</section>`;
+ if(u==='/about')return `<section class="panel article bio"><h1>关于我</h1><p>你好，欢迎来到 Seriously What? </p><p>这里用来放技术笔记、折腾代码时碰到的小问题，还有偶尔想记下来的日常。</p><h2>关于这只猫</h2><p>鼻梁上有一道白色的倒 V，两只前爪像戴了白手套。点一下它，看看它今天想说什么。</p>${btn('pet','<img src="/assets/gloves.webp" alt="奶牛猫">','摸摸猫','kitten')}</section>`;
  if(u==='/archives')return `<section class="panel article"><h1>文章归档</h1>${posts.length?unique(posts.map(p=>stamp(p).slice(0,4))).map(y=>'<h2>'+y+'</h2>'+rows(posts.filter(p=>stamp(p).startsWith(y)))).join(''):empty()}</section>`;
  if(u==='/tags')return `<section class="panel article"><h1>分类与标签</h1>${posts.length?cloud(unique(posts.flatMap(p=>[p.category,...tags(p)])))+rows(posts.filter(p=>!filter||p.category===filter||tags(p).includes(filter))):empty()}</section>`;
  const p=posts.find(v=>u==='/posts/'+v.id);
@@ -116,11 +116,11 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!writing&&!$('dialog')){e.preventDefault();search()}});
 async function load(){
   const sources=['/api/posts'];
- if(location.hostname==='seriouslywhat.cn')sources.push('https://seriouslywhat.valid-stork-5526.chatgpt.site/api/posts');
+ if(location.hostname==='seriouslywhat.cn')sources.unshift('https://seriouslywhat.valid-stork-5526.chatgpt.site/api/posts');
  error=true;
  for(const url of sources){
    try {
-     const result=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(8500),cache:'no-store'});
+     const result=await fetch(url,{credentials:'omit',signal:globalThis.AbortSignal?.timeout?.(7000),cache:'no-store'});
      if(!result.ok)continue;
      const data=await result.json();
      if(!Array.isArray(data))continue;
@@ -133,6 +133,11 @@ async function load(){
    $('aside').outerHTML=profile();$('#content').innerHTML=feed();
  }else fill();
 }
+const motes=document.createElement("div");motes.id="snow";motes.setAttribute("aria-hidden","true");
+motes.innerHTML=Array.from({length:27},(_,k)=>'<b style="left:'+((k*37+3)%100)+'%;animation-delay:-'+(k*.735)+'s;animation-duration:'+(9+k%7)+'s"></b>').join('');
+document.body.prepend(motes);
 if(writing){document.title='写作台 · Seriously What?';desk({md,toast,btn,avatar,i})}
 else {fill();load();window.addEventListener('popstate',()=>{filter='';go(route(),true)});window.addEventListener('pageshow',e=>{if(e.persisted)load()})}
+
+
 

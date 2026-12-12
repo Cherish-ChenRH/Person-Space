@@ -1,6 +1,6 @@
 // Public site serves read requests only. Owner identity stays on the editor origin.
 const host='BACKEND_ORIGIN';
-async function readPosts(url){
+async function readPosts(url,ctx){
  const headers={'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store'};
  try{
    const response=await fetch(host+url.pathname,{
@@ -8,18 +8,27 @@ async function readPosts(url){
      headers:{'Accept':'application/json','User-Agent':'SeriouslyWhatBlog/1.0 (+https://seriouslywhat.cn/)'}
    });
    if(response.headers.get('content-type')?.includes('application/json')&&[200,404].includes(response.status)){
-     return new Response(response.body,{status:response.status,headers});
+     const result=new Response(response.body,{status:response.status,headers});
+     if(result.status===200&&url.pathname==='/api/posts'){
+       const copy=new Response(result.clone().body,{headers:{'Cache-Control':'public,max-age=45','Content-Type':'application/json'}});
+       ctx.waitUntil(caches.default.put(url.origin+'/edge/feed-v3',copy).catch(()=>{}));
+     }
+     return result;
    }
    headers['X-Source-Status']=String(response.status);
  }catch{headers['X-Source-Status']='connection-error'}
- return Response.json({error:'暂时无法读取文章。'},{status:503,headers});
+ if(url.pathname==='/api/posts'){
+   const copy=await caches.default.match(url.origin+'/edge/feed-v3');
+   if(copy)return new Response(copy.body,{headers});
+ }
+ return Response.redirect(host+url.pathname,307);
 }
 export default {
- async fetch(req,env){
+ async fetch(req,env,ctx){
    const url=new URL(req.url);
    if(req.method!=='GET'&&req.method!=='HEAD')return new Response('Read only',{status:405});
    if(url.pathname==='/write'||url.pathname==='/write/')return Response.redirect(host+'/write',302);
-   if(url.pathname==='/api/posts'||/^\/api\/posts\/[a-f0-9-]{36}$/.test(url.pathname))return readPosts(url);
+   if(url.pathname==='/api/posts'||/^\/api\/posts\/[a-f0-9-]{36}$/.test(url.pathname))return readPosts(url,ctx);
    if(url.pathname.startsWith('/api/'))return new Response('Forbidden',{status:403});
    if(!/^\/(?:assets\/[^/]+|index.html|blog.js|theme.css|favicon.ico|robots.txt)?$/.test(url.pathname)){
       const allowed=/^\/(about|archives|tags|posts\/[a-f0-9-]{36})\/?$/.test(url.pathname);
