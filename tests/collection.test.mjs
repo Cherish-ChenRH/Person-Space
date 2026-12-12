@@ -14,7 +14,10 @@ test('Only owner can save category settings, concurrent edits fail safely',async
  const settings='/api/desk/settings';
  const feed=async()=>await (await call('/api/feed')).json();
  assert.deepEqual((await feed()).settings,{...initial,tracks:[]});
- assert.deepEqual((await feed()).settings.categories,['Golang']);
+ assert.deepEqual((await feed()).settings.categories,['Golang','LeetCode']);
+ assert.deepEqual((await (await call(settings,owner)).json()).categories,['Golang','LeetCode']);
+ assert.equal(categoryURL('LeetCode'),'/categories?name=LeetCode');
+ assert.deepEqual(categoriesFor(initial,[{category:'LeetCode'}]),['Golang','LeetCode']);
  assert.equal(categoryURL('Golang'),'/categories?name=Golang');
  const newConfig={categories:['C# 与 C++','笔记'],revision:0};
  for(const email of ['','visitor@example.invalid']){
@@ -50,6 +53,7 @@ test('New notes use Golang until the owner changes the preferred category',async
  };
  const draft={op:'save',title:'试写',body:'笔记',category:'',cover:'',summary:'',tags:''};
  assert.equal((await post('/api/desk',draft)).category,'Golang');
+ assert.equal((await post('/api/desk',{...draft,category:'LeetCode'})).category,'LeetCode');
  await post('/api/desk/settings',{categories:['读书','Golang'],revision:0});
  assert.equal((await post('/api/desk',draft)).category,'读书');
  assert.equal((await post('/api/desk',{...draft,category:'摄影'})).category,'摄影');

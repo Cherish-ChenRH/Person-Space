@@ -30,7 +30,7 @@ export async function desk({md,toast,btn,avatar,i}){
   const items=all.filter(p=>view==='全部'||(view==='草稿'?(!p.published||p.changed):p.published));
   $('#shelf').innerHTML=items.map(p=>`<button data-id="${p.id}" class="book ${p.id===selected?.id?'chosen':''}"><b>${esc(p.title)}</b><span>${p.published?(p.changed?'已发布 · 另有草稿':'已发布'):'草稿'} · ${p.published?beijingTime(p.publishedAt):beijingTime(p.updated)}</span></button>`).join('')||'<p>暂无'+(view==='全部'?'文章':view==='草稿'?'草稿':'已发布文章')+'</p>';
  }
- function codeLanguage(){return /^(go|golang)$/i.test(fields.namedItem('category').value.trim())?'go':'js'}
+ function codeLanguage(){return /^(go|golang|leetcode)$/i.test(fields.namedItem('category').value.trim())?'go':'js'}
  function applyTemplate(t){
    if(busy)return;
    const before=read();
