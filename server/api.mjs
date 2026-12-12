@@ -25,7 +25,7 @@ export async function api(req,env){
  const url=new URL(req.url),path=url.pathname,db=env.DB;
  if(path==='/api/posts'&&req.method==='GET'){
   const {results}=await db.prepare("SELECT id,live FROM posts WHERE live IS NOT NULL ORDER BY json_extract(live,'$.publishedAt') DESC").all();
-  return json(results.map(r=>({id:r.id,...JSON.parse(r.live)})));
+  return Response.json(results.map(r=>({id:r.id,...JSON.parse(r.live)})),{headers:{...common,'access-control-allow-origin':'https://seriouslywhat.cn'}});
  }
  if(path.startsWith('/api/posts/')&&req.method==='GET'){
   const r=await db.prepare('SELECT id,live FROM posts WHERE id=? AND live IS NOT NULL').bind(path.slice(11)).first();
@@ -61,3 +61,4 @@ export async function api(req,env){
  }
  return json(unpack({id,working,live,revision:(prev?.revision||0)+1,updated:now}));
 }
+

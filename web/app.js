@@ -115,7 +115,19 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!writing&&!$('dialog')){e.preventDefault();search()}});
 async function load(){
- try{const r=await fetch('/api/posts',{cache:'no-store'});if(!r.ok)throw Error();posts=await r.json();if(!Array.isArray(posts))throw Error();error=false}catch{posts=[];error=true}
+  const sources=['/api/posts'];
+ if(location.hostname==='seriouslywhat.cn')sources.push('https://seriouslywhat.valid-stork-5526.chatgpt.site/api/posts');
+ error=true;
+ for(const url of sources){
+   try {
+     const result=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(8500),cache:'no-store'});
+     if(!result.ok)continue;
+     const data=await result.json();
+     if(!Array.isArray(data))continue;
+     posts=data;error=false;break;
+   } catch { /* Try the public read endpoint from the visitor's browser. */ }
+ }
+ if(error)posts=[];
  loading=false;
  if(route()==='/'){
    $('aside').outerHTML=profile();$('#content').innerHTML=feed();
@@ -123,3 +135,4 @@ async function load(){
 }
 if(writing){document.title='写作台 · Seriously What?';desk({md,toast,btn,avatar,i})}
 else {fill();load();window.addEventListener('popstate',()=>{filter='';go(route(),true)});window.addEventListener('pageshow',e=>{if(e.persisted)load()})}
+

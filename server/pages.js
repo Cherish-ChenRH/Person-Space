@@ -1,17 +1,25 @@
-// Read-only public site. The editor always runs on the authentication provider's own origin.
+// Public site serves read requests only. Owner identity stays on the editor origin.
 const host='BACKEND_ORIGIN';
+async function readPosts(url){
+ const headers={'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store'};
+ try{
+   const response=await fetch(host+url.pathname,{
+     method:'GET',redirect:'manual',
+     headers:{'Accept':'application/json','User-Agent':'SeriouslyWhatBlog/1.0 (+https://seriouslywhat.cn/)'}
+   });
+   if(response.headers.get('content-type')?.includes('application/json')&&[200,404].includes(response.status)){
+     return new Response(response.body,{status:response.status,headers});
+   }
+   headers['X-Source-Status']=String(response.status);
+ }catch{headers['X-Source-Status']='connection-error'}
+ return Response.json({error:'暂时无法读取文章。'},{status:503,headers});
+}
 export default {
  async fetch(req,env){
    const url=new URL(req.url);
    if(req.method!=='GET'&&req.method!=='HEAD')return new Response('Read only',{status:405});
    if(url.pathname==='/write'||url.pathname==='/write/')return Response.redirect(host+'/write',302);
-   if(url.pathname==='/api/posts'||/^\/api\/posts\/[a-f0-9-]{36}$/.test(url.pathname)){
-     try{
-       const result=await fetch(host+url.pathname,{headers:{Accept:'application/json'},redirect:'manual',cache:'no-store'});
-       if(!result.headers.get('content-type')?.includes('application/json'))throw Error();
-       return new Response(result.body,{status:result.status,headers:{'content-type':'application/json','cache-control':'no-store'}});
-     }catch{return Response.json({error:'暂时无法读取文章。'},{status:503})}
-   }
+   if(url.pathname==='/api/posts'||/^\/api\/posts\/[a-f0-9-]{36}$/.test(url.pathname))return readPosts(url);
    if(url.pathname.startsWith('/api/'))return new Response('Forbidden',{status:403});
    if(!/^\/(?:assets\/[^/]+|index.html|blog.js|theme.css|favicon.ico|robots.txt)?$/.test(url.pathname)){
       const allowed=/^\/(about|archives|tags|posts\/[a-f0-9-]{36})\/?$/.test(url.pathname);
