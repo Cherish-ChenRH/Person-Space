@@ -8,6 +8,7 @@ import {beijingTime} from './published.js';
 import MarkdownIt from 'markdown-it';
 import {esc,icon as i,svgs} from './icons.js';
 import {desk} from './desk.js';
+import {coverImage,categoryRow} from './covers.js';
 import {articleStats,bindDiscussion,cardStats,discussion} from './discussion.js';
 import {openStudio} from './login.js';
 Object.assign(svgs,{
@@ -55,14 +56,13 @@ function empty(){
  if(loading)return '<div class="empty"><span class="loader"></span>正在找笔记…</div>';
  return `<div class="empty">${btn('pet','<img src="/assets/mitten.webp" alt="举起白手套打招呼的奶牛猫">','摸摸我','kitten')}<h3>还没有文章</h3><p>第一篇笔记还在路上，先摸摸猫吧。</p></div>`;
 }
-function rows(arr){return arr.map(p=>`<a class="row" href="/posts/${p.id}"><time>${stamp(p)}</time><b>${esc(p.title)}</b><span>${esc(p.category)}</span></a>`).join('')}
+function rows(arr,covers=false){return arr.map((p,n)=>covers?categoryRow(p,n,stamp(p)):`<a class="row" href="/posts/${p.id}"><time>${stamp(p)}</time><b>${esc(p.title)}</b><span>${esc(p.category)}</span></a>`).join('')}
 function feed(){
  const views=btn('list',i('list'),'列表视图',html.dataset.view==='list'?'on':'')+btn('grid',i('grid'),'网格视图',html.dataset.view==='grid'?'on':'');
  return `<div class="panel feed"><div class="feedhead"><h2>${i('paw')} 最新文章</h2><div class="switch">${views}</div></div>
  <div class="shortcuts"><a href="/categories" aria-label="浏览所有分类">${i('folder')} <span>分类</span></a>${categoriesFor(settings,posts).slice(0,6).map(t=>`<a href="${categoryURL(t)}">${esc(t)}</a>`).join('')}</div>
  ${posts.length?`<div class="cards">${posts.map((p,n)=>{
- const img=p.cover||['desk','coast','night'][n%3];
- return `<a class="postcard" href="/posts/${p.id}"><img alt="" loading="lazy" src="${/^https:\/\//.test(img)?esc(img):'/assets/'+esc(img)+'.webp'}"><div><span>${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.summary||p.body.replace(/[#*\x60>!_\[\]]/g,'').slice(0,96))}</p><div class="card-meta"><time>${i('date')} ${stamp(p)}</time>${cardStats(p)}</div></div></a>`}).join('')}</div>`:empty()}</div>`;
+ return `<a class="postcard" href="/posts/${p.id}">${coverImage(p,n)}<div><span>${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.summary||p.body.replace(/[#*\x60>!_\[\]]/g,'').slice(0,96))}</p><div class="card-meta"><time>${i('date')} ${stamp(p)}</time>${cardStats(p)}</div></div></a>`}).join('')}</div>`:empty()}</div>`;
 }
 function main(){
  const u=route();

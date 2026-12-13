@@ -114,3 +114,19 @@ body:before{background-image:linear-gradient(var(--mist),var(--mist)),var(--pape
  .mast .brand .i{display:none}
  .mast .tools .i{width:17px}
 }
+/* Keep the subjects visible in wide cards, grid tiles and compact chapter lists. */
+.cover-row{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cover-row:first-of-type{padding-top:0}
+.cover-row:last-child{border-bottom:0;padding-bottom:0}
+.cover-row img{width:100px;aspect-ratio:1.5;object-fit:cover;border-radius:10px;flex:none;background:var(--tint)}
+.cover-row b{display:block;line-height:1.55;font-size:17px;font-weight:600;color:var(--ink);transition:color .2s}
+.cover-row time{display:block;margin-top:4px;font-size:14px}
+.cover-row:hover b{color:var(--accent)}
+.postcard .chapter-cover,[data-view=grid] .postcard .chapter-cover{aspect-ratio:1.6;background:var(--tint)}
+@media(max-width:530px){
+ .cover-row{gap:12px;padding:13px 0}
+ .cover-row img{width:clamp(74px,23vw,98px)}
+ .cover-row b{font-size:15px;line-height:1.45}
+ .cover-row time{font-size:12px}
+ .postcard .chapter-cover{aspect-ratio:1.75}
+}

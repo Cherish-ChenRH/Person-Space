@@ -26,7 +26,7 @@ export function categories({settings,posts,loading,error,rows,empty}){
  const none=!name?'<p class="vacant">暂时还没有分类。</p>':topics.includes(name)?
    '<p class="vacant">这个分类里还没有公开文章。</p>':
    '<p class="vacant">这个分类已不在列表里了。</p><div class="category-cards">'+cards+'</div>';
- const body=name?(loading||error?empty():rows(result)||none):`<div class="category-cards">${cards}</div>`+(error?empty():!cards&&!loading?none:'');
+ const body=name?(loading||error?empty():rows(result,true)||none):`<div class="category-cards">${cards}</div>`+(error?empty():!cards&&!loading?none:'');
  const guide=result.find(isGuide);
  const path=guide?'<a class="show-path" href="/posts/'+esc(guide.id)+'">Golang 学习路径 · 阅读导读 <span>↗</span></a>':'';
  return '<section class="panel article collection">'+header+path+body+'</section>';
