@@ -1,43 +1,72 @@
 import {esc} from './icons.js';
 
-export function diagram(source){
- const rows=source.trim().split('\n').map(line=>{
-   const i=line.search(/[>|]/);
-   if(i<1)return null;
-   return {label:line.slice(0,i),flow:line[i]==='>',cells:line.slice(i+1).split('|')};
- });
- if(rows.length>12||rows.some(row=>!row||row.cells.length>10))return '';
- const width=s=>Array.from(s).reduce((n,c)=>n+(/[\x00-\x7f]/.test(c)?8.6:15),0);
- const lead=Math.ceil(Math.max(...rows.map(r=>width(r.label))))+38;
- const cell=Math.ceil(Math.max(46,...rows.flatMap(r=>r.cells.map(s=>width(s.replace(/^\*/,''))))))+20;
- const w=Math.max(396,lead+12+(cell+21)*Math.max(...rows.map(r=>r.cells.length)));
- if(w>1800)return '';
- const h=rows.length*52+24;
- let svg='<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(source.trim().replaceAll('*','').replaceAll('|','，').replaceAll('>',' → '))+'" viewBox="0 0 '+w+' '+h+'" style="min-width:'+Math.round(w*.74)+'px" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="15" text-anchor="middle">';
- svg+='<rect width="100%" height="100%" rx="16" fill="#f1f5ff"/>';
- rows.forEach(({label,flow,cells},j)=>{
-   const y=38+j*52, pitch=(w-lead-10)/cells.length;
-   svg+='<text x="'+lead/2+'" y="'+(y+5)+'" fill="#46558c" font-weight="600">'+esc(label)+'</text>';
-   cells.forEach((raw,i)=>{
-     const hit=raw.startsWith('*'), x=lead+i*pitch;
-     if(i&&flow)svg+='<path d="M'+(x-7)+' '+y+'h14l-4 -4m4 4l-4 4" stroke="#647cc8" fill="none" stroke-width="1.6"/>';
-     svg+='<rect x="'+(x+10)+'" y="'+(y-18)+'" width="'+(pitch-20)+'" height="36" rx="9" fill="'+(hit?'#d1f6eb':'white')+'" stroke="'+(hit?'#60b9a5':'#c9d6f3')+'"/><text x="'+(x+pitch/2)+'" y="'+(y+5)+'" fill="'+(hit?'#08634e':'#263c66')+'" font-weight="'+(hit?700:500)+'">'+esc(hit?raw.slice(1):raw)+'</text>';
-   });
- });
- return svg+'</svg>';
-}
+import {figure,animateFigures} from './figures.js';
+export {diagram} from './figures.js';
 
 export function installLessons(md){
  const fallback=md.renderer.rules.fence;
  md.renderer.rules.fence=(tokens,i,...args)=>{
    const t=tokens[i];
    if(t.info.trim()==='go-diagram'){
-     const svg=diagram(t.content);
-     if(svg)return '<figure class="gofig" tabindex="0">'+svg+'</figure>\n';
+     const content=figure(t.content);
+     if(content)return content+'\n';
    }
    return fallback(tokens,i,...args);
  };
  return md;
+}
+
+// Highlight only plain source text, never server-provided HTML.
+const tokens=/\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\x60[^\x60]*\x60|\b(?:break|case|chan|const|continue|default|defer|else|fallthrough|for|func|go|goto|if|import|interface|map|package|range|return|select|struct|switch|type|var)\b|\b(?:true|false|nil|iota|0[xX][\da-fA-F_]+|\d[\d_]*(?:\.\d+)?)\b|\b[A-Za-z_]\w*(?=\()|\b(?:any|bool|byte|comparable|error|float32|float64|int|int32|int64|rune|string|uint|uint64)\b/g;
+export function goMarkup(src){
+ if(src.length>20000)return esc(src);
+ let html='',pos=0;
+ for(const m of src.matchAll(tokens)){
+   const word=m[0];
+   const style=word[0]==='/'?'comment':/^[\x60'"]/.test(word)?'string':
+     /^(?:\d|nil$|true$|false$|iota$)/.test(word)?'number':
+     /^(?:any|bool|byte|comparable|error|float32|float64|int|int32|int64|rune|string|uint|uint64)$/.test(word)?'type':
+     src[m.index+word.length]==='('?'call':'keyword';
+   html+=esc(src.slice(pos,m.index))+'<span class="tok-'+style+'">'+esc(word)+'</span>';
+   pos=m.index+word.length;
+ }
+ return html+esc(src.slice(pos));
+}
+
+function decorateNote(prose){
+ if(!prose.querySelector('.gofig')||!prose.querySelector('code.language-go'))return;
+ prose.classList.add('go-note');
+ const h=prose.parentElement.querySelector('h1');
+ const title=/^(Go \d{2}) · (.+?)｜(.+)$/.exec(h?.textContent);
+ if(title){
+   h.classList.add('go-heading');
+   h.innerHTML='<span class="chapter-id"><b>'+esc(title[1])+'</b>'+esc(title[2])+'</span>'+esc(title[3]);
+ }
+ const start=prose.querySelector('h2:first-child');
+ if(start?.textContent==='学习目的'&&start.nextElementSibling?.matches('p')){
+   const aim=document.createElement('section');
+   aim.className='go-aim';
+   const goal=start.nextElementSibling;
+   start.before(aim);aim.append(start,goal);
+ }
+ for(const heading of prose.querySelectorAll('h2')){
+   if(heading.textContent==='参考资料')heading.nextElementSibling?.classList.add('go-sources');
+ }
+ for(const quote of prose.querySelectorAll('blockquote')){
+   const label=quote.querySelector('p:first-child > strong:first-child');
+   if(!label)continue;
+   const kind={'易错点':'warning','版本说明':'version','记住':'key','使用建议':'key','排查建议':'key'}[label.textContent];
+   if(!kind)continue;
+   quote.classList.add('go-tip','tip-'+kind);
+   const shape=kind==='warning'?'<path d="M10 2.5L1.8 17h16.4L10 2.5ZM10 8v3.4M10 14v.2"/>':'<circle cx="10" cy="10" r="7.6"/><path d="M10 9v5m0-8v.3"/>';
+   label.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+shape+'</svg>');
+ }
+ for(const p of prose.querySelectorAll('p')){
+   if(p.textContent==='预期输出'&&p.nextElementSibling?.matches('pre')){
+     p.className='output-label';
+     p.nextElementSibling.classList.add('output-example');
+   }
+ }
 }
 
 let wasm;
@@ -51,6 +80,8 @@ async function loadRuntime(){
 }
 
 export function wireLabs(area){
+ area.querySelectorAll('.prose').forEach(decorateNote);
+ animateFigures(area);
  for(const link of area.querySelectorAll('.prose a[href^="https://"]')){
    if(link.closest('.prose').querySelector('.gofig')){
      link.target='_blank';link.rel='noopener noreferrer';
@@ -72,6 +103,23 @@ export function wireLabs(area){
    const [reset,copy,run]=box.querySelectorAll('button');
    const field=box.querySelector('textarea'),result=box.querySelector('output');
    field.rows=Math.min(22,source.split('\n').length+1);field.value=source;
+   const viewport=document.createElement('div');
+   viewport.className='lab-edit';
+   const painted=document.createElement('div');
+   painted.setAttribute('aria-hidden','true');painted.className='lab-painted';
+   field.before(viewport);viewport.append(painted,field);
+   const syncScroll=()=>{
+     painted.style.width=field.clientWidth+'px';painted.style.height=field.clientHeight+'px';
+     painted.scrollTop=field.scrollTop;painted.scrollLeft=field.scrollLeft;
+   };
+   const color=()=>{
+     painted.innerHTML=goMarkup(field.value)+'\n';
+     syncScroll();
+   };
+   color();
+   field.addEventListener('input',color);
+   field.addEventListener('scroll',syncScroll);
+   new ResizeObserver(syncScroll).observe(field);
    box.addEventListener('input',e=>e.stopPropagation());
    let job;
    function finish(message,issue=false){
@@ -79,7 +127,7 @@ export function wireLabs(area){
      result.hidden=false;result.textContent=message;result.classList.toggle('issue',issue);
      run.textContent='▶ 运行';field.readOnly=false;
    }
-   reset.onclick=()=>{finish('');field.value=source;result.hidden=true;field.scrollTop=field.scrollLeft=0};
+   reset.onclick=()=>{finish('');field.value=source;result.hidden=true;field.scrollTop=field.scrollLeft=0;color()};
    copy.onclick=async()=>{
      try{await navigator.clipboard.writeText(field.value);copy.textContent='已复制'}
      catch{field.focus();field.select();copy.textContent='请手动复制'}

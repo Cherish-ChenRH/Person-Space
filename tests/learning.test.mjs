@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {gunzipSync} from 'node:zlib';
 import {readFileSync} from 'node:fs';
 import MarkdownIt from 'markdown-it';
-import {installLessons} from '../web/learning.js';
+import {installLessons,goMarkup} from '../web/learning.js';
 import {lesson,isGuide,stages,requires,edgesFor} from '../web/path.js';
 import '../web/assets/go-wasm.js';
 
@@ -38,6 +38,24 @@ test('diagrams escape attributes and cell contents, ordinary fences are untouche
  assert.match(result,/language-go/);
  assert.match(result,/1 &lt; 2/);
  assert.doesNotMatch(md.render('~~~go-diagram\ninvalid\n~~~'),/<svg/);
+});
+test('timeline output stays paired with its step and text cannot inject markup',()=>{
+ const md=installLessons(new MarkdownIt({html:false}));
+ const html=md.render('~~~go-diagram\n@steps <test>\nA>甲|乙\nB|one|<img>\n~~~');
+ assert.match(html,/&lt;test&gt;/);
+ assert.match(html,/<b>甲<\/b><small>one/);
+ assert.match(html,/<b>乙<\/b><small>&lt;img&gt;/);
+ assert.doesNotMatch(html,/<img>/);
+ assert.match(md.render('~~~go-diagram\n@steps title\nA>1|2\nB|3\n~~~'),/language-go-diagram/);
+});
+test('syntax coloring preserves whitespace and escapes source text',()=>{
+ const source='package main\n\t// 示例\nfmt.Println("<tag>&")';
+ const html=goMarkup(source);
+ assert.match(html,/tok-keyword/);
+ assert.match(html,/tok-string/);
+ assert.match(html,/tok-comment/);
+ assert.doesNotMatch(html,/<tag>/);
+ assert.equal(html.replace(/<[^>]+>/g,''),source.replace('"<tag>&"','&quot;&lt;tag&gt;&amp;&quot;'));
 });
 test('bundled interpreter snapshots deferred parameters and rejects unlisted imports',async()=>{
  const wasm=await WebAssembly.compile(gunzipSync(readFileSync(new URL('../web/assets/golab-v2.bin',import.meta.url))));

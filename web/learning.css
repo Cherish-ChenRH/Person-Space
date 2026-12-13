@@ -78,9 +78,6 @@ dialog.course[open]{
 .adjacent{padding-top:24px;margin-top:24px;border-top:1px solid var(--line)}
 .goanswer{padding:10px 16px;background:var(--tint);border-radius:12px}
 .goanswer summary{font-size:15px;color:var(--accent);font-weight:600}
-.gofig{margin:20px 0;overflow-x:auto;border-radius:16px;background:#f1f5ff}
-.gofig svg{display:block;width:100%;max-width:625px;margin:auto}
-[data-theme=dark] .gofig{filter:invert(.88) hue-rotate(180deg)}
 .golab{background:#142038;color:#e1ecff;border-radius:14px;overflow:hidden;line-height:1.6;margin:16px 0}
 .labbar{background:#1f3051;gap:4px;padding:9px 12px}
 .labbar strong{color:#acc9ff;font:600 15px Consolas,monospace;margin:0 auto 0 5px}
@@ -127,4 +124,144 @@ dialog.course[open]{
  .labbar{padding:7px}
  .labbar button{font-size:13px;padding:6px}
  .golab textarea,.editor .golab textarea{font-size:14px;padding:12px}
+}
+/* Keep the editor, the chapter reader and the public article on the same type scale. */
+.go-note,.go-heading{
+ --note-blue:color-mix(in srgb,var(--accent) 69%,var(--ink));
+ --note-ink:color-mix(in srgb,var(--ink) 90%,var(--muted));
+}
+#preview:has(.go-note){max-width:816px;margin-inline:auto;padding-top:26px}
+#preview .go-heading,.article .go-heading,.reading-note .go-heading{
+ margin:0 0 20px;font-size:clamp(25px,2.35vw,33px);font-weight:730;line-height:1.42;letter-spacing:-.02em;
+ text-wrap:pretty
+}
+.chapter-id{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;letter-spacing:.025em;margin-bottom:8px;font-weight:600}
+.chapter-id b{font:700 15px/1.35 Consolas,monospace;color:var(--note-blue);letter-spacing:.02em}
+.chapter-id b:after{display:inline-block;content:"";background:currentColor;opacity:.38;width:1px;height:13px;vertical-align:-1px;margin-left:10px}
+.prose.go-note{font-size:16.5px;color:var(--note-ink);line-height:1.88;overflow-wrap:anywhere}
+.prose.go-note p{margin:12px 0;line-height:1.92}
+.prose.go-note :is(p,li,figcaption,td)>strong{color:var(--ink);font-weight:700}
+.prose.go-note .labbar strong{color:#c6d9ff}
+.prose.go-note h2{
+ display:flex;align-items:center;color:var(--ink);gap:10px;line-height:1.45;
+ font-size:21px;font-weight:700;letter-spacing:.005em;margin:32px 0 12px
+}
+.prose.go-note h2:before{content:"";display:inline-block;background:var(--accent);width:4px;height:18px;border-radius:4px;flex:none}
+.prose.go-note h3{color:var(--ink);font-size:18px;line-height:1.5;font-weight:680;margin:22px 0 8px}
+.prose.go-note :not(pre)>code{
+ color:var(--note-blue);background:color-mix(in srgb,var(--accent) 7%,var(--card));
+ border-radius:5px;padding:.08em .29em;font:500 .93em/1.6 Consolas,monospace;box-decoration-break:clone;
+ -webkit-box-decoration-break:clone
+}
+.prose.go-note strong code{font-weight:700}
+.prose.go-note .go-aim{display:flex;gap:14px;align-items:baseline;margin:16px 0 22px;padding:13px 16px;background:color-mix(in srgb,var(--accent) 7%,var(--card));border-radius:12px}
+.prose.go-note .go-aim h2{margin:0;flex:none;font-size:15px;color:var(--note-blue);letter-spacing:.02em}
+.prose.go-note .go-aim h2:before{display:none}
+.prose.go-note .go-aim p{font-size:15.5px;line-height:1.72;margin:0}
+.go-note .go-aim+h2{margin-top:24px}
+.go-note ul,.go-note ol:not(.step-line){padding-inline-start:1.6em}
+.go-note li::marker{color:var(--note-blue);font-weight:650}
+.go-note li+li{margin-top:7px}
+.go-note a:hover{text-decoration:underline;text-underline-offset:3px}
+.go-note .go-sources{font-size:15px}
+.go-note .go-sources a{color:var(--note-blue)}
+.go-note table{max-width:100%;border-collapse:separate;border-spacing:0;font-size:15px;line-height:1.7;margin:18px 0}
+.prose.go-note th,.prose.go-note td{border:0;border-bottom:1px solid var(--line);min-width:88px;text-align:left;vertical-align:top;padding:11px 14px}
+.prose.go-note th{background:var(--tint);color:var(--ink)}
+.prose.go-note td:first-child{font-weight:600}
+.prose.go-note blockquote.go-tip{
+ --flag:#187366;--back:#ecfaf6;--border:#48b299;
+ margin:22px 0;padding:13px 18px 13px 16px;
+ background:var(--back);border:0;border-inline-start:3px solid var(--border);border-radius:0 10px 10px 0
+}
+.prose.go-note blockquote.tip-warning{--flag:#99520d;--back:#fff7e9;--border:#e7a13c}
+.prose.go-note blockquote.tip-version{--flag:var(--note-blue);--back:var(--tint);--border:var(--accent)}
+[data-theme=dark] .prose.go-note blockquote.tip-key{--flag:#86ead4;--back:#143637}
+[data-theme=dark] .prose.go-note blockquote.tip-warning{--flag:#ffcb82;--back:#392f25}
+.prose.go-note .go-tip p{font-size:15.5px;line-height:1.8;margin:0}
+.prose.go-note .go-tip p>strong:first-child{display:inline-flex;gap:5px;align-items:center;color:var(--flag);margin-inline-end:7px;vertical-align:bottom}
+.prose.go-note .go-tip p>strong svg{flex:none}
+.prose.go-note .go-tip code{background:transparent;padding-inline:.08em}
+.prose.go-note .output-label{font-size:15px;margin:20px 0 7px}
+.prose.go-note pre.output-example{padding:14px 68px 14px 17px;margin:0 0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px/1.65 Consolas,monospace}
+.prose.go-note pre.output-example button{color:var(--note-blue);top:14px}
+.gofig{
+ --chart-ink:var(--ink);--chart-sub:var(--muted);--chart-line:var(--line);
+ --chart-accent:var(--accent);--chart-strong:var(--note-blue,var(--accent));
+ --chart-tint:color-mix(in srgb,var(--accent) 14%,var(--card));
+ --chart-quiet:color-mix(in srgb,var(--accent) 5%,var(--card));
+ background:var(--card);border-radius:16px;border:1px solid var(--line);
+ margin:24px 0;padding:17px 20px 13px;overflow:hidden
+}
+.gofig figcaption{display:flex;align-items:center;gap:9px;font-size:15px;line-height:1.6;color:var(--ink);margin:0 0 10px}
+.gofig figcaption svg{width:19px;height:19px;color:var(--accent);flex:none}
+.gofig figcaption button{
+ color:var(--note-blue,var(--accent));margin-left:auto;font-size:13px;font-weight:600;
+ white-space:nowrap;padding:4px 10px;border-radius:8px;background:var(--chart-quiet)
+}
+.gofig figcaption button:hover{background:var(--chart-tint)}
+.figure-scroll{overflow:auto}
+.figure-scroll>div{margin:0 auto}
+.figure-scroll svg{display:block;width:100%;max-width:none;height:auto}
+.fig-steps{background:linear-gradient(165deg,var(--card) 40%,var(--chart-quiet) 140%)}
+.gofig .step-line{margin:14px 0 9px;display:flex;padding:0;list-style:none;text-align:center;isolation:isolate}
+.gofig .step-line li{flex:1;margin:0;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative;line-height:1.55}
+.step-line li+li:before,.step-line li+li:after{content:"";position:absolute;top:16px;background:color-mix(in srgb,var(--accent) 37%,var(--card))}
+.step-line li+li:before{height:2px;width:calc(100% - 58px);right:calc(50% + 29px)}
+.step-line li+li:after{width:7px;height:7px;border-right:2px solid var(--chart-accent);border-top:2px solid var(--chart-accent);top:13.5px;right:calc(50% + 29px);background:transparent;transform:rotate(45deg)}
+.step-line span{display:grid;place-content:center;width:34px;height:34px;line-height:1;font:700 16px/1 Consolas,monospace;color:var(--note-blue);border-radius:50%;background:var(--chart-tint)}
+.step-line b{margin:10px 0 4px;font-weight:650;letter-spacing:.01em;color:var(--ink);font-size:16px}
+.step-line small{color:var(--muted);font-size:14px}
+.step-line li[data-now=active] span{background:var(--accent);color:var(--card);box-shadow:0 0 0 5px var(--chart-tint)}
+.step-line li[data-now=active] b,.step-line li[data-now=active] small{color:var(--note-blue)}
+.step-line li[data-now=next] b,.step-line li[data-now=next] small{opacity:.6}
+@media(prefers-reduced-motion:no-preference){html[data-motion=on] .step-line li>*{transition:color .25s,opacity .25s,box-shadow .25s,background .25s}}
+@media(max-width:600px){
+ .prose.go-note{font-size:16px}
+ .prose.go-note p{line-height:1.83}
+ .prose.go-note h2{font-size:19px;margin-top:26px}
+ .prose.go-note .go-aim{display:block;padding:12px 14px}
+ .prose.go-note .go-aim h2{margin-bottom:4px}
+ .prose.go-note .go-tip p,.prose.go-note .go-aim p{font-size:15px}
+ .gofig{padding:13px 12px 10px;border-radius:12px;margin:19px 0}
+ .gofig figcaption{gap:6px;font-size:14px}
+ .gofig figcaption button{padding:4px 7px}
+ .gofig .step-line{display:block;margin:16px 5px 6px;text-align:left}
+ .gofig .step-line li{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:13px}
+ .gofig .step-line li+li{margin-top:16px}
+ .step-line span{grid-row:span 2;align-self:center;width:31px;height:31px}
+ .step-line b{font-size:15px;margin:0}
+ .step-line small{font-size:14px}
+ .step-line li+li:before{top:-22px;left:15px;height:28px;width:2px;right:auto}
+ .step-line li+li:after{display:none}
+}
+.lab-edit{position:relative;background:#142038}
+.lab-edit .lab-painted,.golab .lab-edit textarea,.editor .golab .lab-edit textarea{
+ font:15px/1.64 Consolas,"Microsoft YaHei",monospace;font-variant-ligatures:none;
+ letter-spacing:0;white-space:pre;tab-size:3;text-align:left;
+ padding:16px 18px;word-break:normal;overflow-wrap:normal;
+ margin:0;outline-offset:-2px
+}
+.lab-edit .lab-painted{
+ position:absolute;inset:0;overflow:hidden;pointer-events:none;
+ color:#e5ecff;white-space:pre;scrollbar-width:none;
+}
+.lab-edit .lab-painted::after{content:'';display:inline-block;height:1px}
+.golab .lab-edit textarea,.editor .golab .lab-edit textarea{
+ position:relative;display:block;background:transparent;color:transparent;caret-color:#fff;
+ resize:vertical;min-height:122px;border-radius:0;-webkit-text-fill-color:transparent
+}
+.lab-edit textarea::selection{background:#96b4ff55;color:transparent}
+.lab-edit .tok-keyword{color:#ceacff}
+.lab-edit .tok-type{color:#79d9ee}
+.lab-edit .tok-comment{color:#9eb2d3}
+.lab-edit .tok-string{color:#93e7c9}
+.lab-edit .tok-number{color:#ffc494}
+.lab-edit .tok-call{color:#91caff}
+@media(max-width:740px){
+ .lab-edit .lab-painted,.golab .lab-edit textarea,.editor .golab .lab-edit textarea{font-size:14px;padding:13px 12px}
+}
+@media(forced-colors:active){
+ .lab-edit .lab-painted{display:none}
+ .golab .lab-edit textarea,.editor .golab .lab-edit textarea{color:CanvasText;-webkit-text-fill-color:CanvasText;caret-color:auto}
 }

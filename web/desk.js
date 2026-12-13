@@ -12,7 +12,7 @@ export async function desk({md,toast,btn,avatar,i}){
  document.body.classList.add('writing');
  let view='全部';
  const templatesBox=templates.map((t,n)=>`<button type="button" class="tpl tpl-${t.art}${t.starter?' starter':''}" data-tpl="${n}"><img src="/assets/${t.art==='gloves'?'mitten':t.art}.webp" alt=""><b>${t.name}</b><small>${t.sub}</small></button>`).join("");
- shell.innerHTML=`<header><div class="inner mast"><a href="/" class="brand">${i('paw')}站主写作台</a><div class="tools"><button type="button" id="manage">${i('settings')} 站点管理</button><a href="/" target="_blank" rel="noopener">查看博客</a><button id="logout" type="button" aria-label="退出登录">退出</button>${btn('theme',i('moon'),'切换明暗主题')}${avatar}</div></div></header><div class="inner layout" id="desk"><aside class="panel library"><div class="libhead"><h2>我的文章</h2><img src="/assets/mitten.webp" alt=""></div><button type="button" id="create" class="primary" disabled>${i('pen')} 写新文章</button><button type="button" id="learn-go" class="show-path" hidden>Golang 学习路径 <span>↗</span></button><div class="library-tabs"><button class="current">全部</button><button>草稿</button><button>已发布</button></div><div id="shelf">正在读取…</div></aside><section class="panel editor"><form id="editor"><fieldset disabled>
+ shell.innerHTML=`<header><div class="inner mast"><a href="/" class="brand">${i('paw')}站主写作台</a><div class="tools"><button type="button" id="manage">${i('settings')} 站点管理</button><a href="/" target="_blank" rel="noopener">查看博客</a><button id="logout" type="button" aria-label="退出登录">退出</button>${btn('theme',i('moon'),'切换明暗主题')}${avatar}</div></div></header><div class="inner layout" id="desk"><aside class="panel library"><div class="libhead"><h2>我的文章</h2><img src="/assets/mitten.webp" alt=""></div><button type="button" id="create" class="primary" disabled>${i('pen')} 写新文章</button><div class="library-tabs"><button class="current">全部</button><button>草稿</button><button>已发布</button></div><div id="shelf">正在读取…</div></aside><section class="panel editor"><form id="editor"><fieldset disabled>
  <div class="actions"><span id="status" role="status">连接中…</span><button type="button" id="focus" title="切换专注写作">专注</button><button type="button" id="toggle">预览</button><button type="button" id="draft">保存草稿</button><button type="button" class="primary" id="publish">发布</button></div>
  <div id="fields">
  <details id="templates" open><summary>${i('star')} 从模板开始</summary><div class="templates">${templatesBox}</div></details>
@@ -33,8 +33,8 @@ export async function desk({md,toast,btn,avatar,i}){
  });
  const keys=['title','category','summary','cover','body'];
  function showList(){
-  suggest();$('#learn-go').hidden=!all.some(lesson);
-  const items=all.filter(p=>view==='全部'||(view==='草稿'?(!p.published||p.changed):p.published));
+  suggest();
+  const items=all.filter(p=>(!isGuide(p)||p.published)&&(view==='全部'||(view==='草稿'?(!p.published||p.changed):p.published)));
   $('#shelf').innerHTML=items.map(p=>`<button data-id="${p.id}" class="book ${p.id===selected?.id?'chosen':''}"><b>${esc(p.title)}</b><span>${p.published?(p.changed?'已发布 · 另有草稿':'已发布'):'草稿'} · ${p.published?beijingTime(p.publishedAt):beijingTime(p.updated)}</span></button>`).join('')||'<p>暂无'+(view==='全部'?'文章':view==='草稿'?'草稿':'已发布文章')+'</p>';
  }
  function codeLanguage(){return /^(go|golang|leetcode)$/i.test(fields.namedItem('category').value.trim())?'go':'js'}
@@ -88,7 +88,6 @@ export async function desk({md,toast,btn,avatar,i}){
    if(!choose(p))return false;
    document.querySelector('.editor').scrollIntoView({block:'start'});return true;
  },initial);
- $('#learn-go').onclick=()=>showCourse();
  $('#create').onclick=()=>{choose(null);window.scrollTo({top:0})};
  $('#focus').onclick=()=>{$('#focus').textContent=$('#desk').classList.toggle('focus')?'退出专注':'专注'};
  $('#download').onclick=()=>{
