@@ -116,7 +116,7 @@ document.addEventListener('click',e=>{
  if(act==='copy-blog'){copyBlog(toast,modal);return}
  if(act==='top'){window.scrollTo({top:0,behavior:html.dataset.motion==='on'?'smooth':'instant'});return}
  if(color){set('hue',color);document.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',b===el));return}
- if(act==='close')$('dialog')?.close();
+ if(act==='close')el.closest('dialog')?.close();
  if(act==='theme')toggleTheme();
  if(act==='settings')options();
  if(writing)return;

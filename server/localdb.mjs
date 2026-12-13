@@ -13,5 +13,14 @@ export function localDb(file=':memory:'){
    }}
    return {...bound([]),bind:(...args)=>bound(args)};
  }
- return {prepare:statement,close:()=>db.close()};
+ async function batch(statements){
+   db.exec('BEGIN');
+   try{
+     const results=[];
+     for(const statement of statements)results.push(await statement.run());
+     db.exec('COMMIT');
+     return results;
+   }catch(e){db.exec('ROLLBACK');throw e}
+ }
+ return {prepare:statement,batch,close:()=>db.close()};
 }

@@ -8,5 +8,5 @@ await build({entryPoints:['web/app.js'],bundle:true,outfile:dir+'/blog.js',minif
 const schema=ls('drizzle').filter(s=>s.endsWith('.sql')).sort()
  .flatMap(file=>read('drizzle/'+file,'utf8').split(';')).map(s=>s.trim()).filter(Boolean);
 await build({entryPoints:['server/pages.js'],bundle:true,format:'esm',outfile:dir+'/_worker.js',
- target:'es2022',platform:'neutral',define:{__BLOG_SCHEMA__:JSON.stringify(schema)}});
+ target:'es2022',platform:'neutral',mainFields:['module','main'],minify:true,define:{__BLOG_SCHEMA__:JSON.stringify(schema)}});
 console.log('Built '+dir);

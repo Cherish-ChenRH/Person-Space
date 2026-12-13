@@ -1,18 +1,7 @@
-const sessionName='__Host-sw-writer';
-const sessionLife=14*86400;
-const keyPattern=/^[a-zA-Z0-9_-]{43}$/;
-const text=new TextEncoder();
-const reply=(data,status=200,headers={})=>Response.json(data,{status,headers:{
-  'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Vary':'Cookie',...headers
-}});
-const deny=()=>reply({error:'仅站主可以访问写作台。'},403);
-function randomKey(){
-  const bytes=crypto.getRandomValues(new Uint8Array(32));
-  return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').slice(0,-1);
-}
-async function digest(value){
-  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',text.encode(value)));
-  return Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('');
+import {ownerSession,reply,deny,digest,keyPattern,startSession,endSession} from './sessions.mjs';
+import {passkeys,methods} from './passkeys.mjs';
+export async function authenticated(req,db,version){
+  return !!await ownerSession(req,db,version);
 }
 function matches(a,b){
   if(!/^[a-f0-9]{64}$/.test(b))return false;
@@ -20,47 +9,34 @@ function matches(a,b){
   for(let i=0;i<64;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);
   return diff===0;
 }
-const cookie=(value,seconds)=>({'Set-Cookie':sessionName+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+seconds});
-function session(req){
-  const item=req.headers.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith(sessionName+'='));
-  const token=item?.slice(sessionName.length+1);
-  return token&&keyPattern.test(token)?token:null;
-}
-export async function authenticated(req,db,version){
-  const value=session(req);
-  if(!value)return false;
-  const row=await db.prepare('SELECT 1 AS ok FROM sessions WHERE digest=? AND key_version=? AND expires>?')
-    .bind(await digest(value),version,Date.now()).first();
-  return !!row;
-}
 export function sameSiteWrite(req){
   return req.method==='POST'&&req.headers.get('origin')===new URL(req.url).origin
     &&req.headers.get('x-writing')==='1'&&req.headers.get('content-type')?.split(';')[0]==='application/json';
 }
 export async function authentication(req,db,version){
-  const path=new URL(req.url).pathname;
-  if(path==='/api/auth/session'&&req.method==='GET'){
-    return reply({owner:await authenticated(req,db,version)});
+  const url=new URL(req.url),action=url.pathname.slice('/api/auth/'.length);
+  if(action==='session'&&req.method==='GET'){
+    const owner=await authenticated(req,db,version);
+    return reply(url.searchParams.has('methods')?{owner,...await methods(db,version)}:{owner});
   }
   if(!sameSiteWrite(req))return deny();
-  if(path==='/api/auth/logout'){
-    const value=session(req);
-    if(value)await db.prepare('DELETE FROM sessions WHERE digest=?').bind(await digest(value)).run();
-    return reply({owner:false},200,cookie('',0));
-  }
-  if(path!=='/api/auth/login')return deny();
-  if(Number(req.headers.get('content-length'))>256)return deny();
+  if(action==='logout')return endSession(req,db);
+  const max=action==='login'?256:32768;
+  if(Number(req.headers.get('content-length'))>max)return deny();
   const raw=await req.text();
-  if(raw.length>256)return deny();
-  let key;
-  try{key=JSON.parse(raw)?.key}catch{return deny()}
-  if(typeof key!=='string'||!keyPattern.test(key)||!matches(await digest(key),version)){
-    return reply({error:'密钥不正确，请检查后重试。'},401);
+  if(raw.length>max)return deny();
+  let data;
+  try{data=JSON.parse(raw)}catch{return deny()}
+  if(!data||typeof data!=='object'||Array.isArray(data))return deny();
+  if(action!=='login')return passkeys(req,db,version,action,data);
+  const key=data.key;
+  if(typeof key==='string'&&keyPattern.test(key)&&matches(await digest(key),version)){
+    return startSession(req,db,version,'key');
   }
-  const now=Date.now(),value=randomKey(),old=session(req);
-  await db.prepare('DELETE FROM sessions WHERE expires<=? OR key_version<>? OR digest=?')
-    .bind(now,version,old?await digest(old):'').run();
-  await db.prepare('INSERT INTO sessions(digest,key_version,expires) VALUES(?,?,?)')
-    .bind(await digest(value),version,now+sessionLife*1000).run();
-  return reply({owner:true},200,cookie(value,sessionLife));
+  if(typeof key==='string'&&/^SW(?:-[0-9A-F]{4}){8}$/i.test(key)){
+    const used=await db.prepare('DELETE FROM recovery_codes WHERE digest=? AND version=? RETURNING version')
+      .bind(await digest(key.toUpperCase()),version).first();
+    if(used)return startSession(req,db,version,'recovery');
+  }
+  return reply({error:'密钥或恢复码无效，请检查后重试。'},401);
 }

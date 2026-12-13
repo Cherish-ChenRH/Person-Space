@@ -4,7 +4,15 @@
 
 ## 写作
 
-打开 https://seriouslywhat.cn/write 或从页脚进入写作台，粘贴站主密钥。没有注册入口。登录有效期为 14 天，使用公用设备时请点击右上角「退出」。Markdown 支持标题、列表、代码块、图片链接和表格。按 Ctrl+S 保存草稿。只有点击发布并确认，读者才能看到新版本。撤回会保留草稿。
+打开 https://seriouslywhat.cn/write 或从页脚进入写作台。可使用已绑定的通行密钥登录。首次绑定前请使用站主密钥。没有访客注册入口。登录有效期为 14 天，使用公用设备时请点击右上角「退出」。Markdown 支持标题、列表、代码块、图片链接和表格。按 Ctrl+S 保存草稿。只有点击发布并确认，读者才能看到新版本。撤回会保留草稿。
+
+## 用手机绑定通行密钥
+
+1. 用电脑上的 Chrome 或 Edge 打开 https://seriouslywhat.cn/write#security ，用现有站主密钥登录。已登录时也可以进入「站点管理 → 账号安全」。管理凭据要求在最近 10 分钟内完成身份验证。
+2. 在电脑和手机上开启蓝牙，点击「绑定手机」。在浏览器或系统弹窗中选择手机或平板电脑，用附近手机的相机扫码，在手机上验证并保存通行密钥。若电脑没有扫码选项，可在手机 Safari 或 Chrome 直接打开上面的地址，登录后点「绑定这部手机」。请勿通过聊天转发密钥或扫码图片。
+3. 选择「验证通行密钥登录」，按提示使用新绑定的凭据进行验证。换电脑后可用相同手机扫码登录。请留意，一把通行密钥可能会通过密码管理器同步到多台设备。
+4. 验证成功后可以设置 6 条一次性恢复码。先离线保存，再勾选确认。只有确认启用后，原站主密钥才会失效，同时会退出其他设备的登录。若未启用恢复码，原站主密钥仍可独立登录，请妥善保管。
+5. 如果丢失手机，可从另一设备登录或用一条恢复码找回。用恢复码登录会退出其他会话。请先添加并验证一把替代密钥，再移除丢失的通行密钥。移除会使该凭据的所有同步副本失效。重新生成并确认恢复码后，旧的恢复码全部失效。
 
 ## 第一篇 Go 笔记
 
@@ -36,8 +44,8 @@ Node.js 22.13+ 或 24。运行 npm ci、npm test、npm run build、npm run previ
 
 Cloudflare Pages 项目 person-space 的生产环境需绑定 D1 数据库 seriouslywhat-blog，变量名 BLOG_DB。不要给预览环境绑定正式库。构建命令为 npm run build，输出目录为 public。生产 Worker 只在 https://seriouslywhat.cn 处理站主请求。首次访问时会执行 drizzle 目录中的幂等建表语句。
 
-站主密钥在站主自己的电脑上生成，只有随机密钥的 SHA-256 校验值进入 server/owner-key.mjs。密钥相当于密码，请存入密码管理器。密钥丢失或泄露时，在站主电脑运行 node scripts/create-owner-key.mjs，确认新的密钥文件保管妥当，再提交并部署更新的 server/owner-key.mjs。新版生效后，旧密钥和原来的会话都将失效。请勿回滚到含泄露密钥校验值的部署。
+站主密钥在站主自己的电脑上生成，只有随机密钥的 SHA-256 校验值进入 server/owner-key.mjs。密钥相当于密码，请存入密码管理器。密钥丢失或泄露时，在站主电脑运行 node scripts/create-owner-key.mjs，确认新的密钥文件保管妥当，再提交并部署更新的 server/owner-key.mjs。此操作会更换站主凭据版本，旧站主密钥、通行密钥、恢复码及旧会话全部失效，需要重新绑定。博客内容不会改变。请勿回滚到旧的认证代码或泄露密钥校验值的部署。
 
-POST /api/auth/login 校验站主密钥，GET /api/auth/session 查看当前状态，POST /api/auth/logout 注销当前会话。站主会话使用限本站的安全 Cookie，数据库只保存会话摘要、密钥版本和过期时间。不要在 URL、日志或仓库中放入密钥或 Cookie。
+POST /api/auth/login 校验站主密钥，GET /api/auth/session 查看当前状态，POST /api/auth/logout 注销当前会话。站主会话使用限本站的安全 Cookie，数据库保存会话摘要和时间、认证方式、通行密钥公钥和设备备注等信息。恢复码在浏览器本地生成，只将其 SHA-256 校验值发送给服务端。不要在 URL、日志或仓库中放入密钥、恢复码或 Cookie。
 
 GET /api/posts 返回公开文章列表，GET /api/posts/{id} 返回单篇公开文章。GET /api/desk 和 POST /api/desk 仅限站主，采用同源请求，写操作需 application/json 和 X-Writing 请求头值 1。op 支持 save、publish 和 withdraw。修改已有文章必须带 id 和 revision。

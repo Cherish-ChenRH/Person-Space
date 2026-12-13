@@ -59,7 +59,10 @@ export function createPages(origin,version){
    headers.set('X-Content-Type-Options','nosniff');
    headers.set('Referrer-Policy','no-referrer');
    headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'");
-   if(write)headers.set('X-Robots-Tag','noindex, nofollow');
+   if(write){
+     headers.set('X-Robots-Tag','noindex, nofollow');
+     headers.set('Permissions-Policy','publickey-credentials-create=(self), publickey-credentials-get=(self)');
+   }
    return new Response(req.method==='HEAD'?null:html.body,{status:html.status,headers});
   }
  };

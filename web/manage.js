@@ -1,3 +1,4 @@
+import {openSecurity} from './security.js';
 import {requireLogin} from './login.js';
 import {tabBar,panes,station} from './station.js';
 import {esc,icon} from './icons.js';
@@ -28,6 +29,7 @@ export function setupCollection(listPosts,toast,applyDefault){
    </section>${panes}<div class="save-pref"><small role="status">保存后访客刷新即可看到</small><button class="primary" type="submit">保存设置</button></div></form>`;
    document.body.append(dialog);
    const $=s=>dialog.querySelector(s), status=$('[role=status]');
+   $('#open-account').onclick=()=>openSecurity(requireLogin);
    $('#pinned').value=config.categories.join('\n');
    function changed(){status.textContent='有未保存的修改'}
    const readInfo=station(dialog,config,changed);
