@@ -8,6 +8,7 @@ import {beijingTime} from './published.js';
 import MarkdownIt from 'markdown-it';
 import {esc,icon as i,svgs} from './icons.js';
 import {desk} from './desk.js';
+import {articleStats,bindDiscussion,cardStats,discussion} from './discussion.js';
 import {openStudio} from './login.js';
 Object.assign(svgs,{
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
@@ -61,7 +62,7 @@ function feed(){
  <div class="shortcuts"><a href="/categories" aria-label="浏览所有分类">${i('folder')} <span>分类</span></a>${categoriesFor(settings,posts).slice(0,6).map(t=>`<a href="${categoryURL(t)}">${esc(t)}</a>`).join('')}</div>
  ${posts.length?`<div class="cards">${posts.map((p,n)=>{
  const img=p.cover||['desk','coast','night'][n%3];
- return `<a class="postcard" href="/posts/${p.id}"><img alt="" loading="lazy" src="${/^https:\/\//.test(img)?esc(img):'/assets/'+esc(img)+'.webp'}"><div><span>${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.summary||p.body.replace(/[#*\x60>!_\[\]]/g,'').slice(0,96))}</p><time>${i('date')} ${stamp(p)}</time></div></a>`}).join('')}</div>`:empty()}</div>`;
+ return `<a class="postcard" href="/posts/${p.id}"><img alt="" loading="lazy" src="${/^https:\/\//.test(img)?esc(img):'/assets/'+esc(img)+'.webp'}"><div><span>${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.summary||p.body.replace(/[#*\x60>!_\[\]]/g,'').slice(0,96))}</p><div class="card-meta"><time>${i('date')} ${stamp(p)}</time>${cardStats(p)}</div></div></a>`}).join('')}</div>`:empty()}</div>`;
 }
 function main(){
  const u=route();
@@ -72,7 +73,7 @@ function main(){
  if(u==='/timeline')return timeline(posts,loading||error?empty:null);
  const p=posts.find(v=>u==='/posts/'+v.id);
  if(!p)return `<section class="panel article">${loading||error?empty():'<h1>这篇文章不存在或已撤回</h1><a href="/">回到首页</a>'}</section>`;
- return `<article class="panel article"><h1>${esc(p.title)}</h1><div class="meta"><a href="${categoryURL(p.category)}">${esc(p.category)}</a> · <time datetime="${esc(p.publishedAt)}" title="首次发布（北京时间）">${beijingTime(p.publishedAt)}</time> · 约 ${Math.max(1,Math.ceil(p.body.length/400))} 分钟</div><div class="prose">${md.render(p.body)}</div></article>`;
+ return `<article class="panel article"><h1>${esc(p.title)}</h1><div class="meta post-meta"><div><a href="${categoryURL(p.category)}">${esc(p.category)}</a> · <time datetime="${esc(p.publishedAt)}" title="首次发布（北京时间）">${beijingTime(p.publishedAt)}</time> · 约 ${Math.max(1,Math.ceil(p.body.length/400))} 分钟</div>${articleStats(p)}</div><div class="prose">${md.render(p.body)}</div>${discussion(p)}</article>`;
 }
 function fill(){
  clearOutline();
@@ -81,8 +82,11 @@ function fill(){
  document.body.classList.toggle('post-view',route().startsWith('/posts/'));
  document.title=home?'Seriously What?':(nav[route()]?.[1]||posts.find(p=>route()==='/posts/'+p.id)?.title||'文章')+' · Seriously What?';
  $('#shell').innerHTML=head()+(home?banner():'')+`<main class="inner layout">${profile()}<div id="content">${main()}</div></main>`+bottom();
- const guide=posts.find(p=>route()==='/posts/'+p.id&&isGuide(p));
- if(guide)guideLinks($('#content .prose'),posts,n=>openPath(posts,md,null,n));
+ const post=posts.find(p=>route()==='/posts/'+p.id);
+ if(post){
+   if(isGuide(post))guideLinks($('#content .prose'),posts,n=>openPath(posts,md,null,n));
+   bindDiscussion($('article.article'),post,toast);
+ }
  // Resolve section anchors after the lesson headings and runnable blocks have their final layout.
  wireLabs(document);clearOutline=outline();
  document.querySelectorAll('.prose pre').forEach(pre=>{pre.insertAdjacentHTML('beforeend',btn('copy','复制','复制代码','copy'))})

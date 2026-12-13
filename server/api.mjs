@@ -1,5 +1,6 @@
 import {sameSiteWrite} from './auth.mjs';
 import {recordVisit,statistics} from './metrics.mjs';
+import {activity,counters,moderation,postStatistics} from './engagement.mjs';
 import {cleanInfo} from '../web/public-info.js';
 import {initial,checkSettings,normalized,defaultCategory} from '../web/collection.js';
 async function config(db){
@@ -33,9 +34,12 @@ function unpack(r){return {id:r.id,revision:r.revision,updated:r.updated,publish
 export async function api(req,env){
  const url=new URL(req.url),path=url.pathname,db=env.DB;
  if(path==='/api/visit')return recordVisit(req,db);
+ const interaction=/^\/api\/posts\/([a-f0-9-]{36})\/activity$/.exec(path);
+ if(interaction)return activity(req,db,interaction[1]);
  if((path==='/api/posts'||path==='/api/feed')&&req.method==='GET'){
-  const {results}=await db.prepare("SELECT id,live FROM posts WHERE live IS NOT NULL ORDER BY json_extract(live,'$.publishedAt') DESC").all();
-  const posts=results.map(r=>({id:r.id,...JSON.parse(r.live)}));
+  const stats=path==='/api/feed'?','+counters:'';
+  const {results}=await db.prepare(`SELECT p.id,p.live${stats} FROM posts p WHERE p.live IS NOT NULL ORDER BY json_extract(p.live,'$.publishedAt') DESC`).all();
+  const posts=results.map(({live,...publicFields})=>({...JSON.parse(live),...publicFields}));
   return Response.json(path==='/api/feed'?{posts,settings:visibleConfig(await config(db))}:posts,{headers:{...common,'access-control-allow-origin':'https://seriouslywhat.cn'}});
  }
  if(path.startsWith('/api/posts/')&&req.method==='GET'){
@@ -43,7 +47,8 @@ export async function api(req,env){
   return r?json({id:r.id,...JSON.parse(r.live)}):missing();
  }
  if(env.owner!==true)return error(403,'仅站主可以访问写作台。');
- if(path==='/api/desk/statistics'&&req.method==='GET')return json(await statistics(db));
+ if(path==='/api/desk/comments')return moderation(req,db);
+ if(path==='/api/desk/statistics'&&req.method==='GET')return json({...await statistics(db),articles:await postStatistics(db)});
  const settings=path==='/api/desk/settings';
  if(path!=='/api/desk'&&!settings)return missing();
  if(settings&&req.method==='GET')return json(visibleConfig(await config(db)));

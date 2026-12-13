@@ -1,8 +1,10 @@
 import {esc} from './icons.js';
+import {articleReport,setupModeration,reviewPane} from './moderation.js';
 export const tabBar=`<div class="pref-tabs">
 <button type="button" data-panel="category-prefs" aria-pressed="true">文章分类</button>
 <button type="button" data-panel="friends" aria-pressed="false">友链</button>
 <button type="button" data-panel="events" aria-pressed="false">时间轴</button>
+<button type="button" data-panel="moderation" aria-pressed="false">评论审核</button>
 <button type="button" data-panel="traffic" aria-pressed="false">访问统计</button>
 <button type="button" id="open-account">账号安全</button></div>`;
 export const panes=`
@@ -15,33 +17,35 @@ export const panes=`
   <p>撤回后，文章会从时间轴隐藏。再次发布时会回到原来的位置。</p>
   <a href="https://seriouslywhat.cn/timeline" target="_blank" rel="noopener">查看时间轴</a>
  </section>
+ ${reviewPane}
  <section class="pref-pane" id="traffic" hidden>
-  <h3>最近七天</h3><div class="traffic-data" role="status"></div>
-  <p>按北京时间统计公开页面的浏览次数，包含站内切页。每日访客按浏览器估算，清除本地记录或换设备会重复计入。统计表只保存日期和每日汇总。</p>
+  <h3>全站 · 最近七天</h3><div class="traffic-data" role="status"></div>
+  <p>全站统计按北京时间汇总，包含站内切页。每日访客按浏览器估算。</p>
   <button type="button" class="add-info" data-refresh>刷新统计</button>
  </section>`;
 export function station(dialog,config,changed){
  const $=s=>dialog.querySelector(s);
  const visit=$('.traffic-data');
- let loaded=false;
+ const review=setupModeration($('#moderation'));
  async function refresh(){
    visit.textContent='正在读取…';
    try{
      const resp=await fetch('/api/desk/statistics',{cache:'no-store'});
      if(!resp.ok)throw Error();
-     const {total,days}=await resp.json(),today=days.at(-1);
+     const {total,days,articles}=await resp.json(),today=days.at(-1);
      const max=Math.max(1,...days.map(a=>a.views));
      visit.innerHTML=`<div class="visit-total"><span>累计浏览<b>${total}</b></span><span>今日浏览<b>${today.views}</b></span><span>今日访客约<b>${today.browsers}</b></span></div>
        <div class="visit-chart">${days.map(d=>`<div title="${d.day} · ${d.views} 次浏览，约 ${d.browsers} 位访客"><b>${d.views}</b><i style="height:${Math.max(2,100*d.views/max)}px"></i><small>${d.day.slice(5)}</small></div>`).join('')}</div>`;
-     loaded=true;
+     visit.insertAdjacentHTML('beforeend',articleReport(articles));
    }catch{visit.textContent='暂时无法读取统计，请稍后刷新。'}
  }
  function show(name){
    dialog.querySelectorAll('.pref-pane').forEach(e=>e.hidden=e.id!==name);
    dialog.querySelectorAll('[data-panel]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.panel===name)));
    dialog.scrollTop=0;
-   $('.save-pref').hidden=name==='traffic'||name==='events';
-   if(name==='traffic'&&!loaded)refresh();
+   $('.save-pref').hidden=['traffic','events','moderation'].includes(name);
+   if(name==='traffic')refresh();
+   if(name==='moderation')review();
  }
  const input=(key,label,n,data,type='text')=>`<label>${label}<input type="${type}" data-field="${key}" maxlength="${n}" value="${esc(data[key]||'')}" placeholder="${key==='url'?'https://':label}" ${key==='note'?'':'required'}></label>`;
  function append(record){
