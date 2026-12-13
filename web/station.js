@@ -13,8 +13,8 @@ export const panes=`
   <div class="records"></div><button type="button" class="add-info" data-add="friends">＋ 添加友链</button>
  </section>
  <section class="pref-pane" id="events" hidden>
-  <h3>文章发布时间</h3><p>文章首次发布时自动加入时间轴，按北京时间从新到旧排列。保存草稿和更新文章都不会改变首次发布时间。</p>
-  <p>撤回后，文章会从时间轴隐藏。再次发布时会回到原来的位置。</p>
+  <h3>文章日期</h3><p>时间轴只列出已发布的文章，按文章日期从新到旧排列。默认使用首次发布时间，也可以在编辑器的「文章日期、摘要和封面」中指定日期。</p>
+  <p>撤回后，文章会从时间轴隐藏。再次发布时按文章日期排列。</p>
   <a href="https://seriouslywhat.cn/timeline" target="_blank" rel="noopener">查看时间轴</a>
  </section>
  ${reviewPane}

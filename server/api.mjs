@@ -16,12 +16,28 @@ const common = {'cache-control':'private, no-store','x-content-type-options':'no
 const json=(data,status=200)=>Response.json(data,{status,headers:common});
 const error=(s,m)=>json({error:m},s);
 const missing=()=>error(404,'没有找到这篇文章。');
+// An optional calendar date is independent of the first time the post went live.
+function dated(day,instant){
+ const clock=new Date(Date.parse(instant)+8*3600000).toISOString().slice(11,-1);
+ return new Date(day+'T'+clock+'+08:00').toISOString();
+}
+function publicPost(row){
+ const {live,...fields}=row;
+ const {articleDate,...post}=JSON.parse(live);
+ if(articleDate)post.publishedAt=articleDate;
+ return {...post,...fields};
+}
 function validate(d){
  if(!d||typeof d!=='object'||!['save','publish','withdraw'].includes(d.op))return '未知操作。';
  if(d.id!=null&&(!/^[a-f0-9-]{36}$/.test(d.id)||!Number.isInteger(d.revision)))return '文章或版本号无效。';
  if(d.op==='withdraw')return d.id?'':'请先选择要撤回的文章。';
  for(const [k,n] of Object.entries({title:100,body:120000,category:30,summary:220,cover:600})){
     if(typeof d[k]!=='string'||d[k].length>n)return '请检查输入内容和字数。';
+ }
+ if(d.date!==undefined&&d.date!==''){
+   if(typeof d.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d.date))return '文章日期格式应为年-月-日。';
+   const t=Date.parse(d.date+'T00:00:00Z');
+   if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==d.date)return '请选择有效的文章日期。';
  }
  if(!d.title.trim())return '请先填写标题。';
  if(d.op==='publish'&&!d.body.trim())return '正文不能为空。';
@@ -38,13 +54,13 @@ export async function api(req,env){
  if(interaction)return activity(req,db,interaction[1]);
  if((path==='/api/posts'||path==='/api/feed')&&req.method==='GET'){
   const stats=path==='/api/feed'?','+counters:'';
-  const {results}=await db.prepare(`SELECT p.id,p.live${stats} FROM posts p WHERE p.live IS NOT NULL ORDER BY json_extract(p.live,'$.publishedAt') DESC`).all();
-  const posts=results.map(({live,...publicFields})=>({...JSON.parse(live),...publicFields}));
+  const {results}=await db.prepare(`SELECT p.id,p.live${stats} FROM posts p WHERE p.live IS NOT NULL ORDER BY COALESCE(json_extract(p.live,'$.articleDate'),json_extract(p.live,'$.publishedAt')) DESC`).all();
+  const posts=results.map(publicPost);
   return Response.json(path==='/api/feed'?{posts,settings:visibleConfig(await config(db))}:posts,{headers:{...common,'access-control-allow-origin':'https://seriouslywhat.cn'}});
  }
  if(path.startsWith('/api/posts/')&&req.method==='GET'){
   const r=await db.prepare('SELECT id,live FROM posts WHERE id=? AND live IS NOT NULL').bind(path.slice(11)).first();
-  return r?json({id:r.id,...JSON.parse(r.live)}):missing();
+  return r?json(publicPost(r)):missing();
  }
  if(env.owner!==true)return error(403,'仅站主可以访问写作台。');
  if(path==='/api/desk/comments')return moderation(req,db);
@@ -86,7 +102,10 @@ export async function api(req,env){
  let live=prev?.live??null,working=prev?.working;
  if(d.op==='withdraw')live=null;
  else {
-  working=JSON.stringify({title:d.title.trim(),body:d.body,tags:previousDraft?.tags||'',category:d.category.trim()||defaultCategory(await config(db)),cover:d.cover.trim(),summary:d.summary.trim(),publishedAt});
+  const previousDate=previousDraft?.articleDate;
+  const articleDate=d.date===undefined?previousDate:
+    d.date?dated(d.date,previousDate||previousDraft?.publishedAt||prev?.updated||now):undefined;
+  working=JSON.stringify({title:d.title.trim(),body:d.body,tags:previousDraft?.tags||'',category:d.category.trim()||defaultCategory(await config(db)),cover:d.cover.trim(),summary:d.summary.trim(),publishedAt,articleDate});
   if(d.op==='publish')live=working;
  }
  if(prev){

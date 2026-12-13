@@ -95,3 +95,30 @@ test('Daily visits are aggregate only and detailed stats are restricted to owner
  for(const path of ['/friends','/timeline/'])assert.equal(await (await get(path)).text(),'/');
  assert.equal((await get('/api/desk/statistics')).status,403);
 });
+
+test('A chosen Beijing date keeps the original time, including across midnight, without publishing edits early',async t=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-12T17:02:03.456Z')});
+ const call=suite(t),save=(article,op='publish')=>call('/api/desk','owner@example.invalid',{...article,op});
+ const draft=await (await save({title:'Go 01',body:'笔记',category:'Golang',summary:'',cover:''},'save')).json();
+ t.mock.timers.tick(7200000);
+ const live=await (await save({...draft,date:'2025-06-13'})).json();
+ const read=async()=> (await (await call('/api/posts/'+live.id)).json()).publishedAt;
+ assert.equal(live.publishedAt,'2026-12-12T19:02:03.456Z');
+ assert.equal(await read(),'2025-06-12T17:02:03.456Z');
+ const other=await (await save({title:'Go 02',body:'正文',category:'Golang',summary:'',cover:'',date:'2025-06-14'})).json();
+ const feed=async()=> (await (await call('/api/feed')).json()).posts;
+ assert.deepEqual((await feed()).map(p=>p.id),[other.id,live.id]);
+ assert.match(timeline(await feed()),/06 月 13 日 <strong>01:02/);
+ assert.equal((await save({...live,date:'2025-06-31'})).status,400);
+ const future=await (await save({...live,date:'2025-07-26'},'save')).json();
+ assert.equal(await read(),'2025-06-12T17:02:03.456Z');
+ const changed=await (await save(future)).json();
+ assert.equal(await read(),'2025-07-25T17:02:03.456Z');
+ assert.equal((await feed())[0].id,live.id);
+ const hidden=await (await save(changed,'withdraw')).json();
+ assert.equal((await feed()).length,1);
+ const restored=await (await save(hidden)).json();
+ assert.equal(await read(),changed.articleDate);
+ await save({...restored,date:''});
+ assert.equal(await read(),live.publishedAt);
+});

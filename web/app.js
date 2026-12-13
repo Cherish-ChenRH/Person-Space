@@ -73,7 +73,7 @@ function main(){
  if(u==='/timeline')return timeline(posts,loading||error?empty:null);
  const p=posts.find(v=>u==='/posts/'+v.id);
  if(!p)return `<section class="panel article">${loading||error?empty():'<h1>这篇文章不存在或已撤回</h1><a href="/">回到首页</a>'}</section>`;
- return `<article class="panel article"><h1>${esc(p.title)}</h1><div class="meta post-meta"><div><a href="${categoryURL(p.category)}">${esc(p.category)}</a> · <time datetime="${esc(p.publishedAt)}" title="首次发布（北京时间）">${beijingTime(p.publishedAt)}</time> · 约 ${Math.max(1,Math.ceil(p.body.length/400))} 分钟</div>${articleStats(p)}</div><div class="prose">${md.render(p.body)}</div>${discussion(p)}</article>`;
+ return `<article class="panel article"><h1>${esc(p.title)}</h1><div class="meta post-meta"><div><a href="${categoryURL(p.category)}">${esc(p.category)}</a> · <time datetime="${esc(p.publishedAt)}" title="文章日期（北京时间）">${beijingTime(p.publishedAt)}</time> · 约 ${Math.max(1,Math.ceil(p.body.length/400))} 分钟</div>${articleStats(p)}</div><div class="prose">${md.render(p.body)}</div>${discussion(p)}</article>`;
 }
 function fill(){
  clearOutline();

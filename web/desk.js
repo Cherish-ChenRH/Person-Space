@@ -18,7 +18,7 @@ export async function desk({md,toast,btn,avatar,i}){
  <details id="templates" open><summary>${i('star')} 从模板开始</summary><div class="templates">${templatesBox}</div></details>
  <input name="title" maxlength="100" placeholder="输入文章标题…" required aria-label="文章标题" autocomplete="off">
  <div class="pair"><label>分类<input name="category" maxlength="30" placeholder="选择或新建分类" list="categories"><datalist id="categories"></datalist></label></div>
- <details><summary>摘要和封面</summary><label>文章摘要<input name="summary" maxlength="220" placeholder="留空时自动截取正文"></label><label>封面<input name="cover" maxlength="600" list="covers" placeholder="选择预设或粘贴 HTTPS 图片地址"><datalist id="covers"><option value="desk">书桌</option><option value="coast">海边</option><option value="night">夜晚</option></datalist></label></details>
+ <details><summary>文章日期、摘要和封面</summary><label>文章日期（北京时间，留空使用首次发布日期）<input name="date" type="date"></label><small>仅调整文章和时间轴显示的日期。点击发布后立即公开。</small><label>文章摘要<input name="summary" maxlength="220" placeholder="留空时自动截取正文"></label><label>封面<input name="cover" maxlength="600" list="covers" placeholder="选择预设或粘贴 HTTPS 图片地址"><datalist id="covers"><option value="desk">书桌</option><option value="coast">海边</option><option value="night">夜晚</option></datalist></label></details>
  <div class="formats"><button type="button" data-fmt="0">标题</button><button type="button" data-fmt="1"><strong>粗体</strong></button><button type="button" data-fmt="2">引用</button><button type="button" data-fmt="3">代码块</button><button type="button" data-fmt="4">链接</button><button type="button" data-fmt="5">图片</button></div>
  <textarea name="body" maxlength="120000" placeholder="在这里开始写，或从上方选一个模板。" aria-label="Markdown 正文"></textarea></div>
  <div id="preview" hidden></div><div class="actions end"><span id="count"></span><button type="button" id="download">导出 Markdown</button><button id="withdraw" type="button" hidden>撤回发布</button></div>
@@ -31,11 +31,11 @@ export async function desk({md,toast,btn,avatar,i}){
  const suggest=setupCollection(()=>all,toast,category=>{
    if(!selected&&!dirty)fields.namedItem('category').value=category;
  });
- const keys=['title','category','summary','cover','body'];
+ const keys=['title','category','summary','cover','body','date'];
  function showList(){
   suggest();
   const items=all.filter(p=>(!isGuide(p)||p.published)&&(view==='全部'||(view==='草稿'?(!p.published||p.changed):p.published)));
-  $('#shelf').innerHTML=items.map(p=>`<button data-id="${p.id}" class="book ${p.id===selected?.id?'chosen':''}"><b>${esc(p.title)}</b><span>${p.published?(p.changed?'已发布 · 另有草稿':'已发布'):'草稿'} · ${p.published?beijingTime(p.publishedAt):beijingTime(p.updated)}</span></button>`).join('')||'<p>暂无'+(view==='全部'?'文章':view==='草稿'?'草稿':'已发布文章')+'</p>';
+  $('#shelf').innerHTML=items.map(p=>`<button data-id="${p.id}" class="book ${p.id===selected?.id?'chosen':''}"><b>${esc(p.title)}</b><span>${p.published?(p.changed?'已发布 · 另有草稿':'已发布'):'草稿'} · ${beijingTime(p.articleDate||p.publishedAt||p.updated)}</span></button>`).join('')||'<p>暂无'+(view==='全部'?'文章':view==='草稿'?'草稿':'已发布文章')+'</p>';
  }
  function codeLanguage(){return /^(go|golang|leetcode)$/i.test(fields.namedItem('category').value.trim())?'go':'js'}
  function applyTemplate(t){
@@ -64,6 +64,7 @@ export async function desk({md,toast,btn,avatar,i}){
  function choose(item){
    if(busy||(dirty&&!confirm('当前修改尚未保存。确定离开这篇文章吗？')))return;
    selected=item;for(const k of keys)fields.namedItem(k).value=item?.[k]||'';
+   fields.namedItem('date').value=item?.articleDate?beijingTime(item.articleDate).slice(0,10):'';
    dirty=false;mode(false);info();showList();$('#templates').open=!item;return true;
  }
  async function save(op){

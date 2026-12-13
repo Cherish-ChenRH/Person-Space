@@ -14,7 +14,7 @@ export const counters=`
 export async function postStatistics(db){
  const {results}=await db.prepare(`SELECT p.id,json_extract(p.live,'$.title') AS title,${counters},
    (SELECT COUNT(*) FROM post_readers WHERE post_id=p.id) AS visitors
-   FROM posts p WHERE p.live IS NOT NULL ORDER BY views DESC, json_extract(p.live,'$.publishedAt') DESC`).all();
+   FROM posts p WHERE p.live IS NOT NULL ORDER BY views DESC, COALESCE(json_extract(p.live,'$.articleDate'),json_extract(p.live,'$.publishedAt')) DESC`).all();
  return results;
 }
 async function parse(req){
