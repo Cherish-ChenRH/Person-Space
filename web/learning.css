@@ -39,7 +39,7 @@ dialog.course[open]{
 .prior button small{font-size:12px}
 .trail-row .elective{font-size:11px;background:var(--tint);padding:2px 4px;border-radius:6px;color:var(--accent);font-weight:500}
 .prose a[href^="#go-"]{display:inline-block;white-space:nowrap}
-.reading-note .prose li+li{margin-top:8px}
+.reading-note .prose :where(ul, ol:not(.step-line)) > li+li{margin-top:8px}
 .reading-note .prose h3{margin:20px 0 6px;font-size:17px;color:var(--accent)}
 .reading-note .prose table{font-size:15px;line-height:1.6}
 .reading-note .prose th{background:var(--tint)}
@@ -161,7 +161,7 @@ dialog.course[open]{
 .go-note .go-aim+h2{margin-top:24px}
 .go-note ul,.go-note ol:not(.step-line){padding-inline-start:1.6em}
 .go-note li::marker{color:var(--note-blue);font-weight:650}
-.go-note li+li{margin-top:7px}
+.go-note :where(ul, ol:not(.step-line)) > li+li{margin-top:7px}
 .go-note a:hover{text-decoration:underline;text-underline-offset:3px}
 .go-note .go-sources{font-size:15px}
 .go-note .go-sources a{color:var(--note-blue)}
