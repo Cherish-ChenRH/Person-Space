@@ -1,0 +1,23 @@
+.entry{display:grid;min-height:100vh;min-height:100svh;place-items:center;padding:26px 16px}
+.entry-card,.checking,dialog.unlock{width:min(100%,420px);color:var(--ink);background:var(--card);text-align:center;overflow:hidden;box-shadow:0 18px 70px #06214940}
+.entry-card{animation:enter .45s ease-out both}
+.entry-art{display:flex;align-items:start;padding:17px 22px;height:146px;background:linear-gradient(115deg,#0c1c50aa,transparent 78%),url(/assets/mai-sky.webp) 74% 38%/cover}
+.entry-art a,.entry-art a:hover{font:700 23px/1.2 Kalam,cursive;color:white;letter-spacing:-.03em;text-shadow:0 2px 6px #15346d88}
+.entry-art .i{width:21px;transform:rotate(-15deg);margin-right:2px}
+.entry-body{padding:0 clamp(22px,6vw,38px) 25px}
+.entry-body .avatar{width:94px;height:94px;border:5px solid var(--card);box-shadow:0 6px 16px #18285522;margin:-50px auto 11px}
+.entry-card h1{font-size:24px;letter-spacing:.04em}
+.entry-card p,.unlock p,.entry-body>a,.unlock>button{font-size:14px;color:var(--muted)}
+.entry-body>a:hover,.unlock>button:hover{color:var(--accent)}
+.key-form{margin:22px 0 18px;text-align:left}
+.key-form label{display:block;color:var(--ink);font-size:14px;font-weight:600;margin-bottom:7px}
+.key-form input[type=password]{display:block;width:100%;height:48px;padding:0 14px;background:var(--bg);border:1px solid var(--line);border-radius:13px;font-size:16px;color:var(--ink)}
+.key-form .key-message{font-size:14px;color:#b32b48;margin-top:7px}
+[data-theme=dark] .key-form .key-message{color:#ff97b0}
+.key-form .primary{width:100%;min-height:47px;border-radius:13px;margin-top:12px;font-weight:600}
+.checking,dialog.unlock{padding:28px}
+dialog.unlock{width:min(92vw,420px)}
+.checking p{margin-bottom:15px}
+#logout{font-size:14px;white-space:nowrap}
+@media(max-width:490px){.writing .mast{gap:5px}.writing .mast .brand{font-size:16px}.writing .tools{gap:1px}.writing #logout{padding:6px;font-size:13px}.writing .tools button{padding:6px}}
+@media(max-width:365px){.writing #manage .i,.writing .brand .i{display:none}}

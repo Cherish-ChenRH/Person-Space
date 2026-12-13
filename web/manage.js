@@ -1,3 +1,4 @@
+import {requireLogin} from './login.js';
 import {tabBar,panes,station} from './station.js';
 import {esc,icon} from './icons.js';
 import {initial,categoriesFor,checkSettings,defaultCategory} from './collection.js';
@@ -11,6 +12,7 @@ export function setupCollection(listPosts,toast,applyDefault){
  }
  async function read(){
    const r=await fetch('/api/desk/settings',{cache:'no-store'});
+   if(r.status===403)requireLogin();
    if(!r.ok)throw Error();
    config=await r.json();suggest();
  }
@@ -42,6 +44,7 @@ export function setupCollection(listPosts,toast,applyDefault){
      try{
        const resp=await fetch('/api/desk/settings',{method:'POST',headers:{'Content-Type':'application/json','X-Writing':'1'},body:JSON.stringify(next)});
        const data=await resp.json();
+       if(resp.status===403)requireLogin();
        if(!resp.ok){status.textContent=data.error||'保存失败';return}
        config=data;suggest();dialog.close();toast('站点设置已保存');
      }catch{status.textContent='保存失败，请检查连接并重试。'}finally{dialog.inert=false}

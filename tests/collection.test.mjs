@@ -8,9 +8,9 @@ import pages from '../server/pages.js';
 
 test('Only owner can save category settings, concurrent edits fail safely',async t=>{
  const base='https://blog.example.invalid',owner='writer@example.invalid';
- const env={OWNER_EMAIL:owner,DB:localDb()};
+ const env={DB:localDb()};
  t.after(()=>env.DB.close());
- const call=(path,account='',body,origin=base)=>api(new Request(base+path,{method:body?'POST':'GET',headers:{origin,'oai-authenticated-user-id':account?'verified':'','oai-authenticated-user-email':account,'Content-Type':'application/json','X-Writing':'1'},body:body?JSON.stringify(body):undefined}),env);
+ const call=(path,account='',body,origin=base)=>api(new Request(base+path,{method:body?'POST':'GET',headers:{origin,'Content-Type':'application/json','X-Writing':'1'},body:body?JSON.stringify(body):undefined}),{...env,owner:account===owner});
  const settings='/api/desk/settings';
  const feed=async()=>await (await call('/api/feed')).json();
  assert.deepEqual((await feed()).settings,{...initial,tracks:[]});
@@ -44,8 +44,8 @@ test('Only owner can save category settings, concurrent edits fail safely',async
 });
 test('New notes use Golang until the owner changes the preferred category',async t=>{
  const DB=localDb();t.after(()=>DB.close());
- const env={DB,OWNER_EMAIL:'author@example.invalid'},base='https://blog.example.invalid';
- const headers={'oai-authenticated-user-id':'writer','oai-authenticated-user-email':env.OWNER_EMAIL,origin:base,'X-Writing':'1','Content-Type':'application/json'};
+ const env={DB,owner:true},base='https://blog.example.invalid';
+ const headers={origin:base,'X-Writing':'1','Content-Type':'application/json'};
  const post=async(path,body)=>{
    const response=await api(new Request(base+path,{method:'POST',headers,body:JSON.stringify(body)}),env);
    assert.equal(response.status,200);
@@ -61,11 +61,11 @@ test('New notes use Golang until the owner changes the preferred category',async
 });
 test('Retired audio stays private after a settings save',async t=>{
  const DB=localDb();t.after(()=>DB.close());
- const env={DB,OWNER_EMAIL:'author@example.invalid'},base='https://blog.example.invalid';
+ const env={DB,owner:true},base='https://blog.example.invalid';
  const tracks=[{title:'Archived',artist:'Author',src:'https://example.invalid/original.mp3'}];
  await DB.prepare('INSERT INTO preferences(id,config,revision) VALUES (1,?,1)').bind(JSON.stringify({...initial,tracks})).run();
  const url=base+'/api/desk/settings';
- const headers={'oai-authenticated-user-id':'writer','oai-authenticated-user-email':env.OWNER_EMAIL,origin:base,'X-Writing':'1','Content-Type':'application/json'};
+ const headers={origin:base,'X-Writing':'1','Content-Type':'application/json'};
  const changed=await api(new Request(url,{method:'POST',headers,body:JSON.stringify({revision:1,categories:['日记'],tracks:[]})}),env);
  assert.equal(changed.status,200);assert.deepEqual((await changed.json()).tracks,[]);
  assert.deepEqual((await (await api(new Request(url,{headers}),env)).json()).tracks,[]);
@@ -73,7 +73,7 @@ test('Retired audio stays private after a settings save',async t=>{
  assert.deepEqual(feed.settings.tracks,[]);assert.deepEqual(feed.settings.categories,['日记']);
  assert.deepEqual(JSON.parse((await DB.prepare('SELECT config FROM preferences WHERE id=1').first()).config).tracks,tracks);
 });
-test('Public URLs serve the blog on deep links but reject all editor requests',async()=>{
+test('Public URLs serve the blog on deep links but reject anonymous editor requests',async()=>{
  const get=(path,method='GET')=>pages.fetch(new Request('https://seriouslywhat.cn'+path,{method}),{ASSETS:{fetch:url=>new Response(url.pathname)}},{});
  for(const path of ['/categories','/categories/?name=abc','/timeline'])assert.equal(await (await get(path)).text(),'/');
  for(const [old,now] of [['/archives','/timeline'],['/archives/','/timeline'],['/tags?name=test','/categories'],['/album/','/']]){
@@ -82,5 +82,5 @@ test('Public URLs serve the blog on deep links but reject all editor requests',a
  }
  assert.equal((await get('/assets/moonlit.mp3')).status,404);
  assert.equal((await get('/api/desk/settings')).status,403);
- assert.equal((await get('/api/desk/settings','POST')).status,405);
+ assert.equal((await get('/api/desk/settings','POST')).status,403);
 });

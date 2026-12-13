@@ -1,3 +1,4 @@
+import {logout,requireLogin} from './login.js';
 import {beijingTime} from './published.js';
 import {setupCollection} from './manage.js';
 import {templates} from './templates.js';
@@ -9,7 +10,7 @@ export async function desk({md,toast,btn,avatar,i}){
  document.body.classList.add('writing');
  let view='全部';
  const templatesBox=templates.map((t,n)=>`<button type="button" class="tpl tpl-${t.art}${t.starter?' starter':''}" data-tpl="${n}"><img src="/assets/${t.art==='gloves'?'mitten':t.art}.webp" alt=""><b>${t.name}</b><small>${t.sub}</small></button>`).join("");
- shell.innerHTML=`<header><div class="inner mast"><a href="/" class="brand">${i('paw')}站主写作台</a><div class="tools"><button type="button" id="manage">${i('settings')} 站点管理</button><a href="https://seriouslywhat.cn" target="_blank" rel="noopener">查看博客</a>${btn('theme',i('moon'),'切换明暗主题')}${avatar}</div></div></header><div class="inner layout" id="desk"><aside class="panel library"><div class="libhead"><h2>我的文章</h2><img src="/assets/mitten.webp" alt=""></div><button type="button" id="create" class="primary" disabled>${i('pen')} 写新文章</button><div class="library-tabs"><button class="current">全部</button><button>草稿</button><button>已发布</button></div><div id="shelf">正在读取…</div></aside><section class="panel editor"><form id="editor"><fieldset disabled>
+ shell.innerHTML=`<header><div class="inner mast"><a href="/" class="brand">${i('paw')}站主写作台</a><div class="tools"><button type="button" id="manage">${i('settings')} 站点管理</button><a href="/" target="_blank" rel="noopener">查看博客</a><button id="logout" type="button" aria-label="退出登录">退出</button>${btn('theme',i('moon'),'切换明暗主题')}${avatar}</div></div></header><div class="inner layout" id="desk"><aside class="panel library"><div class="libhead"><h2>我的文章</h2><img src="/assets/mitten.webp" alt=""></div><button type="button" id="create" class="primary" disabled>${i('pen')} 写新文章</button><div class="library-tabs"><button class="current">全部</button><button>草稿</button><button>已发布</button></div><div id="shelf">正在读取…</div></aside><section class="panel editor"><form id="editor"><fieldset disabled>
  <div class="actions"><span id="status" role="status">连接中…</span><button type="button" id="focus" title="切换专注写作">专注</button><button type="button" id="toggle">预览</button><button type="button" id="draft">保存草稿</button><button type="button" class="primary" id="publish">发布</button></div>
  <div id="fields">
  <details id="templates" open><summary>${i('star')} 从模板开始</summary><div class="templates">${templatesBox}</div></details>
@@ -20,6 +21,10 @@ export async function desk({md,toast,btn,avatar,i}){
  <textarea name="body" maxlength="120000" placeholder="在这里开始写，或从上方选一个模板。" aria-label="Markdown 正文"></textarea></div>
  <div id="preview" hidden></div><div class="actions end"><span id="count"></span><button type="button" id="download">导出 Markdown</button><button id="withdraw" type="button" hidden>撤回发布</button></div>
  </fieldset></form></section></div>`;
+ $('#logout').onclick=async()=>{
+   if(busy||(dirty&&!confirm('有未保存的修改。退出登录后将丢失这些修改，确定退出吗？')))return;
+   try{await logout();dirty=false;location.replace('/write')}catch{toast('退出失败，请检查网络并重试。')}
+ };
  const form=$('#editor'),fields=form.elements,body=fields.namedItem('body');
  const suggest=setupCollection(()=>all,toast,category=>{
    if(!selected&&!dirty)fields.namedItem('category').value=category;
@@ -67,6 +72,7 @@ export async function desk({md,toast,btn,avatar,i}){
    busy=true;$('fieldset').disabled=true;$('#status').textContent='保存中…';
    try{
     const resp=await fetch('/api/desk',{method:'POST',headers:{'Content-Type':'application/json','X-Writing':'1'},body:JSON.stringify({...d,op,id:selected?.id,revision:selected?.revision})});
+    if(resp.status===403){requireLogin();return}
     const result=await resp.json();if(!resp.ok)throw new Error(result.error||'保存失败');
     all=[result,...all.filter(v=>v.id!==result.id)];selected=result;dirty=false;showList();toast(op==='publish'?'已发布，可在时间轴查看':op==='save'?'已保存草稿':'已撤回，文章已转为草稿');
    }catch(e){toast(e.message||'连接失败，修改还在编辑器中。')}
@@ -96,7 +102,7 @@ export async function desk({md,toast,btn,avatar,i}){
    }
  });
  window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}});
- window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!$('fieldset').disabled)save('save')}});
+ window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&!$('dialog[open]')){e.preventDefault();if(!$('fieldset').disabled)save('save')}});
  try{
    const r=await fetch('/api/desk',{cache:'no-store'});if(!r.ok)throw Error();
    all=await r.json();$('#create').disabled=false;$('fieldset').disabled=false;choose(null);

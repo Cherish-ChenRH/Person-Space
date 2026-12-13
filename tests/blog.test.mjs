@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {api} from '../server/api.mjs';
 import {localDb} from '../server/localdb.mjs';
 test('Only the owner can edit. Working and live versions are isolated.',async()=>{
- const env={DB:localDb(),OWNER_EMAIL:'owner@example.invalid'};
+ const env={DB:localDb()};
  const base='https://example.invalid';
- const call=(path,login='',body,origin=base)=>api(new Request(base+path,{method:body?'POST':'GET',headers:{origin,'x-writing':'1','content-type':'application/json','oai-authenticated-user-id':login?'user':'','oai-authenticated-user-email':login},body:body?JSON.stringify(body):undefined}),env);
- const desk='/api/desk',posts='/api/posts',owner=env.OWNER_EMAIL;
+ const call=(path,login='',body,origin=base)=>api(new Request(base+path,{method:body?'POST':'GET',headers:{origin,'x-writing':'1','content-type':'application/json'},body:body?JSON.stringify(body):undefined}),{...env,owner:login===owner});
+ const desk='/api/desk',posts='/api/posts',owner='owner@example.invalid';
  const data={title:'本地测试',body:'hello',summary:'',tags:'测试',cover:'',category:'技术',op:'save'};
  for(const user of ['','other@example.invalid']){
   assert.equal((await call(desk,user)).status,403);

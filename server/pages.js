@@ -1,58 +1,67 @@
-// Public site serves read requests only. Owner identity stays on the editor origin.
-const host='BACKEND_ORIGIN';
-async function readPosts(url,ctx){
- const list=['/api/posts','/api/feed'].includes(url.pathname);
- const key=url.origin+'/edge/v9'+url.pathname;
- const headers={'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store'};
- try{
-   const response=await fetch(host+url.pathname,{
-     method:'GET',redirect:'manual',
-     headers:{'Accept':'application/json','User-Agent':'SeriouslyWhatBlog/1.0 (+https://seriouslywhat.cn/)'}
-   });
-   if(response.headers.get('content-type')?.includes('application/json')&&[200,404].includes(response.status)){
-     const result=new Response(response.body,{status:response.status,headers});
-     if(result.status===200&&list){
-       const copy=new Response(result.clone().body,{headers:{'Cache-Control':'public,max-age=45','Content-Type':'application/json'}});
-       ctx.waitUntil(caches.default.put(key,copy).catch(()=>{}));
+import {api} from './api.mjs';
+import {authenticated,authentication} from './auth.mjs';
+import {publicSite} from './metrics.mjs';
+import ownerHash from './owner-key.mjs';
+
+const fail=(error,status)=>Response.json({error},{status,headers:{'Cache-Control':'private, no-store'}});
+const denied=()=>fail('仅站主可以使用写作台。',403);
+const schema=typeof __BLOG_SCHEMA__==='undefined'?[]:__BLOG_SCHEMA__;
+
+// One Pages deployment has one production binding. Local tests run migrations in localDb.
+export function createPages(origin,version){
+ let initialized;
+ async function data(req,env,url){
+   const db=env.BLOG_DB;
+   const path=url.pathname;
+   const desk=path==='/api/desk'||path.startsWith('/api/desk/');
+   const auth=path.startsWith('/api/auth/');
+   if(desk||auth){
+     if(url.origin!==origin)return denied();
+     if(desk&&!req.headers.has('cookie'))return denied();
+   }
+   if(!db)return fail('文章库暂时未连接，请稍后重试。',503);
+   try{
+     if(schema.length){
+       initialized??=db.batch(schema.map(sql=>db.prepare(sql))).then(()=>true).catch(e=>{initialized=null;throw e});
+       await initialized;
      }
-     return result;
+     if(auth)return await authentication(req,db,version);
+     const owner=desk&&await authenticated(req,db,version);
+     if(desk&&!owner)return denied();
+     return await api(req,{DB:db,owner});
+   }catch{
+     return fail('暂时无法连接文章库，请稍后重试。',503);
    }
-   headers['X-Source-Status']=String(response.status);
- }catch{headers['X-Source-Status']='connection-error'}
- if(list){
-   const copy=await caches.default.match(key);
-   if(copy)return new Response(copy.body,{headers});
  }
- return Response.redirect(host+url.pathname,307);
+ return {
+  async fetch(req,env){
+   const url=new URL(req.url),path=url.pathname;
+   if(origin===publicSite&&url.protocol==='http:'){
+     if(!['GET','HEAD'].includes(req.method))return denied();
+     url.protocol='https:';
+     return Response.redirect(url.href,301);
+   }
+   if(path.startsWith('/api/'))return data(req,env,url);
+   if(!['GET','HEAD'].includes(req.method))return new Response('Method not allowed',{status:405});
+   const legacy=/^\/(archives|tags|album)\/?$/.exec(path);
+   if(legacy)return Response.redirect(url.origin+{archives:'/timeline',tags:'/categories',album:'/'}[legacy[1]],302);
+   const write=/^\/write\/?$/.test(path);
+   if(write&&url.origin!==origin)return Response.redirect(origin+'/write',302);
+   if(/^\/(?:assets\/[a-zA-Z0-9.-]+|blog\.js|theme\.css|favicon\.ico|robots\.txt)$/.test(path)&&!path.endsWith('.mp3')){
+     return env.ASSETS.fetch(req);
+   }
+   if(!/^\/(?:index\.html|write|about|categories|friends|timeline|posts\/[a-f0-9-]{36})?\/?$/.test(path)){
+     return new Response('页面不存在。',{status:404,headers:{'content-type':'text/plain;charset=utf-8'}});
+   }
+   const html=await env.ASSETS.fetch(new URL('/',url.origin));
+   const headers=new Headers(html.headers);
+   headers.set('Cache-Control','no-store');
+   headers.set('X-Content-Type-Options','nosniff');
+   headers.set('Referrer-Policy','no-referrer');
+   headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'");
+   if(write)headers.set('X-Robots-Tag','noindex, nofollow');
+   return new Response(req.method==='HEAD'?null:html.body,{status:html.status,headers});
+  }
+ };
 }
-export default {
- async fetch(req,env,ctx){
-   const url=new URL(req.url);
-   if(url.pathname==='/api/visit'&&req.method==='POST'){
-     if(req.headers.get('origin')!==url.origin||req.headers.get('content-type')?.split(';')[0]!=='text/plain'||Number(req.headers.get('content-length'))>10)return new Response(null,{status:403});
-     const last=await req.text();
-     if(last!=='new'&&!/^\d{4}-\d{2}-\d{2}$/.test(last))return new Response(null,{status:400});
-     try{
-       const r=await fetch(host+'/api/visit',{method:'POST',headers:{origin:url.origin,'content-type':'text/plain'},body:last,redirect:'manual'});
-       if(r.ok&&r.headers.get('content-type')?.includes('application/json'))return new Response(r.body,{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
-       return new Response(null,{status:r.status===403?403:503});
-     }catch{return new Response(null,{status:503})}
-   }
-   if(req.method!=='GET'&&req.method!=='HEAD')return new Response('Read only',{status:405});
-   const oldPage=/^\/(archives|tags|album)\/?$/.exec(url.pathname);
-   if(oldPage){
-     const target={archives:'/timeline',tags:'/categories',album:'/'}[oldPage[1]];
-     return Response.redirect(url.origin+target,302);
-   }
-   if(/\.mp3$/i.test(url.pathname))return new Response('Not found',{status:404});
-   if(url.pathname==='/write'||url.pathname==='/write/')return Response.redirect(host+'/write',302);
-   if(url.pathname==='/api/feed'||url.pathname==='/api/posts'||/^\/api\/posts\/[a-f0-9-]{36}$/.test(url.pathname))return readPosts(url,ctx);
-   if(url.pathname.startsWith('/api/'))return new Response('Forbidden',{status:403});
-   if(!/^\/(?:assets\/[^/]+|index.html|blog.js|theme.css|favicon.ico|robots.txt)?$/.test(url.pathname)){
-      const allowed=/^\/(about|categories|friends|timeline|posts\/[a-f0-9-]{36})\/?$/.test(url.pathname);
-      if(!allowed)return new Response('页面已移除。',{status:404,headers:{'content-type':'text/plain;charset=utf-8'}});
-      return env.ASSETS.fetch(new URL('/',url.origin));
-   }
-   return env.ASSETS.fetch(req);
- }
-};
+export default createPages(publicSite,ownerHash);

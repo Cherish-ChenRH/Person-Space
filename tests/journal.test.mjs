@@ -12,8 +12,8 @@ function suite(t){
  const db=localDb();t.after(()=>db.close());
  return (path,login='',body,origin=base)=>api(new Request(base+path,{
   method:body===undefined?'GET':'POST',
-  headers:{'content-type':typeof body==='string'?'text/plain':'application/json','oai-authenticated-user-id':login?'local':'','oai-authenticated-user-email':login,origin,'x-writing':'1'},
-  body:typeof body==='string'?body:JSON.stringify(body)}),{DB:db,OWNER_EMAIL:owner});
+  headers:{'content-type':typeof body==='string'?'text/plain':'application/json',origin,'x-writing':'1'},
+  body:typeof body==='string'?body:JSON.stringify(body)}),{DB:db,owner:login===owner});
 }
 test('Only the owner edits links and legacy manual entries stay off the publication timeline',async t=>{
  const call=suite(t),settings='/api/desk/settings';

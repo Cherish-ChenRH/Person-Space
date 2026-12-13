@@ -1,10 +1,10 @@
 # Seriously What?
 
-奶牛猫主题技术博客。公开端沿用 seriouslywhat.cn 的 Cloudflare Pages，写作台与文章服务使用 Sites 和 D1。两者共用 web 目录的界面。
+奶牛猫主题技术博客。首页、写作台和文章接口都由 seriouslywhat.cn 的 Cloudflare Pages 提供，数据保存在同一账户下的 D1。
 
 ## 写作
 
-从页脚进入站主写作台。使用创建站点时的 ChatGPT 账号登录。Markdown 支持标题、列表、代码块、图片链接和表格。按 Ctrl+S 保存草稿。只有点击发布并确认，读者才能看到新版本。撤回会保留草稿。
+打开 https://seriouslywhat.cn/write 或从页脚进入写作台，粘贴站主密钥。没有注册入口。登录有效期为 14 天，使用公用设备时请点击右上角「退出」。Markdown 支持标题、列表、代码块、图片链接和表格。按 Ctrl+S 保存草稿。只有点击发布并确认，读者才能看到新版本。撤回会保留草稿。
 
 ## 第一篇 Go 笔记
 
@@ -30,10 +30,14 @@ POST /api/visit 只接受用于计数的日期或 new，按北京时间保存每
 
 ## 本地检查
 
-Node.js 22.13+ 或 24。运行 npm ci、npm test、npm run build、npm run preview。预览仅监听 127.0.0.1，默认只读。测试写作流程时在本机将 LOCAL_WRITER 设为 1，再运行预览。数据独立存放在 .state 目录。不要将本地预览服务器对外开放。
+Node.js 22.13+ 或 24。运行 npm ci、npm test、npm run build、npm run preview。预览仅监听 127.0.0.1，本地专用密钥保存在 .state/preview-key.txt，与正式站独立。数据独立存放在 .state 目录。不要将本地预览服务器对外开放。
 
 ## 服务
 
-公开站点使用 backend.txt 内的 HTTPS 地址，转发公开内容读取和单独的浏览计数，/write 跳转至写作台。站点服务运行于受信任的 Sites 身份网关之后，网关注入已登录用户身份。生产环境必须在 Sites 里设置 OWNER_EMAIL 秘密变量和 DB 绑定。不能把信任身份请求头的服务直接暴露到公网。不要提交凭据。SQL 迁移位于 drizzle 目录中。
+Cloudflare Pages 项目 person-space 的生产环境需绑定 D1 数据库 seriouslywhat-blog，变量名 BLOG_DB。不要给预览环境绑定正式库。构建命令为 npm run build，输出目录为 public。生产 Worker 只在 https://seriouslywhat.cn 处理站主请求。首次访问时会执行 drizzle 目录中的幂等建表语句。
+
+站主密钥在站主自己的电脑上生成，只有随机密钥的 SHA-256 校验值进入 server/owner-key.mjs。密钥相当于密码，请存入密码管理器。密钥丢失或泄露时，在站主电脑运行 node scripts/create-owner-key.mjs，确认新的密钥文件保管妥当，再提交并部署更新的 server/owner-key.mjs。新版生效后，旧密钥和原来的会话都将失效。请勿回滚到含泄露密钥校验值的部署。
+
+POST /api/auth/login 校验站主密钥，GET /api/auth/session 查看当前状态，POST /api/auth/logout 注销当前会话。站主会话使用限本站的安全 Cookie，数据库只保存会话摘要、密钥版本和过期时间。不要在 URL、日志或仓库中放入密钥或 Cookie。
 
 GET /api/posts 返回公开文章列表，GET /api/posts/{id} 返回单篇公开文章。GET /api/desk 和 POST /api/desk 仅限站主，采用同源请求，写操作需 application/json 和 X-Writing 请求头值 1。op 支持 save、publish 和 withdraw。修改已有文章必须带 id 和 revision。

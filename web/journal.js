@@ -86,8 +86,7 @@ export async function countVisit(pick){
  try{
   const prior=pick('visitedDay','new');
   const opts={method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain'},body:prior,redirect:'error',signal:globalThis.AbortSignal?.timeout?.(9500)};
-  let response=await fetch('/api/visit',opts);
-  if(response.status===403&&location.hostname==='seriouslywhat.cn')response=await fetch('https://seriouslywhat.valid-stork-5526.chatgpt.site/api/visit',opts);
+  const response=await fetch('/api/visit',opts);
   if(!response.ok)return;
   const info=await response.json();
   if(!Number.isInteger(info.browsers)||!Number.isInteger(info.views))return;

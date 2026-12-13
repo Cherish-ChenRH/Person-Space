@@ -6,6 +6,7 @@ import {beijingTime} from './published.js';
 import MarkdownIt from 'markdown-it';
 import {esc,icon as i,svgs} from './icons.js';
 import {desk} from './desk.js';
+import {openStudio} from './login.js';
 Object.assign(svgs,{
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
  settings:'<path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
@@ -132,17 +133,13 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!writing&&!$('dialog')){e.preventDefault();search()}});
 async function load(){
- const paths=location.hostname==='seriouslywhat.cn'?['/api/feed','https://seriouslywhat.valid-stork-5526.chatgpt.site/api/feed']:['/api/feed'];
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),12500);
  try{
-   const data=await Promise.any(paths.map(async url=>{
-     const result=await fetch(url,{credentials:'omit',signal:controller.signal,cache:'no-store',redirect:'error'});
-     if(!result.ok)throw Error();
-     const data=await result.json();
-     if(!Array.isArray(data.posts)||!Array.isArray(data.settings?.categories))throw Error();
-     return data;
-   }));
+   const result=await fetch('/api/feed',{credentials:'omit',signal:controller.signal,cache:'no-store',redirect:'error'});
+   if(!result.ok)throw Error();
+   const data=await result.json();
+   if(!Array.isArray(data.posts)||!Array.isArray(data.settings?.categories))throw Error();
    posts=data.posts;settings=data.settings;error=false;
  }catch{error=true;posts=[]}
  finally{clearTimeout(timer);controller.abort()}
@@ -154,7 +151,7 @@ async function load(){
 const motes=document.createElement("div");motes.id="snow";motes.setAttribute("aria-hidden","true");
 motes.innerHTML=Array.from({length:27},(_,k)=>'<b style="left:'+((k*37+3)%100)+'%;animation-delay:-'+(k*.735)+'s;animation-duration:'+(9+k%7)+'s"></b>').join('');
 document.body.prepend(motes);
-if(writing){document.title='写作台 · Seriously What?';desk({md,toast,btn,avatar,i})}
+if(writing){window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});document.title='写作台 · Seriously What?';openStudio(()=>desk({md,toast,btn,avatar,i}),i)}
 else {
  const petals=document.createElement('div');petals.id='sakura';petals.setAttribute('aria-hidden','true');
  petals.innerHTML=Array.from({length:16},(_,k)=>'<i style="left:'+((k*23+2)%100)+'%;animation-delay:-'+(k*.81)+'s;animation-duration:'+(10+k%6)+'s"></i>').join('');

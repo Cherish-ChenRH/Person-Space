@@ -1,3 +1,4 @@
+import {sameSiteWrite} from './auth.mjs';
 import {recordVisit,statistics} from './metrics.mjs';
 import {cleanInfo} from '../web/public-info.js';
 import {initial,checkSettings,normalized,defaultCategory} from '../web/collection.js';
@@ -14,10 +15,6 @@ const common = {'cache-control':'private, no-store','x-content-type-options':'no
 const json=(data,status=200)=>Response.json(data,{status,headers:common});
 const error=(s,m)=>json({error:m},s);
 const missing=()=>error(404,'没有找到这篇文章。');
-export function isOwner(req,env){
-  const email=req.headers.get('oai-authenticated-user-email')?.toLowerCase();
-  return !!env.OWNER_EMAIL && !!req.headers.get('oai-authenticated-user-id') && !!email && email===env.OWNER_EMAIL.trim().toLowerCase();
-}
 function validate(d){
  if(!d||typeof d!=='object'||!['save','publish','withdraw'].includes(d.op))return '未知操作。';
  if(d.id!=null&&(!/^[a-f0-9-]{36}$/.test(d.id)||!Number.isInteger(d.revision)))return '文章或版本号无效。';
@@ -45,7 +42,7 @@ export async function api(req,env){
   const r=await db.prepare('SELECT id,live FROM posts WHERE id=? AND live IS NOT NULL').bind(path.slice(11)).first();
   return r?json({id:r.id,...JSON.parse(r.live)}):missing();
  }
- if(!isOwner(req,env))return error(403,'仅站主可以访问写作台。');
+ if(env.owner!==true)return error(403,'仅站主可以访问写作台。');
  if(path==='/api/desk/statistics'&&req.method==='GET')return json(await statistics(db));
  const settings=path==='/api/desk/settings';
  if(path!=='/api/desk'&&!settings)return missing();
@@ -55,7 +52,7 @@ export async function api(req,env){
   return json(results.map(unpack));
  }
  if(req.method!=='POST')return error(405,'不支持的操作。');
- if(req.headers.get('origin')!==url.origin||req.headers.get('x-writing')!=='1'||req.headers.get('content-type')?.split(';')[0]!=='application/json')return error(403,'请求来源无效。');
+ if(!sameSiteWrite(req))return error(403,'请求来源无效。');
  const raw=await req.text();
  if(raw.length>500000)return error(413,'单篇内容过大。');
  let d;try{d=JSON.parse(raw)}catch{return error(400,'输入格式有误。')}
