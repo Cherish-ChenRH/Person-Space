@@ -1,3 +1,5 @@
+import {installLessons,wireLabs} from './learning.js';
+import {openPath} from './path.js';
 import {scene,sceneOptions} from './scene.js';
 import {friends,timeline,outline,countVisit,metricsLabel,copyBlog} from './journal.js';
 import {categoriesFor,initial} from './collection.js';
@@ -14,7 +16,7 @@ Object.assign(svgs,{
  pen:'<path d="M5 15 17 3l4 4L9 19l-6 2zM15 5l4 4"/>',
 });
 const $=s=>document.querySelector(s), html=document.documentElement;
-const md=new MarkdownIt({html:false,linkify:false,breaks:true});
+const md=installLessons(new MarkdownIt({html:false,linkify:false,breaks:true}));
 const pick=(k,def)=>{try{return localStorage.getItem('sw-'+k)||def}catch{return def}};
 const set=(k,v)=>{try{localStorage.setItem('sw-'+k,v)}catch{}html.dataset[k]=v};
 set('theme',pick('theme','light'));set('motion',pick('motion',matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on'));
@@ -78,7 +80,7 @@ function fill(){
  document.body.classList.toggle('home',home);
  document.title=home?'Seriously What?':(nav[route()]?.[1]||posts.find(p=>route()==='/posts/'+p.id)?.title||'文章')+' · Seriously What?';
  $('#shell').innerHTML=head()+(home?banner():'')+`<main class="inner layout">${profile()}<div id="content">${main()}</div></main>`+bottom();
- clearOutline=outline();
+ clearOutline=outline();wireLabs(document);
  document.querySelectorAll('.prose pre').forEach(pre=>{pre.insertAdjacentHTML('beforeend',btn('copy','复制','复制代码','copy'))})
 }
 function bottom(){return `<footer>© ${new Date().getFullYear()} Seriously What? <span>·</span> <a href="/write" target="_top">${i('pen')} 站主写作台</a>${metricsLabel()}</footer>`}
@@ -124,6 +126,7 @@ document.addEventListener('click',e=>{
  if(act==='menu')$('header').classList.toggle('open');
  if(act==='reload')location.reload();
  if(act==='search')search();
+ if(act==='go-map')openPath(posts,md);
  if(act==='list'||act==='grid'){set('view',act);$('#content').innerHTML=main()}
  if(act==='copy'){navigator.clipboard.writeText(el.parentElement.querySelector('code').textContent).then(()=>toast('已复制代码'),()=>toast('请手动选择代码复制'))}
  if(act==='pet'){

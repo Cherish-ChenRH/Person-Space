@@ -48,6 +48,12 @@ export function createPages(origin,version){
    const write=/^\/write\/?$/.test(path);
    if(write&&url.origin!==origin)return Response.redirect(origin+'/write',302);
    if(/^\/(?:assets\/[a-zA-Z0-9.-]+|blog\.js|theme\.css|favicon\.ico|robots\.txt)$/.test(path)&&!path.endsWith('.mp3')){
+     if(path==='/assets/go-worker.js'){
+       const result=await env.ASSETS.fetch(req);
+       const headers=new Headers(result.headers);
+       headers.set('Content-Security-Policy',"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'");
+       return new Response(result.body,{status:result.status,headers});
+     }
      return env.ASSETS.fetch(req);
    }
    if(!/^\/(?:index\.html|write|about|categories|friends|timeline|posts\/[a-f0-9-]{36})?\/?$/.test(path)){

@@ -1,0 +1,112 @@
+.show-path:not([hidden]){
+ width:100%;margin:10px 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--accent) 22%,var(--card));
+ border-radius:12px;color:var(--accent);background:var(--tint);font-weight:650;gap:12px
+}
+.show-path[hidden]{display:none}
+.show-path:hover,.adjacent button:hover{color:var(--card);background:var(--accent)}
+body:has(dialog.course[open]){overflow:hidden}
+dialog.course[open]{
+ display:flex;flex-direction:column;padding:0;width:min(900px,94vw);height:min(960px,92dvh);
+ max-height:96dvh;max-width:100vw;overflow:hidden;background:var(--card);border:1px solid var(--line);
+ box-shadow:0 28px 95px #111b4352
+}
+.course-head,.course-brand,.course-head>div,.labbar,.adjacent{
+ display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.course-head{padding:16px 24px;border-bottom:1px solid var(--line);font-size:15px;flex:none}
+.course-head select{color:var(--accent);background:var(--tint);max-width:128px;padding:8px;border:0;border-radius:9px;font:inherit;cursor:pointer}
+.course-head h2{font-size:21px;line-height:1.35}
+.course-brand small{color:var(--muted);font-size:13px}
+.course-brand>span{
+ display:grid;place-items:center;font:italic 800 22px/1 system-ui;color:white;
+ width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#5899ef,#6261ca)
+}
+.course-head button,.adjacent button,.course-head a{border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600}
+.course-head button:hover,.course-head a:hover,.course-edit,.adjacent button{background:var(--tint);color:var(--accent)}
+.course-head button.course-x{font:400 28px/1 Arial;color:var(--muted);padding:5px 10px}
+.trail-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;flex:1}
+.trail-scroll:not(.reading-note){
+ background-color:var(--bg);
+ background-image:radial-gradient(color-mix(in srgb,var(--accent) 15%,transparent) 1px,transparent 1px);
+ background-size:18px 18px
+}
+.trail{position:relative;margin:auto;width:min(96%,780px);padding:24px 0 48px}
+.trail>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:color-mix(in srgb,var(--accent) 58%,var(--muted))}
+.trail-group{
+ --stage:#637ae1;border:1px solid color-mix(in srgb,var(--stage) 26%,transparent);border-radius:20px;
+ padding:22px 12px;background:color-mix(in srgb,var(--stage) 5%,transparent)
+}
+.trail-group+.trail-group{margin-top:30px}
+.trail-group[data-stage="1"],.trail-group[data-stage="4"]{--stage:#149b90}
+.trail-group[data-stage="2"],.trail-group[data-stage="5"]{--stage:#9161d9}
+.trail-group h3{position:absolute;left:18px;color:var(--muted);font-size:14px;line-height:1.5}
+.trail-group h3:before{display:inline-block;content:"";margin-right:7px;width:8px;height:8px;border-radius:50%;background:var(--stage)}
+.trail-row{display:flex;justify-content:center;gap:min(11vw,120px)}
+.trail-row+.trail-row{margin-top:32px}
+.trail-row button{
+ position:relative;min-height:46px;padding:8px;width:min(36%,186px);border-radius:13px;
+ background:var(--card);font-size:16px;font-weight:650;line-height:1.35;overflow-wrap:anywhere;
+ border:1px solid color-mix(in srgb,var(--stage) 48%,var(--line));box-shadow:0 4px 10px #2134670c
+}
+.trail-row button small{font:600 12px/1.5 Consolas,monospace;color:var(--muted);margin-right:3px}
+.trail-row button:hover,.trail-row button:focus-visible{
+ border-color:var(--stage);box-shadow:0 4px 18px color-mix(in srgb,var(--stage) 23%,transparent);color:var(--accent)
+}
+.trail-row button[data-node="1"]{background:#466ad3;color:white}
+.trail-row button[data-node="1"] small{color:#d4eaff}
+.reading-note article{margin:auto;width:min(90%,710px);padding:34px 0 65px;overflow-wrap:anywhere}
+.reading-note h1{font-size:clamp(23px,3vw,30px);line-height:1.45;outline:none}
+.reading-note .prose h2{margin:28px 0 8px;font-size:20px;display:flex;align-items:center;gap:10px}
+.reading-note .prose h2:before{content:"";width:4px;height:18px;background:var(--accent);border-radius:3px}
+.reading-note .prose p{margin:9px 0 14px}
+.reading-note .prose a:hover{text-decoration:underline}
+.reading-note .prose pre{padding:14px 18px}
+.adjacent{padding-top:24px;margin-top:24px;border-top:1px solid var(--line)}
+.goanswer{padding:10px 16px;background:var(--tint);border-radius:12px}
+.goanswer summary{font-size:15px;color:var(--accent);font-weight:600}
+.gofig{margin:20px 0;overflow-x:auto;border-radius:16px;background:#f1f5ff}
+.gofig svg{display:block;width:100%;max-width:625px;margin:auto}
+[data-theme=dark] .gofig{filter:invert(.88) hue-rotate(180deg)}
+.golab{background:#142038;color:#e1ecff;border-radius:14px;overflow:hidden;line-height:1.6;margin:16px 0}
+.labbar{background:#1f3051;gap:4px;padding:9px 12px}
+.labbar strong{color:#acc9ff;font:600 15px Consolas,monospace;margin:0 auto 0 5px}
+.labbar button{font-size:14px;border-radius:8px;padding:5px 10px;color:#d6e0fc}
+.labbar button:hover{background:#344976;color:white}
+.labbar button.gorun{background:#85ead0;color:#0b3b3f;font-weight:bold}
+.labbar button.gorun:hover{background:#aaffec}
+.golab textarea,.editor .golab textarea{
+ width:100%;min-height:125px;display:block;padding:15px 18px;resize:vertical;tab-size:3;white-space:pre;
+ border:0;border-radius:0;font:15px/1.6 Consolas,monospace;color:#e1ecff;background:#142038
+}
+.golab textarea:focus,.editor .golab textarea:focus{outline:2px solid #9baeff;outline-offset:-2px}
+.golab output:not([hidden]){
+ display:block;padding:14px 18px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;
+ background:#0c172e;color:#90f3cf;font:15px/1.55 Consolas,monospace
+}
+.golab output.issue:not([hidden]){color:#ffbbb8}
+.golab small{display:block;border-top:1px solid #314366;font-size:12px;color:#b1c2e2;padding:10px 18px}
+@media(min-width:741px){
+ .trail-group{padding-top:37px}
+ .trail-group h3{margin-top:-28px}
+}
+@media(max-width:510px){
+ .course-brand>span,.course-brand small{display:none}
+ .course-head select{max-width:94px;font-size:13px}
+}
+@media(max-width:740px){
+ dialog.course[open]{width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}
+ .course-head{padding:11px 10px;gap:0}
+ .course-head h2{font-size:18px}
+ .course-head button,.adjacent button{font-size:14px;padding:7px 9px}
+ .course-head>div{gap:6px}
+ .course-brand small{font-size:12px}
+ .trail-group{padding:37px 7px 16px}
+ .trail-group h3{margin-top:-30px;font-size:12px;left:10px}
+ .trail-row{gap:6%}
+ .trail-row button{width:46%;font-size:14px;min-height:44px;gap:3px;padding:7px 3px}
+ .trail-row button small{font-size:11px}
+ .reading-note .prose{font-size:16px}
+ .labbar{padding:7px}
+ .labbar button{font-size:13px;padding:6px}
+ .golab textarea,.editor .golab textarea{font-size:14px;padding:12px}
+}
