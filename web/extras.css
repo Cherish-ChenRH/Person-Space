@@ -130,3 +130,32 @@ body:before{background-image:linear-gradient(var(--mist),var(--mist)),var(--pape
  .cover-row time{font-size:12px}
  .postcard .chapter-cover{aspect-ratio:1.75}
 }
+/* Pagination on the feed and category lists */
+@keyframes show-list{from{opacity:0}}
+.navigated #content .cover-row,.navigated #content .pager{animation:show-list .28s ease-out}
+.navigated #content,.navigated .profile{animation:none}
+#content{scroll-margin-top:82px}
+#content:focus{outline:none}
+#content[aria-busy=true] .pager{cursor:progress;opacity:.72}
+.pager{display:flex;align-items:center;justify-content:center;gap:7px;margin:24px 0 2px;padding-top:22px;border-top:1px solid var(--line);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.pager>a,.pager>span{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:39px;height:39px;padding:0 8px;border-radius:12px;line-height:1;color:var(--muted);text-decoration:none;background:var(--tint)}
+.pager .turn-arrow{font:24px/1 Arial,sans-serif;padding-bottom:3px}
+.pager [rel],.pager .inactive{padding-inline:14px}
+.pager [rel=next],.pager .inactive:last-child{flex-direction:row-reverse}
+.pager .inactive,.pager .gap{background:none;opacity:.55}
+.pager .gap{min-width:0;padding:0}
+.pager>a:hover,.pager>a:focus-visible{background:color-mix(in srgb,var(--accent) 16%,var(--card));color:var(--accent);transform:translateY(-2px)}
+.pager [aria-current]{color:#fff;background:linear-gradient(128deg,var(--accent),#815ad8);box-shadow:0 4px 11px #5347cf33;padding-inline:12px}
+.pager [aria-current] .i{width:16px;height:16px;color:#ffe1ef;transform:rotate(-16deg)}
+@media(max-width:940px){
+ .pager .turn-label{display:none}
+ .pager [rel],.pager .inactive{padding-inline:0}
+}
+@media(max-width:530px){
+ #content{scroll-margin-top:70px}
+ .pager{gap:4px;font-size:14px;flex-wrap:wrap;margin-top:18px;padding-top:16px}
+ .pager>a,.pager>span{padding:0 3px;min-width:0;width:clamp(25px,8vw,38px);height:38px;border-radius:10px}
+ .pager [aria-current]{position:relative;padding:0}
+ .pager [aria-current] .i{position:absolute;top:-10px;right:-2px;color:#ed81ac;width:15px;height:15px;transform:rotate(16deg)}
+ .pager .gap{width:9px}
+}

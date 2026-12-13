@@ -1,3 +1,4 @@
+import {pageNumber,pageSize} from '../web/pagination.js';
 import {sameSiteWrite} from './auth.mjs';
 import {recordVisit,statistics} from './metrics.mjs';
 import {activity,counters,moderation,postStatistics} from './engagement.mjs';
@@ -48,14 +49,43 @@ function validate(d){
  return '';
 }
 function unpack(r){return {id:r.id,revision:r.revision,updated:r.updated,published:!!r.live,changed:!!r.live&&r.working!==r.live,...JSON.parse(r.working)}}
+const published="COALESCE(json_extract(p.live,'$.articleDate'),json_extract(p.live,'$.publishedAt'))";
+const ordering=published+' DESC,p.id DESC';
+async function browse(db,params){
+ const settings=visibleConfig(await config(db));
+ if(params.get('view')==='index'){
+   const {results:posts}=await db.prepare(`SELECT p.id,json_extract(p.live,'$.title') AS title,
+     json_extract(p.live,'$.category') AS category,${published} AS publishedAt
+     FROM posts p WHERE p.live IS NOT NULL ORDER BY ${ordering}`).all();
+   return json({settings,posts});
+ }
+ const {results:counts}=await db.prepare(`SELECT json_extract(live,'$.category') AS category,COUNT(*) AS total
+   FROM posts WHERE live IS NOT NULL GROUP BY category`).all();
+ const name=params.get('name');
+ const total=counts.reduce((sum,r)=>sum+(!name||r.category===name?r.total:0),0);
+ const pages=Math.max(1,Math.ceil(total/pageSize));
+ const page=Math.min(pageNumber(params.get('page')),pages);
+ const where=name?" AND json_extract(p.live,'$.category')=?":'';
+ const {results}=await db.prepare(`SELECT p.id,p.live,${counters} FROM posts p
+   WHERE p.live IS NOT NULL${where} ORDER BY ${ordering} LIMIT ? OFFSET ?`)
+   .bind(...(name?[name]:[]),pageSize,(page-1)*pageSize).all();
+ const posts=results.map(row=>{
+   const {body,...item}=publicPost(row);
+   if(!item.summary)item.summary=body.replace(/[#*\x60>!_\[\]]/g,'').slice(0,96);
+   if(/^\[go-guide\]: \/golang\/index\b/m.test(body))item.guide=true;
+   return item;
+ });
+ return json({settings,counts,posts,page,pages});
+}
 export async function api(req,env){
  const url=new URL(req.url),path=url.pathname,db=env.DB;
  if(path==='/api/visit')return recordVisit(req,db);
  const interaction=/^\/api\/posts\/([a-f0-9-]{36})\/activity$/.exec(path);
  if(interaction)return activity(req,db,interaction[1]);
+ if(path==='/api/feed'&&req.method==='GET'&&['index','page'].includes(url.searchParams.get('view')))return browse(db,url.searchParams);
  if((path==='/api/posts'||path==='/api/feed')&&req.method==='GET'){
   const stats=path==='/api/feed'?','+counters:'';
-  const {results}=await db.prepare(`SELECT p.id,p.live${stats} FROM posts p WHERE p.live IS NOT NULL ORDER BY COALESCE(json_extract(p.live,'$.articleDate'),json_extract(p.live,'$.publishedAt')) DESC`).all();
+  const {results}=await db.prepare(`SELECT p.id,p.live${stats} FROM posts p WHERE p.live IS NOT NULL ORDER BY ${ordering}`).all();
   const posts=results.map(publicPost);
   return Response.json(path==='/api/feed'?{posts,settings:visibleConfig(await config(db))}:posts,{headers:{...common,'access-control-allow-origin':'https://seriouslywhat.cn'}});
  }

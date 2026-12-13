@@ -1,3 +1,4 @@
+import {pageNumber,pageLink,pagination} from './pagination.js';
 import {installLessons,wireLabs} from './learning.js';
 import {openPath,guideLinks,isGuide} from './path.js';
 import {scene,sceneOptions} from './scene.js';
@@ -25,7 +26,7 @@ set('theme',pick('theme','light'));set('motion',pick('motion',matchMedia('(prefe
 set('view',pick('view','list'));set('hue',pick('hue','blue'));
 const oldWall=pick('wall','skyline');
 set('wall',({art:'mai-sky',starlight:'mai-sky',portrait:'mai-cat',profile:'mai-cat'})[oldWall]||oldWall);set('petals',pick('petals','off'));
-let posts=[],error=false,loading=true,nextToast,cat=0,settings=initial,visual,clearOutline=()=>{};
+let posts=[],postCount=0,pager='',error=false,loading=true,nextToast,cat=0,settings=initial,visual,clearOutline=()=>{};
 const writing=/^\/write\/?$/.test(location.pathname);
 const stamp=p=>beijingTime(p.publishedAt).slice(0,10);
 const route=()=>location.pathname.replace(/\/+$/,'')||'/';
@@ -45,7 +46,7 @@ function banner(){
  return `<div class="sky"><img class="panorama" src="/assets/mai-sky.webp" fetchpriority="high" alt="星光下，樱岛麻衣抱着正开脸、戴白手套的奶牛猫"><div class="stars" aria-hidden="true">${stars}<b></b><b></b></div><div class="inner hero"><div><h1>Seriously What?</h1><p>写点代码，吸一口猫。 ${i('paw')}</p></div></div><svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="currentColor" opacity=".32" d="M0 24 Q180 -2 420 21 T920 21 T1440 19V48H0Z"/><path fill="currentColor" d="M0 29 Q200 54 495 28T960 28T1440 22V48H0Z"/></svg></div>`
 }
 function profile(){
- const numbers=[['文章',posts.length,'/timeline'],['分类',categoriesFor(settings,posts).length,'/categories']];
+ const numbers=[['文章',postCount,'/timeline'],['分类',categoriesFor(settings,posts).length,'/categories']];
  return `<aside><section class="panel profile"><a class="portrait" href="/about" aria-label="查看个人介绍">${avatar}</a><div class="nickname"><h2>Seriously What? ${i('paw')}</h2><p>技术笔记 · 生活随笔</p></div>
  <div class="stats">${numbers.map(([t,v,u])=>`<a href="${u}"><b>${(loading||error)&&u!=='/categories'?'–':v}</b>${t}</a>`).join('')}</div></section>
  ${categoriesFor(settings,posts).length?`<section class="panel side side-cats"><h3><a href="/categories">${i('folder')} 文章分类</a></h3><div>${categoryList(settings,posts,loading||error,true)}</div></section>`:''}
@@ -62,13 +63,13 @@ function feed(){
  return `<div class="panel feed"><div class="feedhead"><h2>${i('paw')} 最新文章</h2><div class="switch">${views}</div></div>
  <div class="shortcuts"><a href="/categories" aria-label="浏览所有分类">${i('folder')} <span>分类</span></a>${categoriesFor(settings,posts).slice(0,6).map(t=>`<a href="${categoryURL(t)}">${esc(t)}</a>`).join('')}</div>
  ${posts.length?`<div class="cards">${posts.map((p,n)=>{
- return `<a class="postcard" href="/posts/${p.id}">${coverImage(p,n)}<div><span>${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.summary||p.body.replace(/[#*\x60>!_\[\]]/g,'').slice(0,96))}</p><div class="card-meta"><time>${i('date')} ${stamp(p)}</time>${cardStats(p)}</div></div></a>`}).join('')}</div>`:empty()}</div>`;
+ return `<a class="postcard" href="/posts/${p.id}">${coverImage(p,n)}<div><span>${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><div class="card-meta"><time>${i('date')} ${stamp(p)}</time>${cardStats(p)}</div></div></a>`}).join('')}</div>${pager}`:empty()}</div>`;
 }
 function main(){
  const u=route();
  if(u==='/')return feed();
  if(u==='/about')return `<section class="panel article bio"><h1>关于我</h1><p>你好，欢迎来到 Seriously What? </p><p>这里用来放技术笔记、折腾代码时碰到的小问题，还有偶尔想记下来的日常。</p><h2>关于这只猫</h2><p>鼻梁上有一道白色的倒 V，两只前爪像戴了白手套。点一下它，看看它今天想说什么。</p>${btn('pet','<img src="/assets/mitten.webp" alt="奶牛猫">','摸摸猫','kitten')}</section>`;
- if(u==='/categories')return categories({settings,posts,loading,error,rows,empty});
+ if(u==='/categories')return categories({settings,posts,loading,error,rows,empty,pager});
  if(u==='/friends')return friends(settings,loading||error?empty:null);
  if(u==='/timeline')return timeline(posts,loading||error?empty:null);
  const p=posts.find(v=>u==='/posts/'+v.id);
@@ -92,20 +93,29 @@ function fill(){
  document.querySelectorAll('.prose pre').forEach(pre=>{pre.insertAdjacentHTML('beforeend',btn('copy','复制','复制代码','copy'))})
 }
 function bottom(){return `<footer>© ${new Date().getFullYear()} Seriously What? <span>·</span> <a href="/write" target="_top">${i('pen')} 站主写作台</a>${metricsLabel()}</footer>`}
-function go(href,back=false){
- if(!back)history.pushState({},'',href);
- const update=()=>{fill();visual.routeChange();if(!location.hash)window.scrollTo({top:0,behavior:'instant'})};
- countVisit(pick);
- if(document.startViewTransition&&html.dataset.motion==='on')document.startViewTransition(update);else update();
+function go(href,turn=false){
+ history.replaceState({...history.state,scrollY:window.scrollY},'');
+ history.pushState({},'',href);
+ load({turn});countVisit(pick);
 }
 function modal(title,body){
  $('dialog')?.close();const d=document.createElement('dialog');
  d.innerHTML=`<div class="dlghead"><h2>${title}</h2>${btn('close',i('close'),'关闭')}</div>${body}`;
  document.body.appendChild(d);d.onclose=()=>d.remove();d.addEventListener('click',e=>{if(e.target===d&&e.target.getBoundingClientRect().left>e.clientX)d.close()});d.showModal();return d;
 }
-function search(){
- const d=modal('搜索文章','<input id="query" type="search" placeholder="搜索标题、正文或分类" aria-label="搜索关键词"><div id="results"></div>');
- const input=$('#query');input.focus();input.oninput=()=>{const q=input.value.toLowerCase().trim();$('#results').innerHTML=rows(posts.filter(p=>[p.title,p.body,p.summary,p.category].join(' ').toLowerCase().includes(q)))||'<p>'+(posts.length?'没有匹配的文章。':'还没有发表文章。')+'</p>'};input.oninput();
+async function search(){
+ const d=modal('搜索文章','<input id="query" type="search" placeholder="搜索标题、正文或分类" aria-label="搜索关键词"><div id="results"><p>正在加载全站文章…</p></div>');
+ const input=d.querySelector('#query'),results=d.querySelector('#results');
+ input.focus();
+ try{
+   const data=await requestJSON('/api/feed',AbortSignal.timeout(12500));
+   if(!d.open)return;
+   input.oninput=()=>{
+     const q=input.value.toLowerCase().trim();
+     results.innerHTML=rows(data.posts.filter(p=>[p.title,p.body,p.summary,p.category].join(' ').toLowerCase().includes(q)))||'<p>'+(data.posts.length?'没有匹配的文章。':'还没有发表文章。')+'</p>';
+   };
+   input.oninput();
+ }catch{results.textContent='未能加载文章，请重新打开搜索。'}
 }
 function options(){
  modal('外观与动效',`<div class="setting">主题色 <div class="swatches">${['blue','violet','pink','teal'].map((c,n)=>`<button data-color="${c}" aria-label="${['海蓝','藤紫','樱粉','松绿'][n]}" aria-pressed="${html.dataset.hue===c}"></button>`).join('')}</div></div>
@@ -130,7 +140,7 @@ document.addEventListener('click',e=>{
  if(act==='theme')toggleTheme();
  if(act==='settings')options();
  if(writing)return;
- if(el.tagName==='A'&&!el.target&&el.origin===location.origin&&!el.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();$('dialog')?.close();go(el.pathname+el.search);return}
+ if(el.tagName==='A'&&!el.target&&el.origin===location.origin&&!el.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();$('dialog')?.close();go(el.pathname+el.search,!!el.closest('.pager'));return}
  if(act==='menu')$('header').classList.toggle('open');
  if(act==='reload')location.reload();
  if(act==='search')search();
@@ -142,21 +152,79 @@ document.addEventListener('click',e=>{
  }
 });
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!writing&&!$('dialog')){e.preventDefault();search()}});
-async function load(){
- const controller=new AbortController();
+async function requestJSON(path,signal){
+ const response=await fetch(path,{credentials:'omit',signal,cache:'no-store',redirect:'error'});
+ if(!response.ok)throw Error('读取失败');
+ return response.json();
+}
+async function readRoute(path,query,signal){
+ const read=url=>requestJSON(url,signal);
+ const name=path==='/categories'?query.get('name'):'';
+ if(path==='/'||name){
+   const params=new URLSearchParams({view:'page',page:pageNumber(query.get('page'))});
+   if(name)params.set('name',name);
+   return read('/api/feed?'+params);
+ }
+ const article=path.startsWith('/posts/');
+ const [data,post]=await Promise.all([read('/api/feed?view=index'),article?read('/api'+path).catch(err=>{
+   if(signal.aborted)throw err;
+   return null;
+ }):null]);
+ if(article){
+   const idx=data.posts.findIndex(p=>path==='/posts/'+p.id);
+   if(post&&isGuide(post))return read('/api/feed');
+   if(post&&idx!==-1)data.posts[idx]=post;
+   else if(idx!==-1)throw Error('无法加载文章');
+ }
+ return data;
+}
+let active;
+async function load({first=false,back=false,turn=false}={}){
+ active?.abort();
+ const controller=active=new AbortController();
+ const path=route(),query=new URLSearchParams(location.search);
+ const restore=back||first?history.state?.scrollY:null;
+ const content=$('#content');
+ content?.setAttribute('aria-busy','true');
  const timer=setTimeout(()=>controller.abort(),12500);
+ let data;
  try{
-   const result=await fetch('/api/feed',{credentials:'omit',signal:controller.signal,cache:'no-store',redirect:'error'});
-   if(!result.ok)throw Error();
-   const data=await result.json();
+   data=await readRoute(path,query,controller.signal);
    if(!Array.isArray(data.posts)||!Array.isArray(data.settings?.categories))throw Error();
-   posts=data.posts;settings=data.settings;error=false;
- }catch{error=true;posts=[]}
- finally{clearTimeout(timer);controller.abort()}
- loading=false;
- if(route()==='/'||route()==='/about'){
-   $('aside').outerHTML=profile();if(route()==='/')$('#content').innerHTML=feed();
- }else fill();
+ }catch{data=null}
+ finally{clearTimeout(timer)}
+ if(active!==controller)return;
+ const update=()=>{
+   if(active!==controller)return;
+   error=!data;loading=false;
+   posts=data?.posts||[];settings=data?.settings||initial;
+   postCount=posts.length;pager='';
+   if(data?.counts){
+     settings.counts=new Map(data.counts.map(r=>[r.category,r.total]));
+     settings.categories=categoriesFor(settings,data.counts);
+     postCount=data.counts.reduce((sum,r)=>sum+r.total,0);
+     const base=path+location.search;
+     pager=pagination(data,base);
+     if(query.has('page')&&query.get('page')!==String(data.page))
+       history.replaceState(history.state,'',pageLink(base,data.page)+location.hash);
+   }
+   if(!first||data?.page>1)html.classList.add('navigated');
+   if((first||turn)&&path==='/'&&content.querySelector('.feed')){
+     $('aside').outerHTML=profile();content.innerHTML=feed();content.removeAttribute('aria-busy');
+   }else{
+     fill();visual.routeChange();
+   }
+   if(location.hash)return;
+   if(Number.isFinite(restore))window.scrollTo({top:restore,behavior:'instant'});
+   else if(turn||data?.page>1){
+     const top=$('#content');
+     top.tabIndex=-1;
+     top.focus({preventScroll:true});
+     top.scrollIntoView({block:'start',behavior:'instant'});
+   }else if(!first)window.scrollTo({top:0,behavior:'instant'});
+ };
+ if(!first&&!data?.counts&&document.startViewTransition&&html.dataset.motion==='on')document.startViewTransition(update);
+ else update();
 }
 const motes=document.createElement("div");motes.id="snow";motes.setAttribute("aria-hidden","true");
 motes.innerHTML=Array.from({length:27},(_,k)=>'<b style="left:'+((k*37+3)%100)+'%;animation-delay:-'+(k*.735)+'s;animation-duration:'+(9+k%7)+'s"></b>').join('');
@@ -178,4 +246,9 @@ else {
    topButton.style.setProperty('--scrolled',100*window.scrollY/Math.max(1,html.scrollHeight-innerHeight)+'%');
  }
  addEventListener('scroll',scrollState,{passive:true});scrollState();
- visual=scene({set,pick});fill();load();countVisit(pick);window.addEventListener('popstate',()=>{go(route(),true)});window.addEventListener('pageshow',e=>{if(e.persisted)load()})}
+ history.scrollRestoration='manual';
+ visual=scene({set,pick});fill();load({first:true});countVisit(pick);
+ window.addEventListener('popstate',()=>{$('dialog')?.close();load({back:true});countVisit(pick)});
+ window.addEventListener('pagehide',()=>history.replaceState({...history.state,scrollY:window.scrollY},''));
+ window.addEventListener('pageshow',e=>{if(e.persisted)load({back:true})});
+}
