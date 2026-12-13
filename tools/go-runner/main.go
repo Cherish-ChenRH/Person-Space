@@ -5,6 +5,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"github.com/traefik/yaegi/interp"
@@ -12,6 +13,7 @@ import (
 	"go/token"
 	"io/fs"
 	"reflect"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -52,7 +54,9 @@ func run(src string) (string, error) {
 		"errors/errors":     {"New": v(errors.New), "Is": v(errors.Is), "Unwrap": v(errors.Unwrap)},
 		"strconv/strconv":   {"Itoa": v(strconv.Itoa), "Atoi": v(strconv.Atoi), "ParseInt": v(strconv.ParseInt)},
 		"unicode/utf8/utf8": {"RuneCountInString": v(utf8.RuneCountInString), "ValidString": v(utf8.ValidString)},
-		"sync/sync":         {"WaitGroup": v((*sync.WaitGroup)(nil)), "Mutex": v((*sync.Mutex)(nil))},
+		"sync/sync":         {"WaitGroup": v((*sync.WaitGroup)(nil)), "Mutex": v((*sync.Mutex)(nil)), "RWMutex": v((*sync.RWMutex)(nil)), "Map": v((*sync.Map)(nil))},
+		"context/context":   {"WithCancel": v(context.WithCancel), "Background": v(context.Background), "Canceled": v(context.Canceled)},
+		"runtime/runtime":   {"GOMAXPROCS": v(runtime.GOMAXPROCS), "Gosched": v(runtime.Gosched), "NumGoroutine": v(runtime.NumGoroutine)},
 	}
 	for _, spec := range file.Imports {
 		path, err := strconv.Unquote(spec.Path.Value)

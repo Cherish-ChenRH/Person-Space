@@ -42,7 +42,7 @@ export function installLessons(md){
 
 let wasm;
 async function loadRuntime(){
- const response=await fetch('/assets/golab-v1.bin',{credentials:'omit',signal:AbortSignal.timeout(45000)});
+ const response=await fetch('/assets/golab-v2.bin',{credentials:'omit',signal:AbortSignal.timeout(45000)});
  if(!response.ok)throw Error('运行组件暂时无法下载，请稍后重试。');
  const bytes=await response.arrayBuffer();
  if(new Uint8Array(bytes)[0]===0)return bytes;

@@ -1,5 +1,5 @@
 import {wireLabs} from './learning.js';
-import {lesson,openPath} from './path.js';
+import {lesson,openPath,isGuide,guideLinks} from './path.js';
 import {logout,requireLogin} from './login.js';
 import {beijingTime} from './published.js';
 import {setupCollection} from './manage.js';
@@ -52,7 +52,9 @@ export async function desk({md,toast,btn,avatar,i}){
  function read(){return Object.fromEntries(keys.map(k=>[k,fields.namedItem(k).value]))}
  function mode(on){
    reading=on;$('#toggle').textContent=on?'编辑':'预览';$('#fields').hidden=on;$('#preview').hidden=!on;
-   if(on){const d=read();$('#preview').innerHTML=`<h1>${esc(d.title||'未命名')}</h1><div class="prose">${md.render(d.body)}</div>`;wireLabs($('#preview'))}
+   if(on){const d=read();$('#preview').innerHTML=`<h1>${esc(d.title||'未命名')}</h1><div class="prose">${md.render(d.body)}</div>`;wireLabs($('#preview'));
+     if(isGuide(d))guideLinks($('#preview .prose'),all,showCourse);
+   }
  }
  function info(){
    $('#status').textContent=dirty?'尚未保存':selected?(selected.published?(selected.changed?'草稿已保存，线上版本未变':'已发布'):'草稿已保存'):'新文章';
@@ -82,10 +84,11 @@ export async function desk({md,toast,btn,avatar,i}){
  }
  form.onsubmit=e=>e.preventDefault();form.oninput=()=>{dirty=true;info()};
  $('#toggle').onclick=()=>mode(!reading);$('#draft').onclick=()=>save('save');$('#publish').onclick=()=>save('publish');$('#withdraw').onclick=()=>save('withdraw');
- $('#learn-go').onclick=()=>openPath(all,md,p=>{
+ const showCourse=initial=>openPath(all,md,p=>{
    if(!choose(p))return false;
    document.querySelector('.editor').scrollIntoView({block:'start'});return true;
- });
+ },initial);
+ $('#learn-go').onclick=()=>showCourse();
  $('#create').onclick=()=>{choose(null);window.scrollTo({top:0})};
  $('#focus').onclick=()=>{$('#focus').textContent=$('#desk').classList.toggle('focus')?'退出专注':'专注'};
  $('#download').onclick=()=>{
@@ -112,6 +115,7 @@ export async function desk({md,toast,btn,avatar,i}){
  try{
    const r=await fetch('/api/desk',{cache:'no-store'});if(!r.ok)throw Error();
    all=await r.json();$('#create').disabled=false;$('fieldset').disabled=false;choose(null);
-   if(location.hash==='#golang'&&all.some(lesson))$('#learn-go').click();
+   const link=/^#golang(?:-(guide|\d{2}))?$/.exec(location.hash);
+   if(link&&all.some(lesson))showCourse(link[1]==='guide'?0:link[1]?Number(link[1]):undefined);
  }catch{$('#shelf').textContent='无法访问写作台，请用站主账号重新登录。';$('#status').textContent='未连接'}
 }

@@ -28,7 +28,7 @@ try{
  writeFileSync(target,fix+'\nfunc snapshotDeferredArg(v reflect.Value) reflect.Value {\n if !v.IsValid() || !v.CanSet(){return v}\n snapshot:=reflect.New(v.Type()).Elem()\n snapshot.Set(v)\n return snapshot\n}\n');
  const output=join(temp,'runner.wasm');
  go('build','-mod=vendor','-buildvcs=false','-trimpath','-ldflags','-s -w','-o',output,'.');
- writeFileSync(join(dest,'golab-v1.bin'),gzipSync(readFileSync(output),{level:9}));
+ writeFileSync(join(dest,'golab-v2.bin'),gzipSync(readFileSync(output),{level:9}));
  copyFileSync(join(root,'lib','wasm','wasm_exec.js'),join(dest,'go-wasm.js'));
  copyFileSync(join(root,'LICENSE'),join(dest,'go-license.txt'));
  writeFileSync(join(dest,'yaegi-license.txt'),readFileSync(join(mod,'LICENSE')));

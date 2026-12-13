@@ -1,5 +1,5 @@
 import {installLessons,wireLabs} from './learning.js';
-import {openPath} from './path.js';
+import {openPath,guideLinks,isGuide} from './path.js';
 import {scene,sceneOptions} from './scene.js';
 import {friends,timeline,outline,countVisit,metricsLabel,copyBlog} from './journal.js';
 import {categoriesFor,initial} from './collection.js';
@@ -80,6 +80,8 @@ function fill(){
  document.body.classList.toggle('home',home);
  document.title=home?'Seriously What?':(nav[route()]?.[1]||posts.find(p=>route()==='/posts/'+p.id)?.title||'文章')+' · Seriously What?';
  $('#shell').innerHTML=head()+(home?banner():'')+`<main class="inner layout">${profile()}<div id="content">${main()}</div></main>`+bottom();
+ const guide=posts.find(p=>route()==='/posts/'+p.id&&isGuide(p));
+ if(guide)guideLinks($('#content .prose'),posts,n=>openPath(posts,md,null,n));
  clearOutline=outline();wireLabs(document);
  document.querySelectorAll('.prose pre').forEach(pre=>{pre.insertAdjacentHTML('beforeend',btn('copy','复制','复制代码','copy'))})
 }
@@ -126,7 +128,6 @@ document.addEventListener('click',e=>{
  if(act==='menu')$('header').classList.toggle('open');
  if(act==='reload')location.reload();
  if(act==='search')search();
- if(act==='go-map')openPath(posts,md);
  if(act==='list'||act==='grid'){set('view',act);$('#content').innerHTML=main()}
  if(act==='copy'){navigator.clipboard.writeText(el.parentElement.querySelector('code').textContent).then(()=>toast('已复制代码'),()=>toast('请手动选择代码复制'))}
  if(act==='pet'){

@@ -1,4 +1,4 @@
-import {lesson} from './path.js';
+import {isGuide} from './path.js';
 import {icon as i,esc} from './icons.js';
 import {categoriesFor} from './collection.js';
 const art=['desk','night','skyline','coast'];
@@ -27,6 +27,7 @@ export function categories({settings,posts,loading,error,rows,empty}){
    '<p class="vacant">这个分类里还没有公开文章。</p>':
    '<p class="vacant">这个分类已不在列表里了。</p><div class="category-cards">'+cards+'</div>';
  const body=name?(loading||error?empty():rows(result)||none):`<div class="category-cards">${cards}</div>`+(error?empty():!cards&&!loading?none:'');
- const path=result.some(lesson)?'<button class="show-path" data-act="go-map">Golang 学习路径 <span>↗</span></button>':'';
+ const guide=result.find(isGuide);
+ const path=guide?'<a class="show-path" href="/posts/'+esc(guide.id)+'">Golang 学习路径 · 阅读导读 <span>↗</span></a>':'';
  return '<section class="panel article collection">'+header+path+body+'</section>';
 }

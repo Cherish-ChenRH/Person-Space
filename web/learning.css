@@ -1,4 +1,5 @@
 .show-path:not([hidden]){
+ display:flex;align-items:center;justify-content:center;gap:8px;
  width:100%;margin:10px 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--accent) 22%,var(--card));
  border-radius:12px;color:var(--accent);background:var(--tint);font-weight:650;gap:12px
 }
@@ -26,10 +27,23 @@ dialog.course[open]{
 .course-head button.course-x{font:400 28px/1 Arial;color:var(--muted);padding:5px 10px}
 .trail-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;flex:1}
 .trail-scroll:not(.reading-note){
+ position:relative;
  background-color:var(--bg);
  background-image:radial-gradient(color-mix(in srgb,var(--accent) 15%,transparent) 1px,transparent 1px);
  background-size:18px 18px
 }
+.map-key{margin:18px auto 0;padding:14px 18px;width:min(96%,780px);border-radius:16px;color:var(--ink);background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.map-key p{font-size:14px;color:var(--muted);line-height:1.6;margin:4px 0 0}
+.map-key button,.prior button{font-size:14px;color:var(--accent);font-weight:650;padding:7px 10px;background:var(--tint);border-radius:9px;white-space:nowrap}
+.prior{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0;color:var(--muted)}
+.prior button small{font-size:12px}
+.trail-row .elective{font-size:11px;background:var(--tint);padding:2px 4px;border-radius:6px;color:var(--accent);font-weight:500}
+.prose a[href^="#go-"]{display:inline-block;white-space:nowrap}
+.reading-note .prose li+li{margin-top:8px}
+.reading-note .prose h3{margin:20px 0 6px;font-size:17px;color:var(--accent)}
+.reading-note .prose table{font-size:15px;line-height:1.6}
+.reading-note .prose th{background:var(--tint)}
+.reading-note .prose td{min-width:80px}
 .trail{position:relative;margin:auto;width:min(96%,780px);padding:24px 0 48px}
 .trail>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:color-mix(in srgb,var(--accent) 58%,var(--muted))}
 .trail-group{
@@ -91,6 +105,10 @@ dialog.course[open]{
 }
 @media(max-width:510px){
  .course-brand>span,.course-brand small{display:none}
+ .map-key{padding:12px}
+ .map-key p{font-size:12px}
+ .course-head button[data-action=map],.course-head button[data-action=edit],.course-head button[data-node="0"]{padding:6px;font-size:13px}
+ .trail-row button:has(.elective){flex-wrap:wrap}
  .course-head select{max-width:94px;font-size:13px}
 }
 @media(max-width:740px){
