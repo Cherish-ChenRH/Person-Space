@@ -78,11 +78,13 @@ function fill(){
  clearOutline();
  const home=route()==='/';
  document.body.classList.toggle('home',home);
+ document.body.classList.toggle('post-view',route().startsWith('/posts/'));
  document.title=home?'Seriously What?':(nav[route()]?.[1]||posts.find(p=>route()==='/posts/'+p.id)?.title||'文章')+' · Seriously What?';
  $('#shell').innerHTML=head()+(home?banner():'')+`<main class="inner layout">${profile()}<div id="content">${main()}</div></main>`+bottom();
  const guide=posts.find(p=>route()==='/posts/'+p.id&&isGuide(p));
  if(guide)guideLinks($('#content .prose'),posts,n=>openPath(posts,md,null,n));
- clearOutline=outline();wireLabs(document);
+ // Resolve section anchors after the lesson headings and runnable blocks have their final layout.
+ wireLabs(document);clearOutline=outline();
  document.querySelectorAll('.prose pre').forEach(pre=>{pre.insertAdjacentHTML('beforeend',btn('copy','复制','复制代码','copy'))})
 }
 function bottom(){return `<footer>© ${new Date().getFullYear()} Seriously What? <span>·</span> <a href="/write" target="_top">${i('pen')} 站主写作台</a>${metricsLabel()}</footer>`}
