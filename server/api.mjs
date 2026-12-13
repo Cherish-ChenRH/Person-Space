@@ -18,6 +18,7 @@ const error=(s,m)=>json({error:m},s);
 const missing=()=>error(404,'没有找到这篇文章。');
 // An optional calendar date is independent of the first time the post went live.
 function dated(day,instant){
+ if(day.includes('T'))return new Date(day+':00+08:00').toISOString();
  const clock=new Date(Date.parse(instant)+8*3600000).toISOString().slice(11,-1);
  return new Date(day+'T'+clock+'+08:00').toISOString();
 }
@@ -35,9 +36,9 @@ function validate(d){
     if(typeof d[k]!=='string'||d[k].length>n)return '请检查输入内容和字数。';
  }
  if(d.date!==undefined&&d.date!==''){
-   if(typeof d.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d.date))return '文章日期格式应为年-月-日。';
-   const t=Date.parse(d.date+'T00:00:00Z');
-   if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==d.date)return '请选择有效的文章日期。';
+   if(typeof d.date!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):[0-5]\d)?$/.test(d.date))return '请检查文章日期和时间。';
+   const day=d.date.slice(0,10),t=Date.parse(day+'T00:00:00Z');
+   if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==day)return '请选择有效的文章日期。';
  }
  if(!d.title.trim())return '请先填写标题。';
  if(d.op==='publish'&&!d.body.trim())return '正文不能为空。';

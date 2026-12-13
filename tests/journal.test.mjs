@@ -119,6 +119,12 @@ test('A chosen Beijing date keeps the original time, including across midnight, 
  assert.equal((await feed()).length,1);
  const restored=await (await save(hidden)).json();
  assert.equal(await read(),changed.articleDate);
- await save({...restored,date:''});
+ for(const date of ['2023-12-01T24:03','2023-12-01T12:60','2023-11-31T15:29']){
+  assert.equal((await save({...restored,date})).status,400);
+ }
+ const timed=await (await save({...restored,date:'2023-12-03T06:31'})).json();
+ assert.equal(await read(),'2023-12-02T22:31:00.000Z');
+ assert.equal(timed.publishedAt,live.publishedAt);
+ await save({...timed,date:''});
  assert.equal(await read(),live.publishedAt);
 });

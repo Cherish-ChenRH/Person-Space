@@ -37,7 +37,7 @@ function decorateNote(prose){
  if(!prose.querySelector('.gofig')||!prose.querySelector('code.language-go'))return;
  prose.classList.add('go-note');
  const h=prose.parentElement.querySelector('h1');
- const title=/^(Go \d{2}) · (.+?)｜(.+)$/.exec(h?.textContent);
+ const title=/^((?:Go|网络) \d{2}) · (.+?)｜(.+)$/.exec(h?.textContent);
  if(title){
    h.classList.add('go-heading');
    h.innerHTML='<span class="chapter-id"><b>'+esc(title[1])+'</b>'+esc(title[2])+'</span>'+esc(title[3]);

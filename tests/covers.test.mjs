@@ -3,10 +3,10 @@ import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {categoryRow,coverImage} from '../web/covers.js';
-test('Go chapters use distinct WebP covers and their small versions in the catalog',()=>{
+for(const [series,count] of [['go-summer',44],['net-winter',16]])test(series+' chapters use distinct WebP covers and their small versions in the catalog',()=>{
  const hashes=new Set();
- for(let i=1;i<=44;i++){
-  const name='go-summer-'+String(i).padStart(2,'0');
+ for(let i=1;i<=count;i++){
+  const name=series+'-'+String(i).padStart(2,'0');
   const p={id:'post',cover:'https://seriouslywhat.cn/assets/'+name+'.webp',title:'Go<'+i,publishedAt:'2025-06-13T05:00:00Z'};
   const row=categoryRow(p,i,'2025-06-13');
   assert.ok(row.includes('src="/assets/'+name+'-sm.webp"'));
@@ -18,7 +18,7 @@ test('Go chapters use distinct WebP covers and their small versions in the catal
    hashes.add(createHash('sha256').update(data).digest('hex'));
   }
  }
- assert.equal(hashes.size,88);
+ assert.equal(hashes.size,2*count);
 });
 test('Existing cover choices, custom URLs and fallbacks retain their sources',()=>{
  assert.match(coverImage({},1),/src="\/assets\/coast.webp"/);

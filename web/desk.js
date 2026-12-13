@@ -18,7 +18,7 @@ export async function desk({md,toast,btn,avatar,i}){
  <details id="templates" open><summary>${i('star')} 从模板开始</summary><div class="templates">${templatesBox}</div></details>
  <input name="title" maxlength="100" placeholder="输入文章标题…" required aria-label="文章标题" autocomplete="off">
  <div class="pair"><label>分类<input name="category" maxlength="30" placeholder="选择或新建分类" list="categories"><datalist id="categories"></datalist></label></div>
- <details><summary>文章日期、摘要和封面</summary><label>文章日期（北京时间，留空使用首次发布日期）<input name="date" type="date"></label><small>仅调整文章和时间轴显示的日期。点击发布后立即公开。</small><label>文章摘要<input name="summary" maxlength="220" placeholder="留空时自动截取正文"></label><label>封面<input name="cover" maxlength="600" list="covers" placeholder="选择预设或粘贴 HTTPS 图片地址"><datalist id="covers"><option value="desk">书桌</option><option value="coast">海边</option><option value="night">夜晚</option></datalist></label></details>
+ <details><summary>文章日期、摘要和封面</summary><label>文章时间（北京时间，留空使用首次发布时间）<input name="date" type="datetime-local"></label><small>仅调整文章和时间轴显示的时间。点击发布后立即公开。</small><label>文章摘要<input name="summary" maxlength="220" placeholder="留空时自动截取正文"></label><label>封面<input name="cover" maxlength="600" list="covers" placeholder="选择预设或粘贴 HTTPS 图片地址"><datalist id="covers"><option value="desk">书桌</option><option value="coast">海边</option><option value="night">夜晚</option></datalist></label></details>
  <div class="formats"><button type="button" data-fmt="0">标题</button><button type="button" data-fmt="1"><strong>粗体</strong></button><button type="button" data-fmt="2">引用</button><button type="button" data-fmt="3">代码块</button><button type="button" data-fmt="4">链接</button><button type="button" data-fmt="5">图片</button></div>
  <textarea name="body" maxlength="120000" placeholder="在这里开始写，或从上方选一个模板。" aria-label="Markdown 正文"></textarea></div>
  <div id="preview" hidden></div><div class="actions end"><span id="count"></span><button type="button" id="download">导出 Markdown</button><button id="withdraw" type="button" hidden>撤回发布</button></div>
@@ -64,7 +64,7 @@ export async function desk({md,toast,btn,avatar,i}){
  function choose(item){
    if(busy||(dirty&&!confirm('当前修改尚未保存。确定离开这篇文章吗？')))return;
    selected=item;for(const k of keys)fields.namedItem(k).value=item?.[k]||'';
-   fields.namedItem('date').value=item?.articleDate?beijingTime(item.articleDate).slice(0,10):'';
+   fields.namedItem('date').value=item?.articleDate?beijingTime(item.articleDate).replace(' ','T'):'';
    dirty=false;mode(false);info();showList();$('#templates').open=!item;return true;
  }
  async function save(op){
