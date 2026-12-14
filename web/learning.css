@@ -34,7 +34,9 @@ body:has(dialog.course[open]){overflow:hidden}
  .case-study:not(.mode-model) .case-tabs button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:9px 12px;gap:10px}
  .case-study:not(.mode-model) .case-tabs b{text-align:right;font-size:15px}
  .mode-case .case-tabs button+button:before{display:none}
- .case-controls button{padding:6px 7px;font-size:13px}
+ .case-study .case-controls{justify-content:center;gap:clamp(5px,2.5vw,14px);padding-right:20px}
+ .case-controls button{padding:6px clamp(3px,1.8vw,9px);font-size:13px;white-space:nowrap;min-height:42px}
+ .case-controls button[data-play]{min-width:5.2em}
  .mode-model .case-tabs button{font-size:13px;flex-basis:28%}
  .case-note{font-size:15px;padding:8px 11px}
  .prose .case-study{margin-inline:-9px;padding:12px 10px}
