@@ -35,7 +35,6 @@ body.home .layout{margin-top:-32px;position:relative;grid-template-columns:minma
 body .profile:before{background:url(/assets/mirai-sky.webp) 0% 55%/180% auto}
 .profile .avatar{margin:5px auto 20px;box-shadow:0 0 0 5px #fff,0 5px 22px #24347654}
 .profile strong{font:700 23px var(--print);letter-spacing:-.03em}
-.profile a span{display:block;letter-spacing:.24em;font-size:14px;color:var(--muted)}
 .shelf{padding:19px;margin-top:20px}.shelf>a{display:flex;justify-content:space-between;padding:10px 0;font-size:15px}
 .shelf span,.side-cats h3 small{color:var(--accent)}
 .post-view aside .shelf,.post-view aside .profile,.mapped aside{display:none}

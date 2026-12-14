@@ -3,7 +3,7 @@ import {beijingTime} from './published.js';
 import {categoryURL} from './browse.js';
 import {validLink} from './public-info.js';
 const publicName='Seriously What?';
-const friendInfo=publicName+'\nhttps://seriouslywhat.cn/\n成何体统 · 写代码，读原理。';
+const friendInfo=publicName+'\nhttps://seriouslywhat.cn/\n写代码，读原理。';
 export function friends(settings,empty){
  const list=(settings.friends||[]).filter(t=>validLink(t.url));
  const items=list.map(t=>`<a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer" class="pal"><span>${esc([...t.name][0])}</span><div><b>${esc(t.name)}</b><small>${esc(t.note||new URL(t.url).hostname)}</small></div>${i('external')}</a>`).join('');
