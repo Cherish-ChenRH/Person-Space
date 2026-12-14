@@ -26,6 +26,6 @@ export function categories({settings,posts,loading,error,rows,empty,pager=''}){
    '<p class="vacant">这个分类已不在列表里了。</p><div class="category-cards">'+cards+'</div>';
  const body=name?(loading||error?empty():(result.length?rows(result,true)+pager:none)):`<div class="category-cards">${cards}</div>`+(error?empty():!cards&&!loading?none:'');
  const guide=result.find(p=>p.guide||isGuide(p));
- const path=name==='Golang'||name==='MySQL'?'<a class="show-path" href="/'+name.toLowerCase()+'">'+name+' 学习路线 <span>↗</span></a>':guide?'<a class="show-path" href="/posts/'+esc(guide.id)+'">Golang 学习路径 · 阅读导读 <span>↗</span></a>':'';
+ const path=['Golang','MySQL','计算机网络'].includes(name)?'<a class="show-path" href="/'+(name==='计算机网络'?'network':name.toLowerCase())+'">'+name+' 学习路线 <span>↗</span></a>':guide?'<a class="show-path" href="/posts/'+esc(guide.id)+'">Golang 学习路径 · 阅读导读 <span>↗</span></a>':'';
  return '<section class="panel article collection">'+header+path+body+'</section>';
 }
