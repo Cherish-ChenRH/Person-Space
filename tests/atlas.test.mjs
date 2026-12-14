@@ -40,3 +40,11 @@ test('Decision diagrams keep labels as text and reject incomplete branches',asyn
  assert.match(figure(diagram),/&lt;idle&gt;/);
  assert.equal(figure(diagram+'\nIncomplete|branch'),'');
 });
+
+test('Walkthroughs render operation, result and reason with safe fallback',async()=>{
+ const {figure}=await import('../web/figures.js');
+ const sample='@walk Demo\nGET a|<missing>|empty\nSET a 1|OK|save';
+ assert.match(figure(sample),/GET a<\/code>.*&lt;missing&gt;.*<small>empty/);
+ assert.equal(figure(sample+'\ninvalid'),'');
+ assert.equal(figure(sample.split('SET')[0]),'');
+});

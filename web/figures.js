@@ -121,7 +121,17 @@ function branchFigure(source){
  const items=branches.map(([condition,action,result])=>'<div class="fork-arm"><small>'+esc(condition)+'</small><b>'+esc(action)+'</b><span>'+esc(result)+'</span></div>').join('');
  return '<figure class="gofig fork"><figcaption>'+icon+'<strong>'+esc(title)+'</strong></figcaption><div class="fork-trunk">'+esc(root)+'</div><div class="fork-arms">'+items+'</div></figure>\n';
 }
+function walkthrough(source){
+ const [title,...lines]=source.slice(6).trim().split('\n');
+ if(!title||title.length>64||lines.length<2||lines.length>7)return '';
+ const rows=lines.map(line=>line.split('|').map(s=>s.trim()));
+ if(rows.some(row=>row.length!==3||row.some(s=>!s||s.length>180)))return '';
+ const steps=rows.map(([action,result,reason],i)=>
+  '<li><span class="walk-index">'+(i+1)+'</span><div><div class="walk-pair"><code>'+esc(action)+'</code><span aria-hidden="true">→</span><b>'+esc(result)+'</b></div><small>'+esc(reason)+'</small></div></li>').join('');
+ return '<figure class="gofig walk"><figcaption>'+icon+'<strong>'+esc(title)+'</strong><button hidden type="button">逐步看</button></figcaption><ol>'+steps+'</ol></figure>\n';
+}
 export function figure(source){
+ if(source.startsWith('@walk '))return walkthrough(source);
  if(source.startsWith('@fork '))return branchFigure(source);
  if(/^@(sequence|scale) /.test(source.trim()))return protocolFigure(source);
  const d=parseDiagram(source);
@@ -140,6 +150,20 @@ export function figure(source){
  return '<figure class="gofig fig-'+d.mode+'">'+heading+body+'</figure>\n';
 }
 export function animateFigures(area){
+ for(const button of area.querySelectorAll('.gofig.walk figcaption button')){
+   const rows=[...button.closest('figure').querySelectorAll('li')];
+   let n=0;
+   button.hidden=false;
+   button.onclick=()=>{
+     n=(n+1)%(rows.length+1);
+     rows.forEach((el,i)=>{
+       el.hidden=n>0&&i>=n;
+       el.toggleAttribute('data-current',i===n-1);
+     });
+     button.textContent=!n?'逐步看':n===rows.length?'结束演示':'下一步 '+n+'/'+rows.length;
+   };
+ }
+
  for(const b of area.querySelectorAll('.fig-steps figcaption button,.protocol.sequence figcaption button')){
    const list=b.closest('figure').querySelector('ol,.trace-lines');
    const steps=[...list.children];
