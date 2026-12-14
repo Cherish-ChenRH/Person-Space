@@ -34,6 +34,10 @@ test('Public pages provide ten summaries in calendar order and count all publish
  assert.equal((await page(-1)).page,1);
  assert.deepEqual((await page(1,'LeetCode')).posts,[]);
  assert.equal((await call('posts/'+index.posts[0].id)).body,all.posts[0].body);
+ for(let n=0;n<12;n++)await call('desk',{op:'publish',date:'2025-07-'+String(n+1).padStart(2,'0'),title:'Go '+String(n).padStart(2,'0')+' · 主题｜内容',category:'Golang',summary:'',cover:'',body:'正文'});
+ assert.match((await page(1)).posts[0].title,/^Go 11/);
+ assert.match((await page(1,'Golang')).posts[0].title,/^Go 00/);
+ assert.match((await page(2,'Golang')).posts[0].title,/^Go 10/);
 });
 
 test('Page URLs preserve the category, reject malformed page numbers and show one current page',()=>{

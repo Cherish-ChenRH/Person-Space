@@ -83,3 +83,9 @@ html[data-motion=on] .imprint,html[data-motion=on] .stage{animation:enter .4s ea
  .turns{gap:8px;font-size:13px}.feedhead h2{font-size:22px}
 }
 @media(max-width:370px){.branches small{display:none}.mast .brand{font-size:17px}}
+.lessons b small{font:600 13px monospace;color:var(--accent);margin-right:10px}
+.prose a.plate{display:block;border:1px solid var(--line);border-radius:14px;background:#fffdfb;overflow:hidden;margin:1.45em auto;cursor:zoom-in;text-decoration:none;max-width:760px}
+.prose .plate img{display:block;width:100%;height:auto;margin:0 auto;border:none;box-shadow:none;border-radius:0}
+.prose .plate span{display:block;color:#953e49;background:#fff4ef;font-size:13px;padding:4px 16px;text-align:right}
+@media(min-width:761px){.branches{gap:12px}.branches b{font-size:clamp(14px,1.3vw,20px)}}
+@media(min-width:761px) and (max-width:1100px){.branches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.branches:before,.branches a:before{display:none}}

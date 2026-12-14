@@ -47,7 +47,7 @@ export function createPages(origin,version){
    if(legacy)return Response.redirect(url.origin+{archives:'/timeline',tags:'/categories',album:'/'}[legacy[1]],302);
    const write=/^\/write\/?$/.test(path);
    if(write&&url.origin!==origin)return Response.redirect(origin+'/write',302);
-   if(/^\/(?:assets\/[a-zA-Z0-9.-]+|blog\.js|theme\.css|favicon\.ico|robots\.txt)$/.test(path)&&!path.endsWith('.mp3')){
+   if(/^\/(?:assets\/(?:[a-zA-Z0-9.-]+|plates\/[a-z0-9-]+\.svg)|blog\.js|theme\.css|favicon\.ico|robots\.txt)$/.test(path)&&!path.endsWith('.mp3')){
      if(path==='/assets/go-worker.js'){
        const result=await env.ASSETS.fetch(req);
        const headers=new Headers(result.headers);

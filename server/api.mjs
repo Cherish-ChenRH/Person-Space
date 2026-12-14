@@ -66,8 +66,12 @@ async function browse(db,params){
  const pages=Math.max(1,Math.ceil(total/pageSize));
  const page=Math.min(pageNumber(params.get('page')),pages);
  const where=name?" AND json_extract(p.live,'$.category')=?":'';
+ // Chapter order must be applied before LIMIT so it holds across pages.
+ const series=['Golang','MySQL','计算机网络'].includes(name);
+ const title="json_extract(p.live,'$.title')";
+ const sort=series?`CASE WHEN ${title} GLOB 'Go [0-9][0-9] · *' OR ${title} GLOB 'MySQL [0-9][0-9] · *' OR ${title} GLOB '网络 [0-9][0-9] · *' THEN ${title} ELSE '～' END,${ordering}`:ordering;
  const {results}=await db.prepare(`SELECT p.id,p.live,${counters} FROM posts p
-   WHERE p.live IS NOT NULL${where} ORDER BY ${ordering} LIMIT ? OFFSET ?`)
+   WHERE p.live IS NOT NULL${where} ORDER BY ${sort} LIMIT ? OFFSET ?`)
    .bind(...(name?[name]:[]),pageSize,(page-1)*pageSize).all();
  const posts=results.map(row=>{
    const {body,...item}=publicPost(row);

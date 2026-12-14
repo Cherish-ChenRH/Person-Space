@@ -5,6 +5,13 @@ export {diagram} from './figures.js';
 
 export function installLessons(md){
  const fallback=md.renderer.rules.fence;
+ const image=md.renderer.rules.image;
+ md.renderer.rules.image=(tokens,i,...args)=>{
+   const src=tokens[i].attrGet('src')||'';
+   const html=image(tokens,i,...args);
+   if(!/^\/assets\/plates\/[a-z0-9-]+\.svg$/.test(src)||tokens[i-1]?.type==='link_open')return html;
+   return '<a class="plate" target="_blank" rel="noopener" href="'+esc(src)+'">'+html+'<span>放大查看 ↗</span></a>';
+ };
  md.renderer.rules.fence=(tokens,i,...args)=>{
    const t=tokens[i];
    if(['go-diagram','net-diagram','sql-diagram'].includes(t.info.trim())){
@@ -34,7 +41,7 @@ export function goMarkup(src){
 }
 
 function decorateNote(prose){
- if(!prose.querySelector('.gofig'))return;
+ if(!prose.querySelector('.gofig,.plate'))return;
  prose.classList.add('go-note');
  const h=prose.parentElement.querySelector('h1');
  const title=/^((?:Go|网络|MySQL) \d{2}) · (.+?)｜(.+)$/.exec(h?.textContent);
@@ -83,7 +90,7 @@ export function wireLabs(area){
  area.querySelectorAll('.prose').forEach(decorateNote);
  animateFigures(area);
  for(const link of area.querySelectorAll('.prose a[href^="https://"]')){
-   if(link.closest('.prose').querySelector('.gofig')){
+   if(link.closest('.prose').querySelector('.gofig,.plate')){
      link.target='_blank';link.rel='noopener noreferrer';
    }
  }

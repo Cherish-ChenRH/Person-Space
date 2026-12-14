@@ -1,3 +1,4 @@
+import {replacement} from './merged.js';
 import {pageNumber,pageLink,pagination} from './pagination.js';
 import {installLessons,wireLabs} from './learning.js';
 import {openPath,guideLinks,isGuide} from './path.js';
@@ -158,6 +159,17 @@ async function readRoute(path,query,signal){
    return null;
  }):null]);
  if(article){
+   const merged=!post&&replacement(path,data.posts);
+   if(merged&&!signal.aborted){
+     const next=await read('/api'+merged);
+     if(!signal.aborted){
+       const n=data.posts.findIndex(p=>p.id===next.id);
+       if(n===-1)throw Error('无法加载合并章节');
+       data.posts[n]=next;
+       history.replaceState(history.state,'',merged);
+     }
+     return data;
+   }
    const idx=data.posts.findIndex(p=>path==='/posts/'+p.id);
    if(post&&isGuide(post))return read('/api/feed');
    if(post&&idx!==-1)data.posts[idx]=post;
