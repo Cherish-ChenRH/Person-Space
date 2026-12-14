@@ -73,3 +73,18 @@ test('bundled interpreter snapshots deferred parameters and rejects unlisted imp
  await run('package main;import "os";func main(){os.Exit(0)}');
  assert.match(globalThis.goIssue,/不支持导入/);
 });
+test('protocol diagrams preserve direction, safely encode labels and reject invalid inputs',()=>{
+ const md=installLessons(new MarkdownIt({html:false}));
+ const render=s=>md.render('~~~net-diagram\n'+s+'\n~~~');
+ const flow=render('@sequence ACK\n客户端|服务端\n→|<SYN>|第一个包\n←|ACK|确认');
+ assert.match(flow,/trace-hop reverse/);
+ assert.match(flow,/&lt;SYN&gt;/);
+ assert.match(flow,/服务端 发给 客户端/);
+ assert.match(flow,/逐步演示/);
+ const bands=render('@scale 时间\n甲|10:a:等待|90:b:执行\n乙|100:c:<img>');
+ assert.match(bands,/flex:90/);
+ assert.match(bands,/&lt;img&gt;/);
+ assert.doesNotMatch(bands,/<img>/);
+ for(const raw of ['@sequence t\nA|B\n?|a|b','@scale bad\na|1:f:ok\nb|0:e:bad','@scale field\na|1:a:ok\nb|1;b:b:bad'])
+   assert.match(render(raw),/language-net-diagram/);
+});

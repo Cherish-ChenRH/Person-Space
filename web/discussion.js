@@ -31,7 +31,7 @@ export function discussion(p){
   <form class="composer">
     <textarea rows="3" name="comment" maxlength="600" aria-label="评论内容" placeholder="写下你的问题或想法…" required></textarea>
     <div class="compose-bar">
-     <label>${icon('paw')}<input type="text" name="nickname" maxlength="24" placeholder="昵称（选填）" aria-label="昵称（选填）" autocomplete="off"></label>
+     <label>${icon('pen')}<input type="text" name="nickname" maxlength="24" placeholder="昵称（选填）" aria-label="昵称（选填）" autocomplete="off"></label>
      <small class="length">0 / 600</small><button type="submit" class="primary" disabled>提交评论</button>
     </div>
   </form>
@@ -42,7 +42,7 @@ export function discussion(p){
  </section>`;
 }
 export function commentText(entry){
- return `<div class="comment-author"><span aria-hidden="true">${icon('paw')}</span><bdi>${esc(entry.name)}</bdi><time datetime="${esc(entry.created)}">${beijingTime(entry.created)}</time></div>
+ return `<div class="comment-author"><span aria-hidden="true">${icon('pen')}</span><bdi>${esc(entry.name)}</bdi><time datetime="${esc(entry.created)}">${beijingTime(entry.created)}</time></div>
  <div class="comment-body" dir="auto">${esc(entry.body)}</div>`;
 }
 export function bindDiscussion(article,post,toast){

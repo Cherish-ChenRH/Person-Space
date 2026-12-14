@@ -20,8 +20,9 @@ for(const [series,count] of [['go-summer',44],['net-winter',16]])test(series+' c
  }
  assert.equal(hashes.size,2*count);
 });
-test('Existing cover choices, custom URLs and fallbacks retain their sources',()=>{
- assert.match(coverImage({},1),/src="\/assets\/coast.webp"/);
- assert.match(coverImage({cover:'desk'},1),/src="\/assets\/desk.webp"/);
+test('Presets use Mirai illustrations while custom HTTPS images retain their sources',()=>{
+ assert.match(coverImage({},1),/src="\/assets\/mirai-Go01.webp"/);
+ assert.match(coverImage({cover:'desk'},1),/src="\/assets\/mirai-Go00.webp"/);
+ assert.match(coverImage({cover:'https://seriouslywhat.cn/assets/mirai-Go21.webp',title:'Go 21 · map｜示例'},1),/mirai-Go21\.webp/);
  assert.ok(coverImage({cover:'https://example.org/a.png?b=2&c=3'},1).includes('b=2&amp;c=3'));
 });

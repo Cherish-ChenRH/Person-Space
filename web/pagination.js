@@ -24,7 +24,7 @@ export function pagination({page,pages},base){
  const start=pages<=7?1:Math.max(2,Math.min(page-1,pages-3));
  const end=pages<=7?pages:start+2;
  const numbers=[];
- const number=n=>n===page?'<span aria-current="page" aria-label="当前第 '+n+' 页">'+icon('paw')+n+'</span>':link(n,n);
+ const number=n=>n===page?'<span aria-current="page" aria-label="当前第 '+n+' 页">'+n+'</span>':link(n,n);
  if(start>1)numbers.push(number(1));
  if(start>2)numbers.push('<span class="gap">…</span>');
  for(let n=start;n<=end;n++)numbers.push(number(n));

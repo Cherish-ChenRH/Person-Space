@@ -55,8 +55,8 @@ export async function openStudio(open,icon){
  if(info.owner)return enter(setup);
  const first=!info.enrolled;
  root.innerHTML=`<main class="entry"><section class="panel entry-card">
-   <div class="entry-art"><a href="/">${icon('paw')} Seriously What?</a></div>
-   <div class="entry-body"><img src="/assets/mai-cat.webp" alt="" class="avatar">
+   <div class="entry-art"><a href="/">Seriously What?</a></div>
+   <div class="entry-body"><img src="/assets/mirai-avatar.webp" alt="" class="avatar">
    <h1>${setup?'账号安全':'站主写作台'}</h1><p>${setup&&first?'请先验证站主身份，再绑定手机。':'仅限站主登录'}</p>
    ${loginPanel(info.enrolled,info.keyEnabled)}
    ${first&&!setup?'<button type="button" class="setup-phone">'+phoneIcon+' 首次绑定手机</button>':''}

@@ -82,7 +82,39 @@ export function diagram(source,inline=false){
  return svg+'</g></svg>';
 }
 const icon='<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="2" y="2" width="6" height="6" rx="1.5"/><rect x="12" y="12" width="6" height="6" rx="1.5"/><path d="M11 5h2q2 0 2 2v2M5 11v2q0 2 2 2h2"/></svg>';
+// Protocol traces and proportional strips are editable inside diagram fences.
+function protocolFigure(source){
+ const [heading,...lines]=source.trim().split('\n');
+ const match=/^@(sequence|scale) (.{1,64})$/.exec(heading);
+ if(!match||lines.length<2||lines.length>9)return '';
+ const rows=lines.map(line=>line.split('|'));
+ if(rows.some(row=>row.some(s=>!s||s.length>80)))return '';
+ const sequence=match[1]==='sequence';
+ let body='';
+ if(sequence){
+   const ends=rows.shift();
+   if(ends.length!==2||rows.some(([dir,...r])=>!['→','←'].includes(dir)||r.length!==2))return '';
+   const steps=rows.map(([dir,name,detail])=>{
+     const back=dir==='←';
+     const text=ends[+back]+' 发给 '+ends[+!back];
+     return '<div class="trace-hop'+(back?' reverse':'')+'"><b>'+esc(name)+'</b><span role="img" aria-label="'+esc(text)+'"></span><small>'+esc(detail)+'</small></div>';
+   }).join('');
+   body='<div class="trace-ends">'+ends.map(s=>'<b>'+esc(s)+'</b>').join('')+'</div><div class="trace-lines">'+steps+'</div>';
+ }else{
+   for(const [name,...items] of rows){
+     if(!items.length||items.length>6)return '';
+     const parts=items.map(s=>/^([1-9]\d{0,5}):([a-f]):(.+)$/.exec(s));
+     if(parts.some(p=>!p))return '';
+     const bar=parts.map(([,units,color])=>'<span class="tone-'+color+'" style="flex:'+units+'"></span>').join('');
+     const legend=parts.map(([,units,color,label])=>'<span><i class="tone-'+color+'"></i>'+esc(label)+'</span>').join('');
+     body+='<div class="scale-row"><b>'+esc(name)+'</b><div class="scale-line" aria-hidden="true">'+bar+'</div><div class="scale-key">'+legend+'</div></div>';
+   }
+ }
+ const play=sequence?'<button type="button" aria-label="逐步演示">▶ 演示</button>':'';
+ return '<figure class="gofig protocol '+match[1]+'"><figcaption>'+icon+'<strong>'+esc(match[2])+'</strong>'+play+'</figcaption>'+body+'</figure>\n';
+}
 export function figure(source){
+ if(/^@(sequence|scale) /.test(source.trim()))return protocolFigure(source);
  const d=parseDiagram(source);
  if(!d)return '';
  const svg=diagram(source,true);
@@ -99,8 +131,8 @@ export function figure(source){
  return '<figure class="gofig fig-'+d.mode+'">'+heading+body+'</figure>\n';
 }
 export function animateFigures(area){
- for(const b of area.querySelectorAll('.fig-steps figcaption button')){
-   const list=b.closest('figure').querySelector('ol');
+ for(const b of area.querySelectorAll('.fig-steps figcaption button,.protocol.sequence figcaption button')){
+   const list=b.closest('figure').querySelector('ol,.trace-lines');
    const steps=[...list.children];
    let timer=null;
    function stop(){
@@ -116,7 +148,7 @@ export function animateFigures(area){
      const tick=()=>{
        if(!b.isConnected||pos===steps.length)return stop();
        steps.forEach((s,i)=>s.dataset.now=i===pos?'active':i<pos?'past':'next');
-       pos++;timer=setTimeout(tick,1400);
+       pos++;timer=setTimeout(tick,list.classList.contains("trace-lines")?2600:1400);
      };
      tick();
    };

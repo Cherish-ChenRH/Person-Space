@@ -265,3 +265,37 @@ dialog.course[open]{
  .lab-edit .lab-painted{display:none}
  .golab .lab-edit textarea,.editor .golab .lab-edit textarea{color:CanvasText;-webkit-text-fill-color:CanvasText;caret-color:auto}
 }
+/* Transport traces use the same states and controls as the lesson stepper. */
+.gofig.protocol{font-size:15px;line-height:1.55;padding-bottom:18px}
+.trace-ends,.scale-key,.scale-line{display:flex;align-items:center}
+.trace-ends{justify-content:space-between;margin:16px 0 0;gap:6px}
+.trace-ends b{padding:5px 12px;background:var(--chart-tint);color:var(--chart-strong);border-radius:8px}
+.trace-lines{margin:0 6%;border-inline:2px dashed var(--line);padding:3px 0}
+.trace-hop{color:var(--accent);text-align:center;padding:9px 0;transition:opacity .2s,background .2s}
+.trace-hop.reverse{color:color-mix(in srgb,#00afa2 66%,var(--ink))}
+.trace-hop b,.trace-hop small{display:block;padding:0 12px;overflow-wrap:anywhere}
+.trace-hop b{color:var(--ink);font-size:15px;font-weight:650}
+.trace-hop small,.scale-key{font-size:14px;color:var(--muted)}
+.trace-hop span{display:block;position:relative;height:2px;margin:8px 1px;background:currentColor}
+.trace-hop span:after,.trace-hop span:before{content:"";position:absolute;top:50%}
+.trace-hop span:after{right:-1px;border:6px solid transparent;border-left:10px solid;border-right:0;transform:translateY(-50%)}
+.trace-hop span:before{left:-3px;width:8px;height:8px;border-radius:50%;background:currentColor;transform:translateY(-50%)}
+.trace-hop.reverse span{transform:rotate(180deg)}
+.trace-hop[data-now=next]{opacity:.45}
+.trace-hop[data-now=active]{background:var(--chart-quiet)}
+.trace-hop[data-now=active] b{color:var(--chart-strong)}
+.scale-row{margin:15px 0 2px}
+.scale-row b{font-size:14px;color:var(--chart-strong)}
+.scale-line{margin:7px 0 6px;height:18px;border-radius:6px;overflow:hidden}
+.scale-line span{height:100%;box-shadow:inset 1px 0 var(--card)}
+.scale-key{flex-wrap:wrap;gap:4px 16px}
+.scale-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.tone-a{background:#6778e4}.tone-b{background:#33b7ab}.tone-c{background:#f1a34d}
+.tone-d{background:#b081dc}.tone-e{background:#e27c93}.tone-f{background:color-mix(in srgb,var(--muted) 24%,var(--card))}
+@media(max-width:530px){
+ .trace-lines{margin:0 4%}
+ .trace-ends b,.trace-hop b{font-size:14px}
+ .trace-hop small,.scale-key{font-size:13px}
+ .scale-key{column-gap:10px}
+ .protocol figcaption button{flex:none}
+}
