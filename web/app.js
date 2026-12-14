@@ -14,6 +14,7 @@ import {desk} from './desk.js';
 import {coverImage,categoryRow} from './covers.js';
 import {articleStats,bindDiscussion,cardStats,discussion} from './discussion.js';
 import {openStudio} from './login.js';
+import {aboutPage,contactAction} from './about.js';
 Object.assign(svgs,{
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
  settings:'<path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
@@ -71,7 +72,7 @@ function main(){
  const u=route();
  if(u==='/')return feed();
  if(topicTitles[u])return atlas(posts,u==='/redis'?'redis':u==='/network'?'network':u==='/mysql',empty);
- if(u==='/about')return '<section class="panel article bio"><h1>关于我</h1><p>Seriously What? 是我写技术笔记的地方。</p><p>读一段代码，我喜欢先猜结果，再试着推翻自己的判断。这里记下那些猜错的瞬间、查到的原理，以及下一次能用上的验证方法。</p><h2>从这里开始</h2><p><a href="/golang">Golang →</a>　<a href="/mysql">MySQL 专题 →</a>　<a href="/redis">Redis 专题 →</a>　<a href="/network">计算机网络 →</a></p></section>';
+ if(u==='/about')return aboutPage();
  if(u==='/categories')return categories({settings,posts,loading,error,rows,empty,pager});
  if(u==='/friends')return friends(settings,loading||error?empty:null);
  if(u==='/timeline')return timeline(posts,loading||error?empty:null);
@@ -131,6 +132,7 @@ function toggleTheme(){set('theme',html.dataset.theme==='dark'?'light':'dark');$
 document.addEventListener('click',e=>{
  const el=e.target.closest('button,a');if(!el)return;
  const {act}=el.dataset;
+ if(act==='wechat'||act==='copy-contact'){contactAction(el,toast);return}
  if(act==='copy-blog'){copyBlog(toast,modal);return}
  if(act==='top'){window.scrollTo({top:0,behavior:html.dataset.motion==='on'?'smooth':'instant'});return}
  if(act==='close')el.closest('dialog')?.close();
@@ -213,7 +215,10 @@ async function load({first=false,back=false,turn=false}={}){
        history.replaceState(history.state,'',pageLink(base,data.page)+location.hash);
    }
    if(!first||data?.page>1)html.classList.add('navigated');
-   if((first||turn)&&path==='/'&&content.querySelector('.feed')){
+   if(first&&path==='/about'&&content.querySelector('.bio')){
+     // Keep a contact that was expanded while the article index was loading.
+     $('aside').outerHTML=profile();content.removeAttribute('aria-busy');
+   }else if((first||turn)&&path==='/'&&content.querySelector('.feed')){
      $('aside').outerHTML=profile();content.innerHTML=feed();content.removeAttribute('aria-busy');
    }else{
      fill();
