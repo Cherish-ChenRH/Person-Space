@@ -51,7 +51,7 @@ function decorateNote(prose){
    h.innerHTML='<span class="chapter-id"><b>'+esc(title.code)+'</b></span>'+esc(title.topic);
  }
  const start=prose.querySelector('h2:first-child');
- if(start?.textContent==='学习目的'&&start.nextElementSibling?.matches('p')){
+ if(['学习目的','核心结论'].includes(start?.textContent)&&start.nextElementSibling?.matches('p')){
    const aim=document.createElement('section');
    aim.className='go-aim';
    const goal=start.nextElementSibling;

@@ -113,7 +113,16 @@ function protocolFigure(source){
  const play=sequence?'<button type="button" aria-label="逐步演示">▶ 演示</button>':'';
  return '<figure class="gofig protocol '+match[1]+'"><figcaption>'+icon+'<strong>'+esc(match[2])+'</strong>'+play+'</figcaption>'+body+'</figure>\n';
 }
+function branchFigure(source){
+ const [title,root,...lines]=source.slice(6).trim().split('\n');
+ if(!title||!root||lines.length<2||lines.length>4)return '';
+ const branches=lines.map(line=>line.split('|'));
+ if(branches.some(b=>b.length!==3||b.some(v=>!v||v.length>70)))return '';
+ const items=branches.map(([condition,action,result])=>'<div class="fork-arm"><small>'+esc(condition)+'</small><b>'+esc(action)+'</b><span>'+esc(result)+'</span></div>').join('');
+ return '<figure class="gofig fork"><figcaption>'+icon+'<strong>'+esc(title)+'</strong></figcaption><div class="fork-trunk">'+esc(root)+'</div><div class="fork-arms">'+items+'</div></figure>\n';
+}
 export function figure(source){
+ if(source.startsWith('@fork '))return branchFigure(source);
  if(/^@(sequence|scale) /.test(source.trim()))return protocolFigure(source);
  const d=parseDiagram(source);
  if(!d)return '';

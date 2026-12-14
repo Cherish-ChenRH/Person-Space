@@ -34,3 +34,9 @@ test('Source diagrams render with a zoom link only for trusted local plates',asy
  assert.match(md.render('![桶](/assets/plates/bucket.svg)'),/class="plate" target="_blank" rel="noopener"/);
  assert.doesNotMatch(md.render('![桶](https://example.org/assets/plates/bucket.svg)'),/class="plate"/);
 });
+test('Decision diagrams keep labels as text and reject incomplete branches',async()=>{
+ const {figure}=await import('../web/figures.js');
+ const diagram='@fork Decision\nQueue\nEmpty|Read|<idle>\nFull|Wait|Signal';
+ assert.match(figure(diagram),/&lt;idle&gt;/);
+ assert.equal(figure(diagram+'\nIncomplete|branch'),'');
+});
