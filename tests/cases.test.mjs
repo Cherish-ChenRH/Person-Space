@@ -18,7 +18,7 @@ test('diagrams render in the article markdown renderer, with text escaped',()=>{
 test('only allow complete models with known local SVGs',()=>{
  const model='@model direct 发送\n甲|等待\n乙|接收';
  for(const bad of [model+'\n丙|超过帧数',model.replace('direct','../x'),model.replace('direct','constructor'),'@case Hi\n一|二\n二|三'])assert.equal(visualCase(bad),'');
- const names={full:5,direct:2,closed:4,skip:3,dual:6,trie:4,mvcc:4,snapshot:3,buckets:4,sack:4,acks:4};
+ const names={full:5,direct:2,closed:4,skip:3,dual:6,trie:4,mvcc:4,snapshot:3,buckets:4,sack:4,acks:4,osmesi:4,osaddr:3,oscow:4,osinode:4,osepoll:4};
  for(const [id,n] of Object.entries(names)){
    const html=visualCase('@model '+id+' 图解'+'\n阶段|说明'.repeat(n));
    assert.equal(html.match(/class="case-art"/g)?.length,n);

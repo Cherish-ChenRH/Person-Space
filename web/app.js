@@ -31,7 +31,7 @@ let posts=[],postCount=0,pager='',error=false,loading=true,nextToast,settings=in
 const writing=/^\/write\/?$/.test(location.pathname);
 const stamp=p=>beijingTime(p.publishedAt).slice(0,10);
 const route=()=>location.pathname.replace(/\/+$/,'')||'/';
-const topicTitles={'/golang':'Golang','/mysql':'MySQL','/redis':'Redis','/network':'计算机网络'};
+const topicTitles={'/golang':'Golang','/mysql':'MySQL','/redis':'Redis','/network':'计算机网络','/os':'操作系统'};
 const nav={'/':['home','首页'],'/categories':['folder','分类'],'/timeline':['clock','时间轴'],'/friends':['link','友链'],'/about':['about','关于我']};
 const avatar='<img class="avatar" src="/assets/mirai-avatar.webp" alt="栗山未来">';
 const btn=(act,inner,title,cl='')=>`<button type="button" class="${cl}" data-act="${act}" aria-label="${title}" title="${title}">${inner}</button>`;
@@ -52,7 +52,7 @@ function profile(){
  return `<aside><section class="panel profile"><a href="/about">${avatar}<strong>Seriously What?</strong></a>
  <div class="stats"><a href="/timeline"><b>${loading||error?'–':postCount}</b>文章</a><a href="/categories"><b>${names.length}</b>分类</a></div></section>
  ${names.length?`<section class="panel side side-cats"><h3><a href="/categories">专题目录 <small>↗</small></a></h3><div>${categoryList(settings,posts,loading||error,true)}</div></section>`:''}
- <section class="panel shelf"><h3>系列导读</h3><a href="/golang">Golang <span>→</span></a><a href="/mysql">MySQL <span>→</span></a><a href="/redis">Redis <span>→</span></a><a href="/network">计算机网络 <span>→</span></a></section></aside>`;
+ <section class="panel shelf"><h3>系列导读</h3><a href="/golang">Golang <span>→</span></a><a href="/mysql">MySQL <span>→</span></a><a href="/redis">Redis <span>→</span></a><a href="/network">计算机网络 <span>→</span></a><a href="/os">操作系统 <span>→</span></a></section></aside>`;
 }
 function empty(){
  if(error)return `<div class="empty"><p>没能加载文章。</p>${btn('reload','重新加载','重新加载','primary')}</div>`;
@@ -71,7 +71,7 @@ function feed(){
 function main(){
  const u=route();
  if(u==='/')return feed();
- if(topicTitles[u])return atlas(posts,u==='/redis'?'redis':u==='/network'?'network':u==='/mysql',empty);
+ if(topicTitles[u])return atlas(posts,u==='/os'?'os':u==='/redis'?'redis':u==='/network'?'network':u==='/mysql',empty);
  if(u==='/about')return aboutPage();
  if(u==='/categories')return categories({settings,posts,loading,error,rows,empty,pager});
  if(u==='/friends')return friends(settings,loading||error?empty:null);

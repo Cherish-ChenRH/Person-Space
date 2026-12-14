@@ -123,7 +123,7 @@ html[data-motion=on] .imprint,html[data-motion=on] .stage{animation:enter .4s ea
 .prose .plate img{display:block;width:100%;height:auto;margin:0 auto;border:none;box-shadow:none;border-radius:0}
 .prose .plate span{display:block;color:#953e49;background:#fff4ef;font-size:13px;padding:4px 16px;text-align:right}
 @media(min-width:761px){.branches{gap:12px}.branches b{font-size:clamp(14px,1.3vw,20px)}}
-@media(min-width:761px) and (max-width:1100px){.branches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.branches:before,.branches a:before{display:none}}
+@media(min-width:761px) and (max-width:1100px){.branches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.branches:has(>a:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.branches:before,.branches a:before{display:none}}
 @media(min-width:761px) and (max-width:920px){
  .mast .brand{font-size:16px;gap:5px}.mast .brand img{width:26px;height:26px}
  .mast nav a{font-size:13px;padding:7px 4px}.mast .tools button{padding:4px}

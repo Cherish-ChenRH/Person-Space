@@ -1,6 +1,6 @@
 import {esc} from './icons.js';
 
-const models={trie:4,dual:6,mvcc:4,snapshot:3,buckets:4,sack:4,acks:4,full:5,skip:3,direct:2,closed:4};
+const models={trie:4,dual:6,mvcc:4,snapshot:3,buckets:4,sack:4,acks:4,full:5,skip:3,direct:2,closed:4,osmesi:4,osaddr:3,oscow:4,osinode:4,osepoll:4};
 
 export function visualCase(source){
  const [head,...lines]=source.trim().split('\n');

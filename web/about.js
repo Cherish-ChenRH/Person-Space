@@ -31,7 +31,7 @@ export function aboutPage(){
    </div>
  </div>
  <h2>从这里开始</h2>
- <div class="bio-links"><a href="/golang">Golang →</a><a href="/mysql">MySQL 专题 →</a><a href="/redis">Redis 专题 →</a><a href="/network">计算机网络 →</a></div>
+ <div class="bio-links"><a href="/golang">Golang →</a><a href="/mysql">MySQL 专题 →</a><a href="/redis">Redis 专题 →</a><a href="/network">计算机网络 →</a><a href="/os">操作系统 →</a></div>
  </section>`;
 }
 

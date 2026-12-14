@@ -31,7 +31,16 @@ const redis=[
  ["五","缓存设计","用同一份商品数据检查查询、更新和流量突增时的行为。",[["读写路径",[18,19]],["一致性与性能",[20,21]]]],
  ["六","并发与应用","从单条命令的原子性走到跨系统协作，逐步分析失败和重试。",[["事务与分布式锁",[22,23,24]],["业务场景",[25,26,27]]]]
 ];
-const course=db=>db==='redis'?{name:'Redis',prefix:'Redis',url:'/redis',plan:redis,lead:'从内存中的一个键到分布式缓存'}:
+const os=[
+ ["一","系统结构","从一条指令和一条缓存行出发，跟踪程序怎样使用内核和设备。",[["处理器与缓存",[1,2]],["内核与设备",[3,4]]]],
+ ["二","进程管理","让多个执行者共同完成一次任务，观察等待、通信和互斥。",[["从创建到调度",[5,6]],["通信与同步",[7,8,9]]]],
+ ["三","内存管理","从一个虚拟地址追到物理页，再看页面何时分配、回收与复制。",[["地址与分配",[10,11]],["内存压力与共享",[12,13]]]],
+ ["四","文件系统","沿一次打开、读取和替换，区分文件名、打开的文件和持久化数据。",[["文件身份与数据路径",[14,15]]]],
+ ["五","网络 I/O","从一条等待中的连接出发，推演就绪通知、数据搬运与并发分工。",[["等待与通知",[16,17,18]],["传输与架构",[19,20]]]],
+ ["六","Linux 命令","让每条命令回答一个具体问题，用同一时间窗的证据复核判断。",[["资源与进程",[21,22]],["连接与日志",[23,24]]]]
+];
+const course=db=>db==='os'?{name:'操作系统',prefix:'操作系统',url:'/os',plan:os,lead:'从 CPU 执行指令到 Linux 服务排查'}:
+ db==='redis'?{name:'Redis',prefix:'Redis',url:'/redis',plan:redis,lead:'从内存中的一个键到分布式缓存'}:
  db==='network'?{name:'计算机网络',prefix:'网络',url:'/network',plan:network,lead:'从一条 HTTP 请求到逐跳转发'}:
  db?{name:'MySQL',prefix:'MySQL',url:'/mysql',plan:sql,lead:'从第一条查询到故障恢复'}:
  {name:'Golang',prefix:'Go',url:'/golang',plan:go,lead:'从一个程序到 Go 运行时'};
@@ -66,7 +75,7 @@ export function atlas(posts,db,empty){
 }
 
 export function turns(posts,p){
- const db=p.category==='Redis'?'redis':p.category==='计算机网络'?'network':p.category==='MySQL';
+ const db=p.category==='操作系统'?'os':p.category==='Redis'?'redis':p.category==='计算机网络'?'network':p.category==='MySQL';
  if(!db&&p.category!=='Golang')return '';
  const all=groups(posts,db),items=all.flatMap(g=>g.items),at=items.findIndex(a=>a.id===p.id);
  if(at===-1)return '';

@@ -3,7 +3,7 @@ import {esc} from './icons.js';
 const defaults=['desk','coast','night'];
 // Two encodes of each handpicked chapter illustration. Keep custom HTTPS covers intact.
 export function coverImage(post,index,compact=false){
- const own=/^https:\/\/seriouslywhat\.cn(\/assets\/mirai-(?:Go|Net|MySQL|Redis)\d\d\.webp)$/.exec(post.cover);
+ const own=/^https:\/\/seriouslywhat\.cn(\/assets\/mirai-(?:Go|Net|MySQL|Redis|OS)\d\d\.webp)$/.exec(post.cover);
  if(own)return '<img class="chapter-cover" loading="lazy" decoding="async" alt="" src="'+own[1]+'">';
  if(!post.cover||defaults.includes(post.cover)){
    const n=post.cover?[0,12,24][defaults.indexOf(post.cover)]:index%64;
