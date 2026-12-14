@@ -30,7 +30,7 @@ let posts=[],postCount=0,pager='',error=false,loading=true,nextToast,settings=in
 const writing=/^\/write\/?$/.test(location.pathname);
 const stamp=p=>beijingTime(p.publishedAt).slice(0,10);
 const route=()=>location.pathname.replace(/\/+$/,'')||'/';
-const nav={'/':['home','首页'],'/golang':['list','Golang'],'/mysql':['list','MySQL'],'/network':['list','计算机网络'],'/categories':['folder','分类'],'/timeline':['clock','时间轴'],'/friends':['link','友链'],'/about':['about','关于我']};
+const nav={'/':['home','首页'],'/golang':['list','Golang'],'/mysql':['list','MySQL'],'/redis':['list','Redis'],'/network':['list','计算机网络'],'/categories':['folder','分类'],'/timeline':['clock','时间轴'],'/friends':['link','友链'],'/about':['about','关于我']};
 const avatar='<img class="avatar" src="/assets/mirai-avatar.webp" alt="栗山未来">';
 const btn=(act,inner,title,cl='')=>`<button type="button" class="${cl}" data-act="${act}" aria-label="${title}" title="${title}">${inner}</button>`;
 function toast(t){$('#notice').textContent=t;$('#notice').classList.add('visible');clearTimeout(nextToast);nextToast=setTimeout(()=>$('#notice').classList.remove('visible'),2300)}
@@ -49,7 +49,7 @@ function profile(){
  return `<aside><section class="panel profile"><a href="/about">${avatar}<strong>Seriously What?</strong><span>成何体统</span></a>
  <div class="stats"><a href="/timeline"><b>${loading||error?'–':postCount}</b>文章</a><a href="/categories"><b>${names.length}</b>分类</a></div></section>
  ${names.length?`<section class="panel side side-cats"><h3><a href="/categories">专题目录 <small>↗</small></a></h3><div>${categoryList(settings,posts,loading||error,true)}</div></section>`:''}
- <section class="panel shelf"><h3>系列导读</h3><a href="/golang">Golang <span>→</span></a><a href="/mysql">MySQL <span>→</span></a><a href="/network">计算机网络 <span>→</span></a></section></aside>`;
+ <section class="panel shelf"><h3>系列导读</h3><a href="/golang">Golang <span>→</span></a><a href="/mysql">MySQL <span>→</span></a><a href="/redis">Redis <span>→</span></a><a href="/network">计算机网络 <span>→</span></a></section></aside>`;
 }
 function empty(){
  if(error)return `<div class="empty"><p>没能加载文章。</p>${btn('reload','重新加载','重新加载','primary')}</div>`;
@@ -68,8 +68,8 @@ function feed(){
 function main(){
  const u=route();
  if(u==='/')return feed();
- if(['/golang','/mysql','/network'].includes(u))return atlas(posts,u==='/network'?'network':u==='/mysql',empty);
- if(u==='/about')return '<section class="panel article bio"><h1>成何体统？</h1><p>Seriously What? 是我写技术笔记的地方。</p><p>读一段代码，我喜欢先猜结果，再试着推翻自己的判断。这里记下那些猜错的瞬间、查到的原理，以及下一次能用上的验证方法。</p><h2>从这里开始</h2><p><a href="/golang">Golang →</a>　<a href="/mysql">MySQL 专题 →</a>　<a href="/network">计算机网络 →</a></p></section>';
+ if(['/golang','/mysql','/redis','/network'].includes(u))return atlas(posts,u==='/redis'?'redis':u==='/network'?'network':u==='/mysql',empty);
+ if(u==='/about')return '<section class="panel article bio"><h1>成何体统？</h1><p>Seriously What? 是我写技术笔记的地方。</p><p>读一段代码，我喜欢先猜结果，再试着推翻自己的判断。这里记下那些猜错的瞬间、查到的原理，以及下一次能用上的验证方法。</p><h2>从这里开始</h2><p><a href="/golang">Golang →</a>　<a href="/mysql">MySQL 专题 →</a>　<a href="/redis">Redis 专题 →</a>　<a href="/network">计算机网络 →</a></p></section>';
  if(u==='/categories')return categories({settings,posts,loading,error,rows,empty,pager});
  if(u==='/friends')return friends(settings,loading||error?empty:null);
  if(u==='/timeline')return timeline(posts,loading||error?empty:null);
@@ -83,7 +83,7 @@ function fill(){
  document.body.classList.toggle('home',home);
  document.body.classList.toggle('post-view',route().startsWith('/posts/'));
  document.title=home?'Seriously What? · 成何体统':(nav[route()]?.[1]||posts.find(p=>route()==='/posts/'+p.id)?.title||'文章')+' · Seriously What?';
- $('#shell').innerHTML=head()+(home?banner():'')+`<main class="inner layout ${['/golang','/mysql','/network'].includes(route())?'mapped':''}">${profile()}<div id="content">${main()}</div></main>`+bottom();
+ $('#shell').innerHTML=head()+(home?banner():'')+`<main class="inner layout ${['/golang','/mysql','/redis','/network'].includes(route())?'mapped':''}">${profile()}<div id="content">${main()}</div></main>`+bottom();
  const post=posts.find(p=>route()==='/posts/'+p.id);
  if(post){
    if(isGuide(post))guideLinks($('#content .prose'),posts,n=>openPath(posts,md,null,n));

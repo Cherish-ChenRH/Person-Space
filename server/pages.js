@@ -56,7 +56,7 @@ export function createPages(origin,version){
      }
      return env.ASSETS.fetch(req);
    }
-   if(!/^\/(?:index\.html|write|about|golang|mysql|network|categories|friends|timeline|posts\/[a-f0-9-]{36})?\/?$/.test(path)){
+   if(!/^\/(?:index\.html|write|about|golang|mysql|redis|network|categories|friends|timeline|posts\/[a-f0-9-]{36})?\/?$/.test(path)){
      return new Response('页面不存在。',{status:404,headers:{'content-type':'text/plain;charset=utf-8'}});
    }
    const html=await env.ASSETS.fetch(new URL('/',url.origin));

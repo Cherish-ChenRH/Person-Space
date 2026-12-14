@@ -23,7 +23,16 @@ const network=[
  ["六","传输场景","沿一次网页访问区分地址、连接、证书和应用故障。",[["网络传输场景",[20]]]],
  ["七","安全与代理","从故障现象回到信任边界。",[["网络攻击与防护",[21]],["网络代理与综合面试",[22]]]]
 ];
-const course=db=>db==='network'?{name:'计算机网络',prefix:'网络',url:'/network',plan:network,lead:'从一条 HTTP 请求到逐跳转发'}:
+const redis=[
+ ["一","数据结构","从订单、标签和排行榜出发，理解数据类型与底层编码的区别。",[["入门与对象",[1,2,3]],["字典、集合与排序",[4,5,6]]]],
+ ["二","执行与内存","跟踪一条命令从网络到执行的路径，再看内存怎样释放。",[["执行与通信",[7,8]],["过期与淘汰",[9,10]]]],
+ ["三","持久化","沿时间线区分快照、追加日志和崩溃后实际能恢复的数据。",[["保存数据",[11,12]],["重写与恢复",[13]]]],
+ ["四","高可用","从一台副本掉线开始，区分复制、故障转移和数据分片。",[["复制与选主",[14,15]],["分片与故障边界",[16,17]]]],
+ ["五","缓存设计","用同一份商品数据检查查询、更新和流量突增时的行为。",[["读写路径",[18,19]],["一致性与性能",[20,21]]]],
+ ["六","并发与应用","从单条命令的原子性走到跨系统协作，逐步分析失败和重试。",[["事务与分布式锁",[22,23,24]],["业务场景",[25,26,27]]]]
+];
+const course=db=>db==='redis'?{name:'Redis',prefix:'Redis',url:'/redis',plan:redis,lead:'从内存中的一个键到分布式缓存'}:
+ db==='network'?{name:'计算机网络',prefix:'网络',url:'/network',plan:network,lead:'从一条 HTTP 请求到逐跳转发'}:
  db?{name:'MySQL',prefix:'MySQL',url:'/mysql',plan:sql,lead:'从第一条查询到故障恢复'}:
  {name:'Golang',prefix:'Go',url:'/golang',plan:go,lead:'从一个程序到 Go 运行时'};
 export function groups(posts,db=false){
@@ -57,7 +66,7 @@ export function atlas(posts,db,empty){
 }
 
 export function turns(posts,p){
- const db=p.category==='计算机网络'?'network':p.category==='MySQL';
+ const db=p.category==='Redis'?'redis':p.category==='计算机网络'?'network':p.category==='MySQL';
  if(!db&&p.category!=='Golang')return '';
  const all=groups(posts,db),items=all.flatMap(g=>g.items),at=items.findIndex(a=>a.id===p.id);
  if(at===-1)return '';

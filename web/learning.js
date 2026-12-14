@@ -15,7 +15,7 @@ export function installLessons(md){
  };
  md.renderer.rules.fence=(tokens,i,...args)=>{
    const t=tokens[i];
-   if(['go-diagram','net-diagram','sql-diagram'].includes(t.info.trim())){
+   if(['go-diagram','net-diagram','sql-diagram','redis-diagram'].includes(t.info.trim())){
      const content=figure(t.content);
      if(content)return content+'\n';
    }

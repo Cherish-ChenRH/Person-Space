@@ -38,6 +38,8 @@ test('Public pages provide ten summaries in calendar order and count all publish
  assert.match((await page(1)).posts[0].title,/^Go 11/);
  assert.match((await page(1,'Golang')).posts[0].title,/^Go 00/);
  assert.match((await page(2,'Golang')).posts[0].title,/^Go 10/);
+ for(let n=1;n<=12;n++)await call('desk',{op:'publish',date:'2024-07-'+String(n).padStart(2,'0'),title:'Redis '+String(n).padStart(2,'0')+' · 缓存',category:'Redis',summary:'',cover:'',body:'正文'});
+ assert.match((await page(2,'Redis')).posts[0].title,/^Redis 11/);
 });
 
 test('Page URLs preserve the category, reject malformed page numbers and show one current page',()=>{
