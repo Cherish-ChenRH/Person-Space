@@ -6,11 +6,13 @@ import {createHash} from 'node:crypto';
 
 for(const [category,prefix,first,count] of [['Golang','Go',0,49],['MySQL','MySQL',1,28],['计算机网络','网络',1,22]]){
  test(category+' follows curriculum order, independent of feed order',()=>{
-  const posts=Array.from({length:count},(_,i)=>({id:String(i),category,title:prefix+' '+String(i+first).padStart(2,'0')+' · <topic>｜question'})).reverse();
+  const posts=Array.from({length:count},(_,i)=>({id:String(i),category,title:prefix+' '+String(i+first).padStart(2,'0')+' · <topic>'+(i%2?'｜question':'')})).reverse();
   const items=groups(posts,category==='计算机网络'?'network':category==='MySQL').flatMap(g=>g.items);
   assert.equal(items.length,count);
   assert.equal(new Set(items.map(p=>p.id)).size,count);
   assert.equal(items[0].id,'0');
+  assert.ok(items.every(p=>p.topic==='<topic>'));
+  assert.equal(items[0].code,prefix+' '+String(first).padStart(2,'0'));
   assert.ok(turns(posts,items[0]).includes('&lt;topic&gt;'));
   assert.equal(groups([],category==='计算机网络'?'network':category==='MySQL').length,0);
  });

@@ -1,3 +1,4 @@
+import {chapter} from './chapter.js';
 import {replacement} from './merged.js';
 import {pageNumber,pageLink,pagination} from './pagination.js';
 import {installLessons,wireLabs} from './learning.js';
@@ -61,7 +62,8 @@ function feed(){
  return `<div class="panel feed"><div class="feedhead"><h2>近期文章 <small>NOTES</small></h2><div class="switch">${views}</div></div>
  <div class="shortcuts"><a href="/categories" aria-label="浏览所有分类">${i('folder')} <span>分类</span></a>${categoriesFor(settings,posts).slice(0,6).map(t=>`<a href="${categoryURL(t)}">${esc(t)}</a>`).join('')}</div>
  ${posts.length?`<div class="cards">${posts.map((p,n)=>{
- return `<a class="postcard" href="/posts/${p.id}">${coverImage(p,n)}<div><span>${esc(p.title.includes('｜')?p.title.split('｜')[0]:p.category)}</span><h3>${esc(p.title.split('｜').slice(1).join('｜')||p.title)}</h3><p>${esc(p.summary)}</p><div class="card-meta"><time>${i('date')} ${stamp(p)}</time>${cardStats(p)}</div></div></a>`}).join('')}</div>${pager}`:empty()}</div>`;
+ const lesson=chapter(p.title);
+ return `<a class="postcard" href="/posts/${p.id}">${coverImage(p,n)}<div><span>${esc(lesson?.code||p.category)}</span><h3>${esc(lesson?.topic||p.title)}</h3><p>${esc(p.summary)}</p><div class="card-meta"><time>${i('date')} ${stamp(p)}</time>${cardStats(p)}</div></div></a>`}).join('')}</div>${pager}`:empty()}</div>`;
 }
 function main(){
  const u=route();

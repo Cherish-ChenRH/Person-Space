@@ -137,7 +137,7 @@ dialog.course[open]{
 }
 .chapter-id{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;letter-spacing:.025em;margin-bottom:8px;font-weight:600}
 .chapter-id b{font:700 15px/1.35 Consolas,monospace;color:var(--note-blue);letter-spacing:.02em}
-.chapter-id b:after{display:inline-block;content:"";background:currentColor;opacity:.38;width:1px;height:13px;vertical-align:-1px;margin-left:10px}
+.chapter-id b:not(:only-child):after{display:inline-block;content:"";background:currentColor;opacity:.38;width:1px;height:13px;vertical-align:-1px;margin-left:10px}
 .prose.go-note{font-size:16.5px;color:var(--note-ink);line-height:1.88;overflow-wrap:anywhere}
 .prose.go-note p{margin:12px 0;line-height:1.92}
 .prose.go-note :is(p,li,figcaption,td)>strong{color:var(--ink);font-weight:700}

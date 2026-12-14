@@ -1,3 +1,4 @@
+import {chapter} from './chapter.js';
 import {esc} from './icons.js';
 
 const go=[
@@ -28,8 +29,8 @@ const course=db=>db==='network'?{name:'计算机网络',prefix:'网络',url:'/ne
 export function groups(posts,db=false){
  const articles=new Map(),{name,prefix,plan}=course(db);
  for(const p of posts){
-   const m=/^(Go|MySQL|网络) (\d\d) · (.+?)｜(.+)$/.exec(p.title);
-   if(p.category===name&&m?.[1]===prefix)articles.set(+m[2],{...p,topic:m[3],question:m[4]});
+   const m=chapter(p.title);
+   if(p.category===name&&m?.prefix===prefix)articles.set(m.number,{...p,code:m.code,topic:m.topic});
  }
  return plan.map(([num,title,intro,sets])=>{
    const rows=sets.map(([label,ids])=>({label,items:ids.map(id=>articles.get(id)).filter(Boolean)})).filter(r=>r.items.length);
@@ -51,7 +52,7 @@ export function atlas(posts,db,empty){
  <p>${lead}</p></div>
  <div class="branches" aria-label="选择学习阶段">${all.map((g,n)=>`<a href="${href(g)}" ${index===n?'aria-current="step"':''}><small>${g.num}</small><b>${g.title}</b><span>${g.items.length} 篇</span></a>`).join('')}</div>
  <div class="stage"><h2>${group.title}</h2><p>${group.intro}</p>
- ${group.rows.map(r=>`<h3>${r.label}</h3><div class="lessons">${r.items.map(p=>`<a href="/posts/${esc(p.id)}"><b><small>${esc(p.title.split(" · ")[0])}</small>${esc(p.topic)}</b><span>${esc(p.question)}</span><i>↗</i></a>`).join('')}</div>`).join('')}
+ ${group.rows.map(r=>`<h3>${r.label}</h3><div class="lessons">${r.items.map(p=>`<a href="/posts/${esc(p.id)}"><b><small>${esc(p.code)}</small>${esc(p.topic)}</b><i>↗</i></a>`).join('')}</div>`).join('')}
  <div class="turns">${index?'<a href="'+href(all[index-1])+'">← '+all[index-1].title+'</a>':''}${index<all.length-1?'<a href="'+href(all[index+1])+'">'+all[index+1].title+' →</a>':''}</div></div></section>`
 }
 

@@ -1,3 +1,4 @@
+import {chapter} from './chapter.js';
 import {esc} from './icons.js';
 
 import {figure,animateFigures} from './figures.js';
@@ -44,10 +45,10 @@ function decorateNote(prose){
  if(!prose.querySelector('.gofig,.plate'))return;
  prose.classList.add('go-note');
  const h=prose.parentElement.querySelector('h1');
- const title=/^((?:Go|网络|MySQL) \d{2}) · (.+?)｜(.+)$/.exec(h?.textContent);
+ const title=chapter(h?.textContent);
  if(title){
    h.classList.add('go-heading');
-   h.innerHTML='<span class="chapter-id"><b>'+esc(title[1])+'</b>'+esc(title[2])+'</span>'+esc(title[3]);
+   h.innerHTML='<span class="chapter-id"><b>'+esc(title.code)+'</b></span>'+esc(title.topic);
  }
  const start=prose.querySelector('h2:first-child');
  if(start?.textContent==='学习目的'&&start.nextElementSibling?.matches('p')){
