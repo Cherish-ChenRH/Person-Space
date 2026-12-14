@@ -46,6 +46,10 @@ function decorateNote(prose){
  prose.classList.add('go-note');
  const h=prose.parentElement.querySelector('h1');
  const title=chapter(h?.textContent);
+ if(title?.code.startsWith('Go '))for(const cap of prose.querySelectorAll('.case-study figcaption')){
+   if(cap.parentElement.querySelector('img[src^="/assets/plates/lab-full-"],img[src^="/assets/plates/lab-direct-"],img[src^="/assets/plates/lab-skip-"],img[src^="/assets/plates/lab-closed-"]'))continue;
+   cap.insertAdjacentHTML('afterbegin','<img class="case-mascot" src="/assets/go-gopher.svg" alt="" title="Go Gopher · Renée French · CC BY 4.0">');
+ }
  if(title){
    h.classList.add('go-heading');
    h.innerHTML='<span class="chapter-id"><b>'+esc(title.code)+'</b></span>'+esc(title.topic);

@@ -1,4 +1,5 @@
 import {esc} from './icons.js';
+import {visualCase,bindVisualCases} from './cases.js';
 
 const labelWidth=s=>Array.from(s).reduce((n,c)=>n+(/[\x00-\x7f]/.test(c)?8.8:16),0);
 function parseDiagram(source){
@@ -131,6 +132,7 @@ function walkthrough(source){
  return '<figure class="gofig walk"><figcaption>'+icon+'<strong>'+esc(title)+'</strong><button hidden type="button">逐步看</button></figcaption><ol>'+steps+'</ol></figure>\n';
 }
 export function figure(source){
+ if(/^@(case|compare|model) /.test(source))return visualCase(source);
  if(source.startsWith('@walk '))return walkthrough(source);
  if(source.startsWith('@fork '))return branchFigure(source);
  if(/^@(sequence|scale) /.test(source.trim()))return protocolFigure(source);
@@ -150,6 +152,7 @@ export function figure(source){
  return '<figure class="gofig fig-'+d.mode+'">'+heading+body+'</figure>\n';
 }
 export function animateFigures(area){
+ bindVisualCases(area);
  for(const button of area.querySelectorAll('.gofig.walk figcaption button')){
    const rows=[...button.closest('figure').querySelectorAll('li')];
    let n=0;
