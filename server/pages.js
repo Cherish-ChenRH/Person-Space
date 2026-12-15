@@ -8,7 +8,9 @@ const denied=()=>fail('仅站主可以使用写作台。',403);
 const schema=typeof __BLOG_SCHEMA__==='undefined'?[]:__BLOG_SCHEMA__;
 
 // One Pages deployment has one production binding. Local tests run migrations in localDb.
-export function createPages(origin,version){
+const bootHash=typeof __BLOG_BOOT_HASH__==='undefined'?'':__BLOG_BOOT_HASH__;
+export function createPages(origin,version,hash=bootHash){
+ const scriptHash=hash?" 'sha256-"+hash+"'":'';
  let initialized;
  async function data(req,env,url){
    const db=env.BLOG_DB;
@@ -64,7 +66,7 @@ export function createPages(origin,version){
    headers.set('Cache-Control','no-store');
    headers.set('X-Content-Type-Options','nosniff');
    headers.set('Referrer-Policy','no-referrer');
-   headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'");
+   headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'"+scriptHash+"; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'");
    if(write){
      headers.set('X-Robots-Tag','noindex, nofollow');
      headers.set('Permissions-Policy','publickey-credentials-create=(self), publickey-credentials-get=(self)');

@@ -131,9 +131,6 @@ body:before{background-image:linear-gradient(var(--mist),var(--mist)),var(--pape
  .postcard .chapter-cover{aspect-ratio:1.75}
 }
 /* Pagination on the feed and category lists */
-@keyframes show-list{from{opacity:0}}
-.navigated #content .cover-row,.navigated #content .pager{animation:show-list .28s ease-out}
-.navigated #content,.navigated .profile{animation:none}
 #content{scroll-margin-top:82px}
 #content:focus{outline:none}
 #content[aria-busy=true] .pager{cursor:progress;opacity:.72}

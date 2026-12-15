@@ -1,3 +1,4 @@
+import {beginPage,requestJSON} from './requests.js';
 import {chapter} from './chapter.js';
 import {replacement} from './merged.js';
 import {pageNumber,pageLink,pagination} from './pagination.js';
@@ -48,22 +49,25 @@ function banner(){
  return `<div class="front"><div class="inner imprint"><h1>Seriously What<span>?</span></h1><p>技术笔记与日常</p></div></div>`
 }
 function profile(){
- const names=categoriesFor(settings,posts);
+ const names=loading||error?[]:categoriesFor(settings,posts);
  return `<aside><section class="panel profile"><a href="/about">${avatar}<strong>Seriously What?</strong></a>
- <div class="stats"><a href="/timeline"><b>${loading||error?'–':postCount}</b>文章</a><a href="/categories"><b>${names.length}</b>分类</a></div></section>
+ <div class="stats"><a href="/timeline"><b>${loading||error?'–':postCount}</b>文章</a><a href="/categories"><b>${loading||error?'–':names.length}</b>分类</a></div></section>
  ${names.length?`<section class="panel side side-cats"><h3><a href="/categories">专题目录 <small>↗</small></a></h3><div>${categoryList(settings,posts,loading||error,true)}</div></section>`:''}
  <section class="panel shelf"><h3>系列导读</h3><a href="/golang">Golang <span>→</span></a><a href="/mysql">MySQL <span>→</span></a><a href="/redis">Redis <span>→</span></a><a href="/network">计算机网络 <span>→</span></a><a href="/os">操作系统 <span>→</span></a></section></aside>`;
 }
 function empty(){
  if(error)return `<div class="empty"><p>没能加载文章。</p>${btn('reload','重新加载','重新加载','primary')}</div>`;
- if(loading)return '<div class="empty"><span class="loader"></span>正在找笔记…</div>';
+ if(loading){
+   const row='<div class="skeleton-row" aria-hidden="true"><div><i></i><i></i><i></i></div></div>';
+   return '<div class="skeleton"><div class="skeleton-caption" role="status"><svg aria-hidden="true"><use href="#spectacles"/></svg>'+loadingLabel()+'</div>'+row.repeat(3)+'</div>';
+ }
  return '<div class="empty"><h3>还没有文章</h3></div>';
 }
 function rows(arr,covers=false){return arr.map((p,n)=>covers?categoryRow(p,n,stamp(p)):`<a class="row" href="/posts/${p.id}"><time>${stamp(p)}</time><b>${esc(p.title)}</b><span>${esc(p.category)}</span></a>`).join('')}
 function feed(){
  const views=btn('list',i('list'),'列表视图',html.dataset.view==='list'?'on':'')+btn('grid',i('grid'),'网格视图',html.dataset.view==='grid'?'on':'');
  return `<div class="panel feed"><div class="feedhead"><h2>近期文章 <small>NOTES</small></h2><div class="switch">${views}</div></div>
- <div class="shortcuts"><a href="/categories" aria-label="浏览所有分类">${i('folder')} <span>分类</span></a>${categoriesFor(settings,posts).slice(0,6).map(t=>`<a href="${categoryURL(t)}">${esc(t)}</a>`).join('')}</div>
+ <div class="shortcuts"><a href="/categories" aria-label="浏览所有分类">${i('folder')} <span>分类</span></a>${(loading||error?[]:categoriesFor(settings,posts)).slice(0,6).map(t=>`<a href="${categoryURL(t)}">${esc(t)}</a>`).join('')}</div>
  ${posts.length?`<div class="cards">${posts.map((p,n)=>{
  const lesson=chapter(p.title);
  return `<a class="postcard" href="/posts/${p.id}">${coverImage(p,n)}<div><span>${esc(lesson?.code||p.category)}</span><h3>${esc(lesson?.topic||p.title)}</h3><p>${esc(p.summary)}</p><div class="card-meta"><time>${i('date')} ${stamp(p)}</time>${cardStats(p)}</div></div></a>`}).join('')}</div>${pager}`:empty()}</div>`;
@@ -143,29 +147,41 @@ document.addEventListener('click',e=>{
  if(act==='menu')$('header').classList.toggle('open');
  if(act==='reload')location.reload();
  if(act==='search')search();
- if(act==='list'||act==='grid'){set('view',act);$('#content').innerHTML=main()}
+ if(act==='list'||act==='grid'){set('view',act);if(!transit.classList.contains('busy'))$('#content').innerHTML=main()}
  if(act==='copy'){navigator.clipboard.writeText(el.parentElement.querySelector('code').textContent).then(()=>toast('已复制代码'),()=>toast('请手动选择代码复制'))}
 });
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!writing&&!$('dialog')){e.preventDefault();search()}});
-async function requestJSON(path,signal){
- const response=await fetch(path,{credentials:'omit',signal,cache:'no-store',redirect:'error'});
- if(!response.ok)throw Error('读取失败');
- return response.json();
+const transit=$('#transit'),note=$('.travel-note span');
+let noteTimer;
+function loadingLabel(){
+ const path=route(),page=pageNumber(new URLSearchParams(location.search).get('page'));
+ if(page>1)return '正在加载第 '+page+' 页…';
+ if(path.startsWith('/posts/'))return '正在打开文章…';
+ if(path==='/')return '正在加载近期文章…';
+ return '正在打开'+(topicTitles[path]||nav[path]?.[1]||'页面')+'…';
 }
-async function readRoute(path,query,signal){
+function beginNavigation(){
+ clearTimeout(noteTimer);
+ $('header')?.classList.remove('open');
+ transit.classList.remove('show-note');
+ transit.classList.add('busy');
+ noteTimer=setTimeout(()=>{
+   note.textContent=loadingLabel();
+   transit.classList.add('show-note');
+ },300);
+}
+function endNavigation(){
+ clearTimeout(noteTimer);
+ transit.classList.remove('busy','show-note');
+ note.textContent='';
+}
+async function readRoute(path,{controller,ready}){
+ const {signal}=controller;
+ const result=await ready;
+ if(!result||signal.aborted)throw Error('读取失败');
+ const [data,post]=result;
  const read=url=>requestJSON(url,signal);
- const name=path==='/categories'?query.get('name'):'';
- if(path==='/'||name){
-   const params=new URLSearchParams({view:'page',page:pageNumber(query.get('page'))});
-   if(name)params.set('name',name);
-   return read('/api/feed?'+params);
- }
- const article=path.startsWith('/posts/');
- const [data,post]=await Promise.all([read('/api/feed?view=index'),article?read('/api'+path).catch(err=>{
-   if(signal.aborted)throw err;
-   return null;
- }):null]);
- if(article){
+ if(path.startsWith('/posts/')){
    const merged=!post&&replacement(path,data.posts);
    if(merged&&!signal.aborted){
      const next=await read('/api'+merged);
@@ -187,53 +203,51 @@ async function readRoute(path,query,signal){
 let active;
 async function load({first=false,back=false,turn=false}={}){
  active?.abort();
- const controller=active=new AbortController();
  const path=route(),query=new URLSearchParams(location.search);
+ const page=(first&&window.blogStart)||beginPage(path,query);
+ delete window.blogStart;
+ const {controller,timer}=page;
+ active=controller;
  const restore=back||first?history.state?.scrollY:null;
  const content=$('#content');
  content?.setAttribute('aria-busy','true');
- const timer=setTimeout(()=>controller.abort(),12500);
+ if(!first)beginNavigation();
  let data;
  try{
-   data=await readRoute(path,query,controller.signal);
+   data=await readRoute(path,page);
    if(!Array.isArray(data.posts)||!Array.isArray(data.settings?.categories))throw Error();
  }catch{data=null}
  finally{clearTimeout(timer)}
  if(active!==controller)return;
- const update=()=>{
-   if(active!==controller)return;
-   error=!data;loading=false;
-   posts=data?.posts||[];settings=data?.settings||initial;
-   postCount=posts.length;pager='';
-   if(data?.counts){
-     settings.counts=new Map(data.counts.map(r=>[r.category,r.total]));
-     settings.categories=categoriesFor(settings,data.counts);
-     postCount=data.counts.reduce((sum,r)=>sum+r.total,0);
-     const base=path+location.search;
-     pager=pagination(data,base);
-     if(query.has('page')&&query.get('page')!==String(data.page))
-       history.replaceState(history.state,'',pageLink(base,data.page)+location.hash);
-   }
-   if(!first||data?.page>1)html.classList.add('navigated');
-   if(first&&path==='/about'&&content.querySelector('.bio')){
-     // Keep a contact that was expanded while the article index was loading.
-     $('aside').outerHTML=profile();content.removeAttribute('aria-busy');
-   }else if((first||turn)&&path==='/'&&content.querySelector('.feed')){
-     $('aside').outerHTML=profile();content.innerHTML=feed();content.removeAttribute('aria-busy');
-   }else{
-     fill();
-   }
-   if(location.hash)return;
-   if(Number.isFinite(restore))window.scrollTo({top:restore,behavior:'instant'});
-   else if(turn||data?.page>1){
-     const top=$('#content');
-     top.tabIndex=-1;
-     top.focus({preventScroll:true});
-     top.scrollIntoView({block:'start',behavior:'instant'});
-   }else if(!first)window.scrollTo({top:0,behavior:'instant'});
- };
- if(!first&&!data?.counts&&document.startViewTransition&&html.dataset.motion==='on')document.startViewTransition(update);
- else update();
+ endNavigation();
+ error=!data;loading=false;
+ posts=data?.posts||[];settings=data?.settings||initial;
+ postCount=posts.length;pager='';
+ if(data?.counts){
+   settings.counts=new Map(data.counts.map(r=>[r.category,r.total]));
+   settings.categories=categoriesFor(settings,data.counts);
+   postCount=data.counts.reduce((sum,r)=>sum+r.total,0);
+   const base=path+location.search;
+   pager=pagination(data,base);
+   if(query.has('page')&&query.get('page')!==String(data.page))
+     history.replaceState(history.state,'',pageLink(base,data.page)+location.hash);
+ }
+ if(first&&path==='/about'&&content.querySelector('.bio')){
+   // Keep a contact that was expanded while the article index was loading.
+   $('aside').outerHTML=profile();content.removeAttribute('aria-busy');
+ }else if((first||turn)&&path==='/'&&content.querySelector('.feed')){
+   $('aside').outerHTML=profile();content.innerHTML=feed();content.removeAttribute('aria-busy');
+ }else{
+   fill();
+ }
+ if(location.hash)return;
+ if(Number.isFinite(restore))window.scrollTo({top:restore,behavior:'instant'});
+ else if(turn||data?.page>1){
+   const top=$('#content');
+   top.tabIndex=-1;
+   top.focus({preventScroll:true});
+   top.scrollIntoView({block:'start',behavior:'instant'});
+ }else if(!first)window.scrollTo({top:0,behavior:'instant'});
 }
 if(writing){window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});document.title='写作台 · Seriously What?';openStudio(()=>desk({md,toast,btn,avatar,i}),i)}
 else {
@@ -255,3 +269,21 @@ else {
  window.addEventListener('pagehide',()=>history.replaceState({...history.state,scrollY:window.scrollY},''));
  window.addEventListener('pageshow',e=>{if(e.persisted)load({back:true})});
 }
+// Keep the retry link available if the main stylesheet is unreachable.
+const sheet=$('#blog-style');
+function showShell(){
+ const intro=$('#launch');
+ if(!intro)return;
+ const animate=html.dataset.motion==='on'&&matchMedia('(prefers-reduced-motion:no-preference)').matches;
+ // A hot-cache load can finish before the browser has painted the splash.
+ if(!animate||!intro.animate||!performance.getEntriesByName('first-contentful-paint').length){
+   intro.remove();return;
+ }
+ intro.inert=true;
+ intro.style.pointerEvents='none';
+ intro.setAttribute('aria-hidden','true');
+ const fade=intro.animate([{opacity:1},{opacity:0}],{duration:190,easing:'ease-out',fill:'forwards'});
+ fade.finished.then(()=>intro.remove(),()=>intro.remove());
+}
+if(sheet.sheet)showShell();
+else sheet.addEventListener('load',showShell,{once:true});

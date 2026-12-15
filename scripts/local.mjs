@@ -8,7 +8,8 @@ const port=Number(process.env.PORT||4773),address='127.0.0.1:'+port,base='http:/
 mkdirSync('.state',{recursive:true});
 const path='.state/preview-key.txt';
 if(!existsSync(path))writeFileSync(path,randomBytes(32).toString('base64url'),{mode:0o600,flag:'wx'});
-const pages=createPages(base,createHash('sha256').update(readFileSync(path,'utf8').trim()).digest('hex'));
+const boot=readFileSync('public/index.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+const pages=createPages(base,createHash('sha256').update(readFileSync(path,'utf8').trim()).digest('hex'),createHash('sha256').update(boot).digest('base64'));
 const env={BLOG_DB:localDb('.state/test.sqlite'),ASSETS:{fetch(req){
  const url=new URL(req.url||req);
  const file='public'+(url.pathname==='/'?'/index.html':url.pathname);

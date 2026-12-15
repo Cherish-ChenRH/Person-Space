@@ -51,7 +51,7 @@ body header .mast nav a.active{background:#ffffff26;color:white}
 body header .mast nav a.active:after{content:'';height:3px;background:#fdb0c4;border-radius:2px;position:absolute;bottom:-1px;inset-inline:22%}
 .mast nav a.active{position:relative}
 .front,.ridge{overflow:hidden;isolation:isolate;color:#fff;display:flex;align-items:center}
-.front{height:clamp(380px,38vw,745px);margin-top:-67px;background:linear-gradient(90deg,#193a7745,transparent 65%),url(/assets/mirai-sky.webp) 61% 35%/cover}
+.front{--dusk:radial-gradient(ellipse at 70% 64%,#ffe5b3 1%,#fcaaa083 21%,transparent 48%),linear-gradient(159deg,#162958,#395c9e 38%,#a490bd 63%,#c38898 72%,#343a69 96%);height:clamp(380px,38vw,745px);margin-top:-67px;background:linear-gradient(90deg,#193a7745,transparent 65%),url(/assets/mirai-sky.webp) 61% 35%/cover,var(--dusk)}
 .home #shell>header{position:relative}
 .imprint{padding:45px 0 0 3%;text-shadow:0 3px 18px #0b1c49a8}
 .imprint h1{font:700 clamp(52px,5.8vw,106px)/1.3 var(--print);letter-spacing:-.04em}
@@ -95,7 +95,7 @@ body .layout.mapped{display:block;margin-top:24px}
 
 body .entry-art{background:linear-gradient(90deg,#14266066,transparent),url(/assets/mirai-sky.webp) 64% 29%/cover}
 body .contents a:focus{outline-offset:-2px}
-html[data-motion=on] .imprint,html[data-motion=on] .stage{animation:enter .4s ease-out both}
+html[data-motion=on] .imprint{animation:enter .4s ease-out both}
 @media(min-width:761px) and (max-width:1160px){
  .mast .brand{font-size:19px}.mast nav{gap:2px}.mast nav a{font-size:14px;padding:7px 5px}.mast{gap:4px}.tools{gap:2px}.tools button{padding:6px}
  body.home .layout{grid-template-columns:minmax(0,1fr) 220px;gap:16px}
@@ -104,7 +104,7 @@ html[data-motion=on] .imprint,html[data-motion=on] .stage{animation:enter .4s ea
 @media(max-width:760px){
  body header.open .mast nav a.active,body header.open .mast nav a:hover{background:var(--tint);color:var(--accent)}
  .mast .brand{font-size:19px;gap:8px}.mast .brand img{width:31px;height:31px}
- .front{height:350px;margin-top:-58px;align-items:end;background-position:81% 40%;background-image:linear-gradient(0deg,#172454b8,transparent 53%),url(/assets/mirai-sky.webp)}
+ .front{height:350px;margin-top:-58px;align-items:end;background-position:81% 40%;background-image:linear-gradient(0deg,#172454b8,transparent 53%),url(/assets/mirai-sky.webp),var(--dusk)}
  .front .imprint{margin:auto auto 0;padding:0 0 46px 1%}.imprint h1{font-size:40px}
  .ridge{padding:22px 4%;background-position:62% 33%}
  .ridge h1{font-size:clamp(19px,5vw,30px)}.imprint p,.ridge p,.stage p{font-size:13px}

@@ -4,8 +4,47 @@
 <title>Seriously What?</title>
 <meta name="description" content="Seriously What? · Go、MySQL、Redis、计算机网络与操作系统笔记。">
 <link rel="icon" href="/assets/mirai-avatar.webp">
-<link rel="stylesheet" href="/theme.css?v=35"><script src="/blog.js?v=35" defer></script>
+<link rel="preload" href="/theme.css?v=36" as="style">
+<script defer src="/blog.js?v=36"></script>
+<script>/* bootstrap */</script>
+<style>/* first paint */</style>
+<link rel="preload" href="/assets/mirai-sky.webp" as="image" fetchpriority="low">
+<noscript><style>#launch{display:none}</style></noscript>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="spectacles" viewBox="0 0 148 70">
+   <g fill="#fff9f9" fill-opacity=".85" stroke="#a5274d" stroke-width="5" stroke-linejoin="round">
+    <path d="M12 19Q21 11 39 12Q60 12 66 21C69 53 57 61 39 61C21 61 13 51 12 19Z"/>
+    <path d="M136 19Q127 11 109 12Q88 12 82 21C79 53 91 61 109 61C127 61 135 51 136 19Z"/>
+    <path d="M66 25Q74 20 82 25M12 21H5V25H12M136 21H143V25H136" fill="none"/>
+   </g>
+   <path d="M17 19Q34 9 60 18M88 18Q114 9 131 19" stroke="#ff8393" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <path d="M25 40L38 23M32 45L42 32M94 40L107 23M101 45L111 32" fill="none" stroke="#ffd4df" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+ </defs>
+</svg>
+<div id="launch">
+ <div class="sky-lights" aria-hidden="true"></div>
+ <svg class="horizon" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="#b995c1" d="M0 91L130 102L201 90L279 103L407 90L578 147L680 120L792 136L991 71L1077 84L1200 40L1440 52V260H0Z"/>
+  <path fill="#716ca5" d="M0 16L82 40L140 45L210 74L337 81L414 127L556 148L704 178L892 148L984 130L1115 115L1178 122L1300 83L1440 51V260H0Z"/>
+  <path fill="#474f88" d="M0 52L110 101L190 117L261 125L495 178L712 198L990 184L1070 151L1179 154L1292 123L1440 104V260H0Z"/>
+  <path fill="#313c72" d="M0 142L89 149L159 177L418 215L606 217L825 235L1102 207L1237 166L1440 142V260H0Z"/>
+ </svg>
+ <div class="welcome">
+  <div class="mirai-mark" aria-hidden="true">
+   <svg viewBox="0 0 148 70"><use href="#spectacles"/></svg>
+   <i></i><i></i><i></i>
+  </div>
+  <div class="wordmark">Seriously What<span>?</span></div>
+  <div class="launch-line" aria-hidden="true"></div>
+  <div role="status">正在打开博客…</div>
+  <a id="launch-retry" href="" target="_self" hidden>加载较慢，点此重试</a>
+ </div>
+</div>
+<link id="blog-style" rel="stylesheet" href="/theme.css?v=36">
+<div id="transit"><div class="travel-track"></div><div class="travel-note" role="status" aria-live="polite" aria-atomic="true"><svg aria-hidden="true"><use href="#spectacles"/></svg><span></span></div></div>
 <div id="shell"></div><div id="notice" role="status"></div><noscript>请开启 JavaScript 来阅读技术笔记。</noscript>
 </body></html>

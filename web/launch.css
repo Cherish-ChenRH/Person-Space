@@ -1,0 +1,44 @@
+/* Inline critical styles. This first frame needs no artwork downloads. */
+@font-face{font-family:Kalam;src:url(/assets/kalam.woff2);font-weight:700;font-display:swap}
+body{margin:0}
+#launch{
+ position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
+ overflow:hidden;isolation:isolate;text-align:center;color:white;
+ font:500 14px/1.6 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.08em;
+ background:radial-gradient(ellipse 70% 48% at 63% 103%,#fff0ac,transparent 80%),
+   linear-gradient(172deg,#202c60 0%,#435b9e 33%,#a38dcb 63%,#ffb6b0 83%,#ffdaa6);
+}
+[data-theme=dark] #launch{background:radial-gradient(ellipse at 24% 102%,#965b94,transparent 57%),linear-gradient(#101735,#263669 54%,#7176b0)}
+#launch .horizon{width:100%;height:clamp(95px,20vh,240px);position:absolute;inset:auto 0 0;z-index:-1;opacity:.85}
+[data-theme=dark] .horizon{filter:brightness(.52)}
+.sky-lights,.sky-lights:after{
+ position:absolute;inset:0;content:"";z-index:-1;
+ background:radial-gradient(circle at 13% 21%,#fffd 1px,transparent 1.6px),
+ radial-gradient(circle at 69% 36%,#ffe8d8aa 1px,transparent 2px),
+ radial-gradient(circle at 94% 79%,#fffc .7px,transparent 1.5px);
+ background-size:223px 211px,293px 237px,139px 149px;
+ mask-image:linear-gradient(black,transparent 85%);
+}
+.sky-lights:after{transform:translate(48px,68px);opacity:.7}
+.welcome{position:relative;transform:translateY(-5vh);text-shadow:0 2px 14px #17194466}
+.mirai-mark{width:106px;height:54px;margin:0 auto 18px;position:relative}
+.mirai-mark svg{width:100%;filter:drop-shadow(0 6px 9px #32244a44);transform:rotate(-7deg)}
+.mirai-mark i{position:absolute;background:#fff1b9;width:19px;height:24px;clip-path:polygon(50% 0,61% 37%,100% 50%,61% 60%,50% 100%,39% 60%,0 50%,39% 37%);left:98%;top:-11px}
+.mirai-mark i+i{width:9px;height:12px;left:89%;top:-18px;background:#fff}
+.mirai-mark i:last-child{width:14px;height:18px;left:-15%;top:38px;background:#ffd3e4}
+.wordmark{font:700 clamp(34px,5vw,50px)/1.26 Kalam,"Segoe UI",sans-serif;letter-spacing:-.035em}
+.wordmark span{color:#ffd5df}
+.launch-line{position:relative;overflow:hidden;width:130px;height:3px;background:#fff4;border-radius:5px;margin:20px auto 14px}
+.launch-line:after{content:"";display:block;width:44%;height:100%;margin:auto;border-radius:inherit;background:#ffe2eb}
+#launch-retry{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);width:max-content;color:white;border-radius:22px;background:#2b305e99;padding:7px 16px;font-size:14px;letter-spacing:0}
+#launch-retry[hidden]{display:none}
+@keyframes float-frame{50%{transform:translateY(-7px) rotate(3deg)}}
+@keyframes glint{0%,100%{opacity:.5;transform:scale(.66)}45%{opacity:1;transform:scale(1.15)}}
+@keyframes drift-light{from{transform:translateX(-175%)}to{transform:translateX(175%)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]) .mirai-mark{animation:float-frame 2.4s ease-in-out infinite}
+ html:not([data-motion=off]) .mirai-mark i{animation:glint 1.55s ease-in-out infinite}
+ html:not([data-motion=off]) .mirai-mark i+i{animation-delay:-.5s}
+ html:not([data-motion=off]) .mirai-mark i:last-child{animation-delay:-1s}
+ html:not([data-motion=off]) .launch-line:after{animation:drift-light 1.3s ease-in-out infinite}
+}
