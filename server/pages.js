@@ -63,7 +63,9 @@ export function createPages(origin,version,hash=bootHash){
    }
    const html=await env.ASSETS.fetch(new URL('/',url.origin));
    const headers=new Headers(html.headers);
-   headers.set('Cache-Control','no-store');
+   // The HTML contains only the public shell. A repeat visit can paint it even
+   // when DNS is slow. Live articles, metrics and the editor stay uncached.
+   headers.set('Cache-Control',write||!html.ok?'no-store':'private, max-age=600');
    headers.set('X-Content-Type-Options','nosniff');
    headers.set('Referrer-Policy','no-referrer');
    headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'"+scriptHash+"; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'");
