@@ -6,6 +6,25 @@ import {einoLab,bindDeskDemo} from './eino.js';
 import {labFigure,bindTrials} from './experiments.js';
 export {diagram} from './figures.js';
 
+// Keep the numerical examples out of the initial bundle and load only for a lesson.
+const aiModule='/assets/ai-labs-v1.js';
+function aiLab(content){
+  const parts=/^@lab ([a-z]{2,16})\n([^\n]{1,55})\n([^\n]{1,160})$/.exec(content.trim());
+  if(!parts)return '';
+  const [,key,title,note]=parts;
+  return '<figure class="gofig ai-lab" data-ai-lab="'+key+'"><figcaption><svg viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round"><path d="M2 6h6m4 0h6M2 14h2m4 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="6" cy="14" r="2"/></svg><strong>'+esc(title)+'</strong><button type="button" hidden>重置</button></figcaption><div class="ai-prompt">'+esc(note)+'</div></figure>';
+}
+function activateAI(area) {
+  const nodes=area.querySelectorAll('[data-ai-lab]');
+  if(!nodes.length)return;
+  import(aiModule).then(({mountAI})=>{
+    for(const fig of nodes)if(fig.isConnected)mountAI(fig);
+  }).catch(()=>{
+    // The explanatory fallback is part of the note, also for offline readers.
+    for(const fig of nodes)fig.classList.add('ai-unavailable');
+  });
+}
+
 export function installLessons(md){
  const fallback=md.renderer.rules.fence;
  const image=md.renderer.rules.image;
@@ -18,6 +37,7 @@ export function installLessons(md){
  md.renderer.rules.fence=(tokens,i,...args)=>{
    const t=tokens[i];
    const type=t.info.trim();
+   if(type==='ai-diagram')return aiLab(t.content)||fallback(tokens,i,...args);
    if(type==='eino-go')return '<pre><code class="language-eino-go">'+goMarkup(t.content)+'</code></pre>\n';
    if(['eino-diagram','go-diagram','net-diagram','sql-diagram','redis-diagram','os-diagram','ad-diagram'].includes(type)){
      const content=(type==='eino-diagram' && einoLab(t.content)) || (type==='ad-diagram' && labFigure(t.content)) || figure(t.content);
@@ -99,6 +119,7 @@ export function wireLabs(area){
  area.querySelectorAll('.prose').forEach(decorateNote);
  animateFigures(area);
  bindTrials(area);
+ activateAI(area);
  bindDeskDemo(area);
  for(const link of area.querySelectorAll('.prose a[href^="https://"]')){
    if(link.closest('.prose').querySelector('.gofig,.plate')){
