@@ -1,0 +1,70 @@
+/* Hot 100 shares the site atlas; these controls belong only to the practice route. */
+.lc-tools,.lc-meter,.lc-heading,.lc-check{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.lc-tools{margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:22px}
+.lc-track{display:flex;align-items:stretch;padding:4px;gap:3px;background:var(--tint);border-radius:12px}
+.lc-track a{flex:1 0 auto;padding:8px 16px;font-size:15px;font-weight:650;color:var(--accent);text-align:center;border-radius:9px}
+.lc-track a[aria-current],.lc-track a:hover{background:var(--accent);color:var(--card)}
+.lc-meter{gap:10px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.lc-meter progress{width:clamp(96px,12vw,175px);height:7px;appearance:none;border:0;border-radius:10px;background:var(--line);overflow:hidden;accent-color:var(--accent)}
+.lc-meter progress::-webkit-progress-bar{background:var(--line)}
+.lc-meter progress::-webkit-progress-value{background:var(--accent);border-radius:10px}
+.lc-meter progress::-moz-progress-bar{background:var(--accent);border-radius:10px}
+.lc-meter small{font-size:13px;color:var(--muted);font-weight:400}
+.lc-next:not([hidden]){background:var(--tint);color:var(--accent);font-size:14px;border-radius:10px;padding:10px 15px;font-weight:650}
+.lc-next:hover{background:var(--accent);color:var(--card)}
+.lc-heading{gap:6px 14px;margin-bottom:10px}
+.lc-route .lc-heading h2{margin:0}
+.lc-heading a,.lc-back,.lc-check a{font-size:14px;color:var(--accent);font-weight:600}
+.lc-heading a:hover,.lc-back:hover{text-decoration:underline;text-underline-offset:4px}
+.lc-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%}
+.lc-topic h3 a{display:inline-flex;gap:10px;align-items:center;font-size:18px;color:var(--ink)}
+.lc-topic h3 a:hover,.lc-topic h3 a span,.lc-topic h3 a small{color:var(--accent)}
+.lc-topic h3 a small{font:600 14px/1.4 Consolas,monospace}
+.lc-topic h3 a span{font-size:14px}
+.lc-route .lc-topic p{margin:5px 0 14px;line-height:1.7;font-size:14px;letter-spacing:0;color:var(--muted)}
+.lc-row{display:flex;align-items:stretch;gap:4px;border-top:1px solid var(--line)}
+.lc-row label,.lc-check label{display:flex;align-items:center;gap:9px;cursor:pointer;min-height:44px}
+.lc-row label{padding:0 9px 0 4px}
+.lc-row input,.lc-check input{width:17px;height:17px;cursor:pointer;margin:0;flex:none;accent-color:var(--accent)}
+.lc-row a{display:flex;justify-content:space-between;align-items:center;gap:12px;flex:1;min-width:0;min-height:53px;padding:10px 0}
+.lc-row b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.lc-row:has(input:checked) a:not(:hover) b{color:var(--muted);font-weight:400}
+.lc-row small{flex:none;font-size:13px;font-weight:600}
+.lc-row [data-level=简单]{color:#15745d}
+.lc-row [data-level=中等]{color:#975619}
+.lc-row [data-level=困难]{color:#b43556}
+[data-theme=dark] .lc-row [data-level=简单]{color:#74dec4}
+[data-theme=dark] .lc-row [data-level=中等]{color:#ffc98b}
+[data-theme=dark] .lc-row [data-level=困难]{color:#ff9ab6}
+.lc-back{display:inline-flex;margin:8px 0 4px;align-items:center;min-height:32px}
+.lc-check{padding:4px 2px;margin:10px 0 20px;border-bottom:1px solid var(--line);font-size:14px}
+.lc-check label:has(:checked){color:var(--accent)}
+@media(min-width:1100px){
+ .lc-topics:has(>.lc-topic:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr));column-gap:3.5%}
+ .lc-route .lc-topic p{min-height:3.4em}
+}
+@media(max-width:1020px){
+ .lc-tools{gap:12px}
+ .lc-track{width:100%}
+ .lc-meter{flex:1;justify-content:start}
+ .lc-meter progress{flex:1}
+}
+@media(max-width:760px){
+ .lc-route .branches a{display:grid;justify-items:center;padding:9px 3px}
+ .lc-route .branches a small{display:none}
+ .lc-route .branches a b,.lc-route .branches a span{grid-column:1/-1;margin:0}
+ .lc-route .branches a span{margin-top:3px}
+ .lc-topics{grid-template-columns:1fr}
+ .lc-route .lc-topic h3{margin-top:20px}
+ .lc-track a{font-size:14px;padding:8px 6px}
+ .lc-route .lc-heading h2{font-size:23px}
+ .lc-row a{min-height:48px;gap:8px}
+ .lc-tools{margin-bottom:16px;padding-bottom:16px}
+ .lc-meter{display:grid;grid-template-columns:auto minmax(24px,1fr);gap:4px 8px}
+ .lc-meter progress{width:100%;min-width:0}
+ .lc-next:not([hidden]){padding:10px 8px;font-size:13px}
+ .lc-meter small{grid-column:1/-1;font-size:12px}
+ .lc-heading a,.lc-check a,.lc-back{font-size:13px}
+ .lc-row label{padding-left:0}
+ .lc-check{gap:4px 10px}
+}

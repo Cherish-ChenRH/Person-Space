@@ -14,7 +14,7 @@ export function pageSources(path,query){
    if(name)params.set('name',name);
    return ['/api/feed?'+params];
  }
- const urls=['/api/feed?view=index'];
+ const urls=[path==='/leetcode'?'/api/feed?view=index&course=LeetCode':'/api/feed?view=index'];
  if(/^\/posts\/[a-f0-9-]{36}$/.test(path))urls.push('/api'+path);
  return urls;
 }

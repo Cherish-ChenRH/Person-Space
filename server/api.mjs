@@ -1,4 +1,4 @@
-import {courseFor} from '../web/chapter.js';
+import {hot100,courseFor} from '../web/chapter.js';
 import {pageNumber,pageSize} from '../web/pagination.js';
 import {sameSiteWrite} from './auth.mjs';
 import {recordVisit,statistics,siteTotals} from './metrics.mjs';
@@ -53,12 +53,44 @@ function validate(d){
 function unpack(r){return {id:r.id,revision:r.revision,updated:r.updated,published:!!r.live,changed:!!r.live&&r.working!==r.live,...JSON.parse(r.working)}}
 const published="COALESCE(json_extract(p.live,'$.articleDate'),json_extract(p.live,'$.publishedAt'))";
 const ordering=published+' DESC,p.id DESC';
+// Match journal.js heading anchors, including non-question headings, but not Go comments in fences.
+function problemIndex(body){
+ const lines=body.split(/\r?\n/),problems=[];
+ let fence='',section=0;
+ for(let i=0;i<lines.length;i++){
+   const line=lines[i];
+   if(fence){
+     if(line.startsWith(fence)&&!line.slice(fence.length).replaceAll(fence[0],'').trim())fence='';
+     continue;
+   }
+   const start=/^(~{3,}|`{3,})/.exec(line);
+   if(start){fence=start[1];continue}
+   if(!/^#{1,4}\s+\S/.test(line))continue;
+   section++;
+   const m=/^##\s+(\d{1,6})\.\s+(.+)$/.exec(line);
+   if(!m)continue;
+   let n=i+1;
+   while(n<lines.length&&!lines[n].trim())n++;
+   const level=/^(简单|中等|困难)/.exec(lines[n]||'')?.[1]||'';
+   problems.push({number:Number(m[1]),title:m[2].trim(),level,section});
+ }
+ return problems;
+}
 async function browse(db,params){
  const settings=visibleConfig(await config(db));
  if(params.get('view')==='index'){
-   const {results:posts}=await db.prepare(`SELECT p.id,json_extract(p.live,'$.title') AS title,
-     json_extract(p.live,'$.category') AS category,${published} AS publishedAt
-     FROM posts p WHERE p.live IS NOT NULL ORDER BY ${ordering}`).all();
+   // Only the practice page needs per-question links. Send headings, never the full solution bodies.
+   const practice=params.get('course')===hot100.name;
+   const extra=practice?`,CASE WHEN json_extract(p.live,'$.category')=? AND json_extract(p.live,'$.title') GLOB ?
+     THEN json_extract(p.live,'$.body') END AS source`:'';
+   const query=db.prepare(`SELECT p.id,json_extract(p.live,'$.title') AS title,
+     json_extract(p.live,'$.category') AS category,${published} AS publishedAt${extra}
+     FROM posts p WHERE p.live IS NOT NULL ORDER BY ${ordering}`);
+   const {results:posts}=await (practice?query.bind(hot100.name,hot100.pattern):query).all();
+   if(practice)for(const p of posts){
+     if(p.source)p.problems=problemIndex(p.source);
+     delete p.source;
+   }
    return json({settings,posts});
  }
  const {results:counts}=await db.prepare(`SELECT json_extract(live,'$.category') AS category,COUNT(*) AS total
@@ -71,10 +103,10 @@ async function browse(db,params){
  // Chapter order must be applied before LIMIT so it holds across pages.
  const series=courseFor(name);
  const title="json_extract(p.live,'$.title')";
- const sort=series?`CASE WHEN ${title} GLOB ? THEN ${title} ELSE '～' END,${ordering}`:ordering;
+ const sort=series?`CASE WHEN ${title}=? THEN '' WHEN ${title} GLOB ? THEN ${title} ELSE '～' END,${ordering}`:ordering;
  const {results}=await db.prepare(`SELECT p.id,p.live,${counters} FROM posts p
    WHERE p.live IS NOT NULL${where} ORDER BY ${sort} LIMIT ? OFFSET ?`)
-   .bind(...(name?[name]:[]),...(series?[series.prefix+' [0-9][0-9] · *']:[]),pageSize,(page-1)*pageSize).all();
+   .bind(...(name?[name]:[]),...(series?[series.directory||'',series.pattern||series.prefix+' [0-9][0-9] · *']:[]),pageSize,(page-1)*pageSize).all();
  const posts=results.map(row=>{
    const {body,...item}=publicPost(row);
    if(!item.summary)item.summary=body.replace(/[#*\x60>!_\[\]]/g,'').slice(0,96);

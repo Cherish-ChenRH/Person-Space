@@ -147,6 +147,9 @@ html[data-motion=on] .imprint{animation:enter .4s ease-out both}
  .mast nav a{font-size:13px;padding:7px 4px}.mast .tools button{padding:4px}
 }
 
-@container bio (min-width:360px){
- .bio-links:has(>a:nth-child(9):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+@container bio (min-width:555px){
+ .bio-links:has(>a:nth-child(10):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@container bio (max-width:554px){
+ .bio-links:has(>a:nth-child(10):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 }

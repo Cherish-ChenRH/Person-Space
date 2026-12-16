@@ -1,4 +1,5 @@
-import {chapter,courses,courseFor} from './chapter.js';
+import {hotPlan,practiceAtlas,practiceLink} from './leetcode.js';
+import {chapter,courses,courseFor,hot100} from './chapter.js';
 import {esc} from './icons.js';
 
 const go=[
@@ -65,6 +66,7 @@ const eino=[
  ["六","项目实战","在终端里试用图书馆服务台，定位一次错误查询，再用八个测试检查每次修改。",[["组装与排错",[16,17]],["回归测试",[18]]]]
 ];
 const plans={
+ [hot100.url]:{plan:hotPlan},
  '/eino':{plan:eino,lead:'用 Go 写图书馆助手，从离线练习开始',download:'/assets/eino-library-v1.zip'},
  '/golang':{plan:go,lead:'从一个程序到 Go 运行时'},
  '/mysql':{plan:sql,lead:'从第一条查询到故障恢复'},
@@ -98,6 +100,7 @@ export function groups(posts,url='/golang'){
 export function atlas(posts,url,empty){
  const all=groups(posts,url);
  if(!all.length)return empty();
+ if(url===hot100.url)return practiceAtlas(posts,all);
  const {name}=courses.find(c=>c.url===url),{lead,download}=plans[url];
  const selected=new URLSearchParams(location.search).get('stage');
  const aliases={'数据结构':'原理剖析','调度与内存':'原理剖析','并发编程':'语法进阶','网络与链路':'网络层','引擎与索引':'MySQL 原理','事务与版本':'MySQL 原理','锁与恢复':'MySQL 原理','架构与设计':'高可用','索引与事务':'MySQL 原理','架构与存储':'MySQL 原理','锁与日志':'MySQL 原理','性能调优':'MySQL 原理'};
@@ -120,6 +123,7 @@ export function turns(posts,p){
  const course=courseFor(p.category);
  if(!course)return '';
  const all=groups(posts,course.url),items=all.flatMap(g=>g.items),at=items.findIndex(a=>a.id===p.id);
+ if(course===hot100)return practiceLink(p,all);
  if(at===-1)return '';
  const group=all.find(g=>g.items.includes(items[at]));
  const link=(a,pre,post)=>a?'<a href="/posts/'+esc(a.id)+'">'+pre+esc(a.topic)+post+'</a>':'<span></span>';

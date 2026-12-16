@@ -9,7 +9,7 @@ const boot=(await build({entryPoints:['web/boot.js'],bundle:true,write:false,for
 const hash=createHash('sha256').update(boot).digest('base64');
 const critical=(await transform(read('web/launch.css','utf8'),{loader:'css',minify:true,target:'es2020'})).code.trim();
 write(dir+'/index.html',read('web/index.html','utf8').replace('/* bootstrap */',()=>boot).replace('/* first paint */',()=>critical));
-write(dir+'/theme.css',read('web/theme.css','utf8')+'\n'+read('web/mobile.css','utf8')+'\n'+read('web/night.css','utf8')+'\n'+read('web/extras.css','utf8')+'\n'+read('web/studio.css','utf8')+'\n'+read('web/login.css','utf8')+'\n'+read('web/learning.css','utf8')+'\n'+read('web/discussion.css','utf8')+'\n'+read('web/mirai.css','utf8')+'\n'+read('web/navigation.css','utf8'));
+write(dir+'/theme.css',read('web/theme.css','utf8')+'\n'+read('web/mobile.css','utf8')+'\n'+read('web/night.css','utf8')+'\n'+read('web/extras.css','utf8')+'\n'+read('web/studio.css','utf8')+'\n'+read('web/login.css','utf8')+'\n'+read('web/learning.css','utf8')+'\n'+read('web/leetcode.css','utf8')+'\n'+read('web/discussion.css','utf8')+'\n'+read('web/mirai.css','utf8')+'\n'+read('web/navigation.css','utf8'));
 await build({entryPoints:['web/app.js'],bundle:true,outfile:dir+'/blog.js',minify:true,legalComments:'inline',target:'es2020'});
 const schema=ls('drizzle').filter(s=>s.endsWith('.sql')).sort()
  .flatMap(file=>read('drizzle/'+file,'utf8').split(';')).map(s=>s.trim()).filter(Boolean);

@@ -4,6 +4,7 @@ import {replacement} from './merged.js';
 import {pageNumber,pageLink,pagination} from './pagination.js';
 import {installLessons,wireLabs} from './learning.js';
 import {openPath,guideLinks,isGuide} from './path.js';
+import {bindPractice,practiceStorageChanged} from './leetcode.js';
 import {atlas,turns,aiBookmark} from './atlas.js';
 import {friends,timeline,outline,copyBlog} from './journal.js';
 import {countVisit,siteNumbers,siteInfo} from './site-stats.js';
@@ -98,7 +99,7 @@ function fill(){
    bindDiscussion($('article.article'),post,toast);
  }
  // Resolve section anchors after the lesson headings and runnable blocks have their final layout.
- wireLabs(document);clearOutline=outline();
+ wireLabs(document);bindPractice($('#content'));clearOutline=outline();
  document.querySelectorAll('.prose pre').forEach(pre=>{pre.insertAdjacentHTML('beforeend',btn('copy','复制','复制代码','copy'))})
 }
 function bottom(){return `<footer>© ${new Date().getFullYear()} Seriously What? <span>·</span> <a href="/write" target="_top">${i('pen')} 站主写作台</a>${siteNumbers()}</footer>`}
@@ -268,6 +269,7 @@ else {
  addEventListener('scroll',scrollState,{passive:true});scrollState();
  history.scrollRestoration='manual';
  fill();load({first:true});countVisit(pick);
+ window.addEventListener('storage',practiceStorageChanged);
  window.addEventListener('popstate',()=>{$('dialog')?.close();load({back:true});countVisit(pick)});
  window.addEventListener('pagehide',()=>history.replaceState({...history.state,scrollY:window.scrollY},''));
  window.addEventListener('pageshow',e=>{if(e.persisted)load({back:true})});
