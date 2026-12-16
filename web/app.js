@@ -145,7 +145,7 @@ document.addEventListener('click',e=>{
  if(act==='theme')toggleTheme();
  if(act==='settings')options();
  if(writing)return;
- if(el.tagName==='A'&&!el.target&&el.origin===location.origin&&!el.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();$('dialog')?.close();go(el.pathname+el.search,!!el.closest('.pager'));return}
+ if(el.tagName==='A'&&!el.target&&!el.hasAttribute('download')&&el.origin===location.origin&&!el.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();$('dialog')?.close();go(el.pathname+el.search,!!el.closest('.pager'));return}
  if(act==='menu')$('header').classList.toggle('open');
  if(act==='reload')location.reload();
  if(act==='search')search();

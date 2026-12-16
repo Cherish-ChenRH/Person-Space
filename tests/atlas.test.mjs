@@ -64,7 +64,7 @@ test('All 12 groups, old section bookmarks and adjacent chapters agree with the 
    for(const row of g.rows)assert.equal(aiBookmark('#section-'+ ++section),href);
    globalThis.location=new URL(href,'https://example.invalid');
    const html=atlas(feed,'/ai',()=>assert.fail());
-   assert.ok(html.includes('href="/assets/ai-lab-v1.zip" download') && html.includes('下载全套 AI 示例'));
+   assert.ok(html.includes('href="/assets/ai-lab-v2.zip" download') && html.includes('下载全套 AI 示例'));
    assert.ok(!html.includes('下载全套 Go 示例'));
    assert.ok(html.includes('共 94 篇')&&html.includes('<h2>'+g.title+'</h2>'));
    assert.equal(html.match(/aria-current="step"/g).length,1);

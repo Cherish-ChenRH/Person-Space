@@ -28,6 +28,12 @@ function activateAI(area) {
 export function installLessons(md){
  const fallback=md.renderer.rules.fence;
  const image=md.renderer.rules.image;
+ const link=md.renderer.rules.link_open;
+ md.renderer.rules.link_open=(tokens,i,opts,env,self)=>{
+   const href=tokens[i].attrGet('href')||'';
+   if(/^\/assets\/(?:ai-lab|eino-library)-v[0-9]+\.zip$/.test(href))tokens[i].attrSet('download','');
+   return link?link(tokens,i,opts,env,self):self.renderToken(tokens,i,opts);
+ };
  md.renderer.rules.image=(tokens,i,...args)=>{
    const src=tokens[i].attrGet('src')||'';
    const html=image(tokens,i,...args);

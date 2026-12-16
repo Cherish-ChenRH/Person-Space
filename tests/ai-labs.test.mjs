@@ -147,3 +147,14 @@ test('Evidence and receipts remain tied to the relevant version',()=>{
   assert.match(simulate('branch',{take:1,end:0}).view,/2 条[\s\S]*2 条[\s\S]*0 张/);
   assert.match(simulate('branch',{take:1}).view,/6 条[\s\S]*6 条[\s\S]*1 张/);
 });
+
+test('Article links download only local course example packs',()=>{
+  const md=installLessons(new MarkdownIt({html:false}));
+  const link=url=>md.render('[下载示例]('+url+')');
+  for(const name of ['ai-lab-v1','ai-lab-v2','eino-library-v1']){
+    const path='/assets/'+name+'.zip';
+    assert.ok(link(path).includes('href="'+path+'" download=""'));
+  }
+  for(const url of ['/ai','/posts/a','/assets/other.zip','https://example.com/assets/ai-lab-v2.zip','/assets/ai-lab-v2.zip/extra'])
+    assert.doesNotMatch(link(url),/ download/);
+});

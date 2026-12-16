@@ -73,7 +73,7 @@ const plans={
  '/redis':{plan:redis,lead:'从内存中的一个键到分布式缓存'},
  '/network':{plan:network,lead:'从一条 HTTP 请求到逐跳转发'},
  '/os':{plan:os,lead:'从 CPU 执行指令到 Linux 服务排查'},
- '/ai':{plan:ai,lead:'从第一次调用大模型到手写编程助手',download:'/assets/ai-lab-v1.zip'},
+ '/ai':{plan:ai,lead:'从第一次调用大模型到手写编程助手',download:'/assets/ai-lab-v2.zip'},
  '/adtech':{plan:advertising,lead:'搜索广告从召回到竞价，再用 A/B 实验验证效果'}
 };
 // Old table-of-contents bookmarks used one section per lesson group.
