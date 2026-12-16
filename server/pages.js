@@ -1,3 +1,4 @@
+import {courses,isOldAIGuide} from '../web/chapter.js';
 import {api} from './api.mjs';
 import {authenticated,authentication} from './auth.mjs';
 import {publicSite} from './metrics.mjs';
@@ -45,6 +46,8 @@ export function createPages(origin,version,hash=bootHash){
    }
    if(path.startsWith('/api/'))return data(req,env,url);
    if(!['GET','HEAD'].includes(req.method))return new Response('Method not allowed',{status:405});
+   const route=path.replace(/\/$/,'');
+   if(isOldAIGuide(route))return Response.redirect(url.origin+'/ai',302);
    const legacy=/^\/(archives|tags|album)\/?$/.exec(path);
    if(legacy)return Response.redirect(url.origin+{archives:'/timeline',tags:'/categories',album:'/'}[legacy[1]],302);
    const write=/^\/write\/?$/.test(path);
@@ -58,7 +61,7 @@ export function createPages(origin,version,hash=bootHash){
      }
      return env.ASSETS.fetch(req);
    }
-   if(!/^\/(?:index\.html|write|about|golang|mysql|redis|network|os|categories|friends|timeline|posts\/[a-f0-9-]{36})?\/?$/.test(path)){
+   if(!courses.some(c=>c.url===route)&&!/^\/(?:index\.html|write|about|categories|friends|timeline|posts\/[a-f0-9-]{36})?\/?$/.test(path)){
      return new Response('页面不存在。',{status:404,headers:{'content-type':'text/plain;charset=utf-8'}});
    }
    const html=await env.ASSETS.fetch(new URL('/',url.origin));

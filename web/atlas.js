@@ -1,4 +1,4 @@
-import {chapter} from './chapter.js';
+import {chapter,courses,courseFor} from './chapter.js';
 import {esc} from './icons.js';
 
 const go=[
@@ -39,13 +39,34 @@ const os=[
  ["五","网络 I/O","从一条等待中的连接出发，推演就绪通知、数据搬运与并发分工。",[["等待与通知",[16,17,18]],["传输与架构",[19,20]]]],
  ["六","Linux 命令","让每条命令回答一个具体问题，用同一时间窗的证据复核判断。",[["资源与进程",[21,22]],["连接与日志",[23,24]]]]
 ];
-const course=db=>db==='os'?{name:'操作系统',prefix:'操作系统',url:'/os',plan:os,lead:'从 CPU 执行指令到 Linux 服务排查'}:
- db==='redis'?{name:'Redis',prefix:'Redis',url:'/redis',plan:redis,lead:'从内存中的一个键到分布式缓存'}:
- db==='network'?{name:'计算机网络',prefix:'网络',url:'/network',plan:network,lead:'从一条 HTTP 请求到逐跳转发'}:
- db?{name:'MySQL',prefix:'MySQL',url:'/mysql',plan:sql,lead:'从第一条查询到故障恢复'}:
- {name:'Golang',prefix:'Go',url:'/golang',plan:go,lead:'从一个程序到 Go 运行时'};
-export function groups(posts,db=false){
- const articles=new Map(),{name,prefix,plan}=course(db);
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const ai=[
+ ["一","概念与工具","从一次 CSV 导出故障开始，试试怎样让编程助手找到证据、修改代码、验证结果。",[["LLM 和 Agent 核心概念",range(1,3)],["工具安装",range(4,7)],["使用技巧",range(8,15)]]],
+ ["二","机器学习","先观察大模型怎样预测下一个词，再用直线、手写数字和房价数据练习训练与评估。",[["LLM 原理",range(16,18)],["机器学习基础",range(19,25)],["经典 ML 算法",range(26,36)]]],
+ ["三","深度学习","跟着误差走一趟反向传播，再训练一个小语言模型，看看它学会了哪些搭配。",[["神经网络",range(37,41)],["语言模型",range(42,46)]]],
+ ["四","Agent 开发","让助手查订单、读文档、调用工具，再用执行记录找出它在哪一步做错了决定。",[["Agent 开发入门",range(47,53)],["Agent SDK 概览",range(54,58)]]],
+ ["五","助手拆解","沿一次编程请求追踪权限、文件和记忆，看看会话变长或重启后，助手还能记住什么。",[["拆解工业级 Agent",range(59,72)]]],
+ ["六","动手实现","从命令行循环写起，为编程助手加上编辑、审批、恢复和分支，最后做一次中断测试。",[["手写 Claude Code",range(73,94)]]]
+];
+const plans={
+ '/golang':{plan:go,lead:'从一个程序到 Go 运行时'},
+ '/mysql':{plan:sql,lead:'从第一条查询到故障恢复'},
+ '/redis':{plan:redis,lead:'从内存中的一个键到分布式缓存'},
+ '/network':{plan:network,lead:'从一条 HTTP 请求到逐跳转发'},
+ '/os':{plan:os,lead:'从 CPU 执行指令到 Linux 服务排查'},
+ '/ai':{plan:ai,lead:'从第一次调用大模型到手写编程助手'}
+};
+// Old table-of-contents bookmarks used one section per lesson group.
+export function aiBookmark(hash){
+ const match=/^#section-([1-9]|1[0-2])$/.exec(hash);
+ if(!match)return '/ai';
+ const stage=ai.flatMap(([,title,,sets])=>sets.map(()=>title))[Number(match[1])-1];
+ return '/ai?stage='+encodeURIComponent(stage);
+}
+export function groups(posts,url='/golang'){
+ const course=courses.find(c=>c.url===url);
+ if(!course)return [];
+ const articles=new Map(),{name,prefix}=course,{plan}=plans[url];
  for(const p of posts){
    const m=chapter(p.title);
    if(p.category===name&&m?.prefix===prefix)articles.set(m.number,{...p,code:m.code,topic:m.topic});
@@ -56,30 +77,32 @@ export function groups(posts,db=false){
  }).filter(g=>g.items.length)
 }
 
-export function atlas(posts,db,empty){
- const all=groups(posts,db),{url,name,lead}=course(db);
+export function atlas(posts,url,empty){
+ const all=groups(posts,url);
  if(!all.length)return empty();
+ const {name}=courses.find(c=>c.url===url),{lead}=plans[url];
  const selected=new URLSearchParams(location.search).get('stage');
  const aliases={'数据结构':'原理剖析','调度与内存':'原理剖析','并发编程':'语法进阶','网络与链路':'网络层','引擎与索引':'MySQL 原理','事务与版本':'MySQL 原理','锁与恢复':'MySQL 原理','架构与设计':'高可用','索引与事务':'MySQL 原理','架构与存储':'MySQL 原理','锁与日志':'MySQL 原理','性能调优':'MySQL 原理'};
- const index=Math.max(0,all.findIndex(g=>g.title===(aliases[selected]||selected)));
+ const stage=all.some(g=>g.title===selected)?selected:aliases[selected];
+ const index=Math.max(0,all.findIndex(g=>g.title===stage));
  const group=all[index],count=all.reduce((n,g)=>n+g.items.length,0);
  const href=g=>url+'?stage='+encodeURIComponent(g.title);
  return `<section class="atlas">
  <div class="ridge"><small>学习路线　/　共 ${count} 篇</small>
  <h1>${name} 学习笔记</h1>
  <p>${lead}</p></div>
- <div class="branches" aria-label="选择学习阶段">${all.map((g,n)=>`<a href="${href(g)}" ${index===n?'aria-current="step"':''}><small>${g.num}</small><b>${g.title}</b><span>${g.items.length} 篇</span></a>`).join('')}</div>
+ <div class="branches" aria-label="选择学习阶段">${all.map((g,n)=>`<a href="${href(g)}" ${index===n?'aria-current="step"':''}><small>${g.num}</small> <b>${g.title}</b> <span>${g.items.length} 篇</span></a>`).join('')}</div>
  <div class="stage"><h2>${group.title}</h2><p>${group.intro}</p>
- ${group.rows.map(r=>`<h3>${r.label}</h3><div class="lessons">${r.items.map(p=>`<a href="/posts/${esc(p.id)}"><b><small>${esc(p.code)}</small>${esc(p.topic)}</b><i>↗</i></a>`).join('')}</div>`).join('')}
- <div class="turns">${index?'<a href="'+href(all[index-1])+'">← '+all[index-1].title+'</a>':''}${index<all.length-1?'<a href="'+href(all[index+1])+'">'+all[index+1].title+' →</a>':''}</div></div></section>`
+ ${group.rows.map(r=>`<h3>${r.label}</h3><div class="lessons">${r.items.map(p=>`<a href="/posts/${esc(p.id)}"><b><small>${esc(p.code)}</small> ${esc(p.topic)}</b><i>↗</i></a>`).join('')}</div>`).join('')}
+ <div class="turns">${index?'<a href="'+href(all[index-1])+'">← '+all[index-1].title+'</a>':''}${index<all.length-1?'<a class="next" href="'+href(all[index+1])+'">'+all[index+1].title+' →</a>':''}</div></div></section>`
 }
 
 export function turns(posts,p){
- const db=p.category==='操作系统'?'os':p.category==='Redis'?'redis':p.category==='计算机网络'?'network':p.category==='MySQL';
- if(!db&&p.category!=='Golang')return '';
- const all=groups(posts,db),items=all.flatMap(g=>g.items),at=items.findIndex(a=>a.id===p.id);
+ const course=courseFor(p.category);
+ if(!course)return '';
+ const all=groups(posts,course.url),items=all.flatMap(g=>g.items),at=items.findIndex(a=>a.id===p.id);
  if(at===-1)return '';
  const group=all.find(g=>g.items.includes(items[at]));
  const link=(a,pre,post)=>a?'<a href="/posts/'+esc(a.id)+'">'+pre+esc(a.topic)+post+'</a>':'<span></span>';
- return '<div class="turns">'+link(items[at-1],'← ','')+'<a href="'+course(db).url+'?stage='+encodeURIComponent(group.title)+'">'+group.title+' · 路线</a>'+link(items[at+1],'',' →')+'</div>';
+ return '<div class="turns">'+link(items[at-1],'← ','')+'<a href="'+course.url+'?stage='+encodeURIComponent(group.title)+'">'+group.title+' · 路线</a>'+link(items[at+1],'',' →')+'</div>';
 }

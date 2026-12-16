@@ -1,20 +1,21 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {groups,turns} from '../web/atlas.js';
+import {courseFor} from '../web/chapter.js';
+import {groups,turns,aiBookmark,atlas} from '../web/atlas.js';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
-for(const [category,prefix,first,count] of [['Golang','Go',0,49],['MySQL','MySQL',1,28],['Redis','Redis',1,27],['计算机网络','网络',1,22],['操作系统','操作系统',1,24]]){
+for(const [category,prefix,first,count] of [['Golang','Go',0,49],['MySQL','MySQL',1,28],['Redis','Redis',1,27],['计算机网络','网络',1,22],['操作系统','操作系统',1,24],['AI','AI',1,94]]){
  test(category+' follows curriculum order, independent of feed order',()=>{
   const posts=Array.from({length:count},(_,i)=>({id:String(i),category,title:prefix+' '+String(i+first).padStart(2,'0')+' · <topic>'+(i%2?'｜question':'')})).reverse();
-  const items=groups(posts,category==='操作系统'?'os':category==='Redis'?'redis':category==='计算机网络'?'network':category==='MySQL').flatMap(g=>g.items);
+  const items=groups(posts,courseFor(category).url).flatMap(g=>g.items);
   assert.equal(items.length,count);
   assert.equal(new Set(items.map(p=>p.id)).size,count);
   assert.equal(items[0].id,'0');
   assert.ok(items.every(p=>p.topic==='<topic>'));
   assert.equal(items[0].code,prefix+' '+String(first).padStart(2,'0'));
   assert.ok(turns(posts,items[0]).includes('&lt;topic&gt;'));
-  assert.equal(groups([],category==='操作系统'?'os':category==='Redis'?'redis':category==='计算机网络'?'network':category==='MySQL').length,0);
+  assert.equal(groups([],courseFor(category).url).length,0);
  });
 }
 test('Every course illustration is a unique WebP',()=>{
@@ -47,4 +48,35 @@ test('Walkthroughs render operation, result and reason with safe fallback',async
  assert.match(figure(sample),/GET a<\/code>.*&lt;missing&gt;.*<small>empty/);
  assert.equal(figure(sample+'\ninvalid'),'');
  assert.equal(figure(sample.split('SET')[0]),'');
+});
+
+test('All 12 groups, old section bookmarks and adjacent chapters agree with the AI route',t=>{
+ const posts=Array.from({length:94},(_,i)=>({id:String(i+1),category:'AI',title:'AI '+String(i+1).padStart(2,'0')+' · 第'+(i+1)+'课'}));
+ const others=[{category:'AI',title:'AI 学习路线'},{category:'LeetCode',title:posts[0].title},{category:'AI',title:'Go 01 · 无关'}];
+ const feed=[...posts,...others].reverse(),stages=groups(feed,'/ai');
+ assert.deepEqual(stages.map(s=>s.items.length),[15,21,10,12,14,22]);
+ assert.deepEqual(stages.flatMap(s=>s.items.map(p=>p.id)),posts.map(p=>p.id));
+ let section=0;
+ const prior=globalThis.location;
+ t.after(()=>{if(prior)globalThis.location=prior;else delete globalThis.location});
+ for(const g of stages){
+   const href='/ai?stage='+encodeURIComponent(g.title);
+   for(const row of g.rows)assert.equal(aiBookmark('#section-'+ ++section),href);
+   globalThis.location=new URL(href,'https://example.invalid');
+   const html=atlas(feed,'/ai',()=>assert.fail());
+   assert.ok(html.includes('共 94 篇')&&html.includes('<h2>'+g.title+'</h2>'));
+   assert.equal(html.match(/aria-current="step"/g).length,1);
+   assert.deepEqual([...html.matchAll(/href="\/posts\/(\d+)"/g)].map(m=>m[1]),g.items.map(p=>p.id));
+   for(const p of g.items){
+     const nav=turns(feed,p);
+     assert.ok(nav.includes('href="'+href+'"'));
+     const n=Number(p.id);
+     assert.deepEqual([...nav.matchAll(/href="\/posts\/(\d+)"/g)].map(m=>Number(m[1])),[n-1,n+1].filter(i=>i>0&&i<=94));
+   }
+ }
+ assert.equal(section,12);
+ assert.equal(aiBookmark('#section-13'),'/ai');
+ assert.equal(turns(feed,others[0]),'');
+ assert.equal(groups(feed,'/unknown').length,0);
+ assert.ok(!turns([posts[0],posts[2]],posts[0]).includes('/posts/2'));
 });

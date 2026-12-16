@@ -1,10 +1,10 @@
 import {beginPage,requestJSON} from './requests.js';
-import {chapter} from './chapter.js';
+import {chapter,courses,isOldAIGuide} from './chapter.js';
 import {replacement} from './merged.js';
 import {pageNumber,pageLink,pagination} from './pagination.js';
 import {installLessons,wireLabs} from './learning.js';
 import {openPath,guideLinks,isGuide} from './path.js';
-import {atlas,turns} from './atlas.js';
+import {atlas,turns,aiBookmark} from './atlas.js';
 import {friends,timeline,outline,copyBlog} from './journal.js';
 import {countVisit,siteNumbers,siteInfo} from './site-stats.js';
 import {categoriesFor,initial} from './collection.js';
@@ -33,7 +33,7 @@ let posts=[],pager='',error=false,loading=true,nextToast,settings=initial,clearO
 const writing=/^\/write\/?$/.test(location.pathname);
 const stamp=p=>beijingTime(p.publishedAt).slice(0,10);
 const route=()=>location.pathname.replace(/\/+$/,'')||'/';
-const topicTitles={'/golang':'Golang','/mysql':'MySQL','/redis':'Redis','/network':'计算机网络','/os':'操作系统'};
+const topicTitles=Object.fromEntries(courses.map(c=>[c.url,c.name]));
 const nav={'/':['home','首页'],'/categories':['folder','分类'],'/timeline':['clock','时间轴'],'/friends':['link','友链'],'/about':['about','关于我']};
 const avatar='<img class="avatar" src="/assets/mirai-avatar.webp" alt="栗山未来">';
 const btn=(act,inner,title,cl='')=>`<button type="button" class="${cl}" data-act="${act}" aria-label="${title}" title="${title}">${inner}</button>`;
@@ -53,7 +53,7 @@ function profile(){
  const names=loading||error?[]:categoriesFor(settings,posts);
  return `<aside><section class="panel profile"><a href="/about">${avatar}<strong>Seriously What?</strong></a></section>
  ${names.length?`<section class="panel side side-cats"><h3><a href="/categories">专题目录 <small>${names.length} 个分类 ↗</small></a></h3><div>${categoryList(settings,posts,loading||error,true)}</div></section>`:''}
- <section class="panel shelf"><h3>系列导读</h3><a href="/golang">Golang <span>→</span></a><a href="/mysql">MySQL <span>→</span></a><a href="/redis">Redis <span>→</span></a><a href="/network">计算机网络 <span>→</span></a><a href="/os">操作系统 <span>→</span></a></section></aside>`;
+ <section class="panel shelf"><h3>系列导读</h3>${courses.map(c=>`<a href="${c.url}"${route()===c.url?' aria-current="page"':''}>${c.name} <span>→</span></a>`).join('')}</section></aside>`;
 }
 function empty(){
  if(error)return `<div class="empty"><p>没能加载文章。</p>${btn('reload','重新加载','重新加载','primary')}</div>`;
@@ -67,7 +67,7 @@ function rows(arr,covers=false){return arr.map((p,n)=>covers?categoryRow(p,n,sta
 function feed(){
  const views=btn('list',i('list'),'列表视图',html.dataset.view==='list'?'on':'')+btn('grid',i('grid'),'网格视图',html.dataset.view==='grid'?'on':'');
  return `<div class="panel feed"><div class="feedhead"><h2>近期文章 <small>NOTES</small></h2><div class="switch">${views}</div></div>
- <div class="shortcuts"><a href="/categories" aria-label="浏览所有分类">${i('folder')} <span>分类</span></a>${(loading||error?[]:categoriesFor(settings,posts)).slice(0,6).map(t=>`<a href="${categoryURL(t)}">${esc(t)}</a>`).join('')}</div>
+ <div class="shortcuts"><a href="/categories" aria-label="浏览所有分类">${i('folder')} <span>分类</span></a>${(loading||error?[]:categoriesFor(settings,posts)).map(t=>`<a href="${categoryURL(t)}">${esc(t)}</a>`).join('')}</div>
  ${posts.length?`<div class="cards">${posts.map((p,n)=>{
  const lesson=chapter(p.title);
  return `<a class="postcard" href="/posts/${p.id}">${coverImage(p,n)}<div><span>${esc(lesson?.code||p.category)}</span><h3>${esc(lesson?.topic||p.title)}</h3><p>${esc(p.summary)}</p><div class="card-meta"><time>${i('date')} ${stamp(p)}</time>${cardStats(p)}</div></div></a>`}).join('')}</div>${pager}`:empty()}</div>`;
@@ -75,7 +75,7 @@ function feed(){
 function main(){
  const u=route();
  if(u==='/')return feed();
- if(topicTitles[u])return atlas(posts,u==='/os'?'os':u==='/redis'?'redis':u==='/network'?'network':u==='/mysql',empty);
+ if(topicTitles[u])return atlas(posts,u,empty);
  if(u==='/about')return aboutPage();
  if(u==='/categories')return categories({settings,posts,loading,error,rows,empty,pager});
  if(u==='/friends')return friends(settings,loading||error?empty:null);
@@ -204,6 +204,9 @@ async function readRoute(path,{controller,ready}){
 let active;
 async function load({first=false,back=false,turn=false}={}){
  active?.abort();
+ if(isOldAIGuide(route())||(route()==='/ai'&&location.hash.startsWith('#section-')&&!location.search)){
+   history.replaceState(history.state,'',aiBookmark(location.hash));
+ }
  const path=route(),query=new URLSearchParams(location.search);
  const page=(first&&window.blogStart)||beginPage(path,query);
  delete window.blogStart;

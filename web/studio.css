@@ -217,4 +217,13 @@ aside:has(.contents) .side{display:none}
  .hero>div{margin:0 0 10% 1%}
  .hero p{font-size:3vw;margin:6px 0 0 1px}
 }
-@media(max-width:379px){.shortcuts a{padding:5px 4px}.shortcuts{gap:3px;flex-wrap:wrap}}
+@media(max-width:530px){
+ .shortcuts:has(>a:nth-child(8):last-child){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .shortcuts a{padding:6px 2px;text-align:center}
+ .shortcuts a:first-child .i{display:none}
+ .shortcuts a:first-child span{display:inline}
+}
+@media(max-width:359px){
+ .shortcuts:has(>a:nth-child(8):last-child){grid-template-columns:1.04fr .92fr 1fr 1.1fr;gap:4px}
+ .shortcuts a{padding-inline:0;font-size:11px}
+}

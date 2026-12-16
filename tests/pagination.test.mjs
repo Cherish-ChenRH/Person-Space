@@ -61,3 +61,18 @@ test('Page URLs preserve the category, reject malformed page numbers and show on
  assert.match(many,/第 100 页/);
  assert.ok(many.length<1800);
 });
+
+for(const category of ['AI','操作系统'])test(category+' sorts numbered lessons across pages, but preserves home and timeline dates',async t=>{
+ const db=localDb();t.after(()=>db.close());
+ const read=async query=>(await api(new Request('https://example.invalid/api/feed?'+query),{DB:db})).json();
+ const insert=db.prepare('INSERT INTO posts(id,working,live,updated,revision) VALUES(?,?,?,?,1)');
+ for(let n=1;n<=13;n++){
+   const day=new Date(Date.UTC(2026,4,n)).toISOString();
+   const title=n===13?'系列介绍':category+' '+String(n).padStart(2,'0')+' · 例题';
+   const doc=JSON.stringify({title,category,body:'正文',publishedAt:day});
+   await insert.bind(String(n),doc,doc,day).run();
+ }
+ const pages=await Promise.all([1,2].map(n=>read('view=page&page='+n+'&name='+encodeURIComponent(category))));
+ assert.deepEqual(pages.flatMap(p=>p.posts.map(x=>Number(x.id))),Array.from({length:13},(_,i)=>i+1));
+ for(const view of ['page','index'])assert.equal((await read('view='+view)).posts[0].id,'13');
+});

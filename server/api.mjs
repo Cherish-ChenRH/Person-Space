@@ -1,3 +1,4 @@
+import {courseFor} from '../web/chapter.js';
 import {pageNumber,pageSize} from '../web/pagination.js';
 import {sameSiteWrite} from './auth.mjs';
 import {recordVisit,statistics,siteTotals} from './metrics.mjs';
@@ -68,12 +69,12 @@ async function browse(db,params){
  const page=Math.min(pageNumber(params.get('page')),pages);
  const where=name?" AND json_extract(p.live,'$.category')=?":'';
  // Chapter order must be applied before LIMIT so it holds across pages.
- const series=['Golang','MySQL','Redis','计算机网络'].includes(name);
+ const series=courseFor(name);
  const title="json_extract(p.live,'$.title')";
- const sort=series?`CASE WHEN ${title} GLOB 'Go [0-9][0-9] · *' OR ${title} GLOB 'Redis [0-9][0-9] · *' OR ${title} GLOB 'MySQL [0-9][0-9] · *' OR ${title} GLOB '网络 [0-9][0-9] · *' THEN ${title} ELSE '～' END,${ordering}`:ordering;
+ const sort=series?`CASE WHEN ${title} GLOB ? THEN ${title} ELSE '～' END,${ordering}`:ordering;
  const {results}=await db.prepare(`SELECT p.id,p.live,${counters} FROM posts p
    WHERE p.live IS NOT NULL${where} ORDER BY ${sort} LIMIT ? OFFSET ?`)
-   .bind(...(name?[name]:[]),pageSize,(page-1)*pageSize).all();
+   .bind(...(name?[name]:[]),...(series?[series.prefix+' [0-9][0-9] · *']:[]),pageSize,(page-1)*pageSize).all();
  const posts=results.map(row=>{
    const {body,...item}=publicPost(row);
    if(!item.summary)item.summary=body.replace(/[#*\x60>!_\[\]]/g,'').slice(0,96);

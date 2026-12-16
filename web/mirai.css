@@ -78,7 +78,7 @@ body .profile:before{background:url(/assets/mirai-sky.webp) 0% 55%/180% auto}
 .site-info dd{font-size:14px;color:var(--muted);margin:0;line-height:1.7}
 .site-info dd:not(:last-child){padding-bottom:15px;border-bottom:1px solid var(--line)}
 .shelf{padding:19px;margin-top:20px}.shelf>a{display:flex;justify-content:space-between;padding:10px 0;font-size:15px}
-.shelf span,.side-cats h3 small{color:var(--accent)}
+.shelf a[aria-current],.shelf span,.side-cats h3 small{color:var(--accent)}
 .post-view aside .shelf,.post-view aside .profile,.mapped aside{display:none}
 body .layout.mapped{display:block;margin-top:24px}
 .branches{display:flex;gap:clamp(14px,2vw,32px);margin:28px 0;position:relative}
@@ -93,10 +93,15 @@ body .layout.mapped{display:block;margin-top:24px}
 .stage h3{font-size:15px;color:var(--accent);margin:32px 0 6px;letter-spacing:.06em}
 .lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6%}
 .lessons a{position:relative;padding:18px 22px 18px 0;border-top:1px solid var(--line)}
-.lessons b,.lessons span{display:block}.lessons span{color:var(--muted);font-size:14px;margin-top:4px}
-.lessons i{position:absolute;right:4px;top:22px;color:var(--accent)}
+.lessons b{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;overflow-wrap:anywhere}
+.lessons b,.cover-row b,.moment h3,.postcard h3,.turns a{text-wrap:balance}
+.lessons span{display:block}.lessons span{color:var(--muted);font-size:14px;margin-top:4px}
+.lessons i{position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--accent)}
+.post-view .article .primary{color:var(--card);background:var(--accent)}
+.post-view .article .primary:disabled{color:var(--muted);background:var(--tint)}
 .turns{display:flex;align-items:center;justify-content:space-between;margin-top:32px;border-top:1px solid var(--line);padding:20px 0 0;gap:15px;font-size:14px;font-weight:bold}
-.turns a:last-child{margin-left:auto;text-align:right}.turns a:first-child:not(:only-child){margin-right:auto}.turns a:nth-child(2):not(:last-child){color:var(--accent);text-align:center}
+.article>.turns{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);overflow-wrap:anywhere}
+.turns a:last-child:not(:only-child),.stage .turns a.next{margin-left:auto;text-align:right}.turns a:first-child:not(:only-child){margin-right:auto}.turns a:nth-child(2):not(:last-child){color:var(--accent);text-align:center}
 
 
 body .entry-art{background:linear-gradient(90deg,#14266066,transparent),url(/assets/mirai-sky.webp) 64% 29%/cover}
@@ -112,24 +117,27 @@ html[data-motion=on] .imprint{animation:enter .4s ease-out both}
  .mast .brand{font-size:19px;gap:8px}.mast .brand img{width:31px;height:31px}
  .front{height:350px;margin-top:-58px;align-items:end;background-position:81% 40%;background-image:linear-gradient(0deg,#172454b8,transparent 53%),url(/assets/mirai-sky.webp),var(--dusk)}
  .front .imprint{margin:auto auto 0;padding:0 0 46px 1%}.imprint h1{font-size:40px}
- .ridge{padding:22px 4%;background-position:62% 33%}
+ .ridge{padding:22px 4%;background-position:62% 33%;background-size:auto,auto,cover;background-image:linear-gradient(90deg,#122856bc,transparent 80%),linear-gradient(0deg,#1228568c,transparent 55%),url(/assets/mirai-sky.webp)}
  .ridge h1{font-size:clamp(19px,5vw,30px)}.imprint p,.ridge p,.stage p{font-size:13px}
  body.home .layout{margin-top:-19px}body aside{display:none}
  .feed .postcard img{width:100%;aspect-ratio:1.75}
  .branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+ .branches a:last-child:nth-child(odd){grid-column:1/-1}
  .branches a{padding:10px 3px}.branches a:before,.branches:before{display:none}
  .branches small,.branches span{display:inline;font-size:11px;letter-spacing:0}
- .branches b{font-size:15px;line-height:1.5;margin:0 6px}
+ .branches b{font-size:15px;line-height:1.5;margin:0 3px}
  .lessons{grid-template-columns:1fr}.lessons a{padding:13px 18px 13px 0}
+ .article>.turns{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px 20px}
+ .article>.turns a:nth-child(2){grid-row:1;grid-column:1/-1}
  .turns{gap:8px;font-size:13px}.feedhead h2{font-size:22px}
 }
 @media(max-width:370px){.branches small{display:none}.mast .brand{font-size:17px}}
-.lessons b small{font:600 13px monospace;color:var(--accent);margin-right:10px}
+.lessons b small{white-space:nowrap;font:600 13px monospace;color:var(--accent);margin-right:10px}
 .prose a.plate{display:block;border:1px solid var(--line);border-radius:14px;background:#fffdfb;overflow:hidden;margin:1.45em auto;cursor:zoom-in;text-decoration:none;max-width:760px}
 .prose .plate img{display:block;width:100%;height:auto;margin:0 auto;border:none;box-shadow:none;border-radius:0}
 .prose .plate span{display:block;color:#953e49;background:#fff4ef;font-size:13px;padding:4px 16px;text-align:right}
 @media(min-width:761px){.branches{gap:12px}.branches b{font-size:clamp(14px,1.3vw,20px)}}
-@media(min-width:761px) and (max-width:1100px){.branches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.branches:has(>a:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.branches:before,.branches a:before{display:none}}
+@media(min-width:761px) and (max-width:1100px){.branches{flex-wrap:wrap}.branches:has(>a:nth-child(6):last-child) a{flex-basis:30%}.branches:has(>a:nth-child(7):last-child) a{flex-basis:22%}.branches:before,.branches a:before{display:none}}
 @media(min-width:761px) and (max-width:920px){
  .mast .brand{font-size:16px;gap:5px}.mast .brand img{width:26px;height:26px}
  .mast nav a{font-size:13px;padding:7px 4px}.mast .tools button{padding:4px}

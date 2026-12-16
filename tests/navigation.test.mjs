@@ -50,3 +50,18 @@ test('Only successful public shells can be reused on a repeat visit',async()=>{
  }
  assert.equal((await request('/',503)).headers.get('cache-control'),'no-store');
 });
+
+test('Course URLs load the public shell, former AI guides redirect to the new route',async()=>{
+ const origin='https://seriouslywhat.cn',site=createPages(origin,'test');
+ const request=url=>site.fetch(new Request(origin+url),{ASSETS:{fetch:async()=>new Response('shell')}});
+ for(const url of ['/ai','/ai/','/ai?stage=机器学习','/network','/mysql','/golang','/os','/redis']){
+   assert.equal((await request(url)).status,200);
+   assert.deepEqual(pageSources(url,new URLSearchParams()),['/api/feed?view=index']);
+ }
+ for(const id of ['8e70b753-a04e-4d9f-88b7-13528b3492ef','fdec9929-ac66-42d8-8457-275aa0aeaec7']){
+   const response=await request('/posts/'+id);
+   assert.equal(response.status,302);
+   assert.equal(response.headers.get('location'),origin+'/ai');
+ }
+ assert.equal((await request('/ai/extra')).status,404);
+});
