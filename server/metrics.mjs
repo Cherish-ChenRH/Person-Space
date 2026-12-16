@@ -1,5 +1,24 @@
+import {fillWordCounts} from './words.mjs';
+
 export const publicSite='https://seriouslywhat.cn';
 export const dayOf=(date=Date.now())=>new Date(date+8*3600000).toISOString().slice(0,10);
+export async function siteTotals(db,day=dayOf()){
+ const read=()=>db.prepare(`SELECT COUNT(*) AS articles,
+   CASE WHEN COUNT(*)=COUNT(w.words) THEN COALESCE(SUM(w.words),0) END AS words,
+   (SELECT total FROM site_visitors WHERE id=1) AS visitors,
+   (SELECT since FROM site_visitors WHERE id=1) AS visitorsSince,
+   (SELECT COALESCE(SUM(views),0) FROM visits) AS totalViews,
+   (SELECT MIN(day) FROM visits) AS viewsSince,
+   (SELECT views FROM visits WHERE day=?) AS views,
+   (SELECT browsers FROM visits WHERE day=?) AS browsers
+   FROM posts p LEFT JOIN post_words w ON w.post_id=p.id WHERE p.live IS NOT NULL`).bind(day,day).first();
+ let totals=await read();
+ if(totals.words===null){
+   await fillWordCounts(db);
+   totals=await read();
+ }
+ return {day,...totals};
+}
 export async function statistics(db){
  const today=dayOf();
  const since=dayOf(Date.now()-6*86400000);
@@ -20,6 +39,16 @@ export async function recordVisit(req,db){
  const last=await req.text();
  if(last!=='new'&&!/^\d{4}-\d{2}-\d{2}$/.test(last))return reply({},400);
  const day=dayOf();
- const row=await db.prepare('INSERT INTO visits(day,views,browsers) VALUES(?,1,?) ON CONFLICT(day) DO UPDATE SET views=views+1,browsers=browsers+excluded.browsers RETURNING day,views,browsers').bind(day,last===day?0:1).first();
- return reply(row);
+ const params=new URL(req.url).searchParams;
+ const daily='INSERT INTO visits(day,views,browsers) VALUES(?,1,?) ON CONFLICT(day) DO UPDATE SET views=views+1,browsers=browsers+excluded.browsers';
+ const args=[day,last===day?0:1];
+ if(params.get('scope')!=='site'){
+   return reply(await db.prepare(daily+' RETURNING day,views,browsers').bind(...args).first());
+ }
+ const writes=[db.prepare(daily).bind(...args)];
+ // The browser sends only a first-visit flag. No cross-page identifier is stored.
+ if(params.get('first')==='1')writes.push(db.prepare(`INSERT INTO site_visitors(id,since,total) VALUES(1,?,1)
+   ON CONFLICT(id) DO UPDATE SET total=total+1`).bind(day));
+ await db.batch(writes);
+ return reply(await siteTotals(db,day));
 }

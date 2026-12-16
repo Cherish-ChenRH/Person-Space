@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS site_visitors (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  since TEXT NOT NULL,
+  total INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS post_words (
+  post_id TEXT PRIMARY KEY,
+  words INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS published_ids ON posts(id) WHERE live IS NOT NULL;

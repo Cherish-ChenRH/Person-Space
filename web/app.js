@@ -5,7 +5,8 @@ import {pageNumber,pageLink,pagination} from './pagination.js';
 import {installLessons,wireLabs} from './learning.js';
 import {openPath,guideLinks,isGuide} from './path.js';
 import {atlas,turns} from './atlas.js';
-import {friends,timeline,outline,countVisit,metricsLabel,copyBlog} from './journal.js';
+import {friends,timeline,outline,copyBlog} from './journal.js';
+import {countVisit,metricsLabel,siteNumbers,siteInfo} from './site-stats.js';
 import {categoriesFor,initial} from './collection.js';
 import {categories,categoryURL,categoryList} from './browse.js';
 import {beijingTime} from './published.js';
@@ -51,8 +52,8 @@ function banner(){
 function profile(){
  const names=loading||error?[]:categoriesFor(settings,posts);
  return `<aside><section class="panel profile"><a href="/about">${avatar}<strong>Seriously What?</strong></a>
- <div class="stats"><a href="/timeline"><b>${loading||error?'–':postCount}</b>文章</a><a href="/categories"><b>${loading||error?'–':names.length}</b>分类</a></div></section>
- ${names.length?`<section class="panel side side-cats"><h3><a href="/categories">专题目录 <small>↗</small></a></h3><div>${categoryList(settings,posts,loading||error,true)}</div></section>`:''}
+ ${siteNumbers(loading||error?null:postCount)}</section>
+ ${names.length?`<section class="panel side side-cats"><h3><a href="/categories">专题目录 <small>${names.length} 个分类 ↗</small></a></h3><div>${categoryList(settings,posts,loading||error,true)}</div></section>`:''}
  <section class="panel shelf"><h3>系列导读</h3><a href="/golang">Golang <span>→</span></a><a href="/mysql">MySQL <span>→</span></a><a href="/redis">Redis <span>→</span></a><a href="/network">计算机网络 <span>→</span></a><a href="/os">操作系统 <span>→</span></a></section></aside>`;
 }
 function empty(){
@@ -138,6 +139,7 @@ document.addEventListener('click',e=>{
  const {act}=el.dataset;
  if(act==='wechat'||act==='copy-contact'){contactAction(el,toast);return}
  if(act==='copy-blog'){copyBlog(toast,modal);return}
+ if(act==='site-info'){modal('全站统计',siteInfo());return}
  if(act==='top'){window.scrollTo({top:0,behavior:html.dataset.motion==='on'?'smooth':'instant'});return}
  if(act==='close')el.closest('dialog')?.close();
  if(act==='theme')toggleTheme();

@@ -77,21 +77,3 @@ export function outline(){
  highlight();
  return ()=>{mobile.removeEventListener?.('change',place);window.removeEventListener('scroll',scroll);if(frame)cancelAnimationFrame(frame)};
 }
-let last='';
-export function metricsLabel(){
- return last?'<span class="foot-count">'+last+'</span>':'<span class="foot-count" hidden></span>';
-}
-export async function countVisit(pick){
- if(document.visibilityState==='prerender'||location.pathname.startsWith('/write'))return;
- try{
-  const prior=pick('visitedDay','new');
-  const opts={method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain'},body:prior,redirect:'error',signal:globalThis.AbortSignal?.timeout?.(9500)};
-  const response=await fetch('/api/visit',opts);
-  if(!response.ok)return;
-  const info=await response.json();
-  if(!Number.isInteger(info.browsers)||!Number.isInteger(info.views))return;
-  try{localStorage.setItem('sw-visitedDay',info.day)}catch{}
-  last='今日访客约 '+info.browsers+' 人 · 浏览 '+info.views+' 次';
-  const target=document.querySelector('.foot-count');if(target){target.hidden=false;target.textContent=last}
- }catch{ /* Remain readable when the counter is offline. */ }
-}

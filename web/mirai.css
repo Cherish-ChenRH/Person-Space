@@ -71,6 +71,17 @@ body.home .layout{margin-top:-32px;position:relative;grid-template-columns:minma
 body .profile:before{background:url(/assets/mirai-sky.webp) 0% 55%/180% auto}
 .profile .avatar{margin:5px auto 20px;box-shadow:0 0 0 5px #fff,0 5px 22px #24347654}
 .profile strong{font:700 23px var(--print);letter-spacing:-.03em}
+.site-numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:17px;border-top:1px solid var(--line);padding-top:17px;margin-top:15px;font-variant-numeric:tabular-nums}
+.site-numbers>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.35;color:var(--muted);font-size:13px;white-space:nowrap}
+.site-numbers>:nth-child(even){border-left:1px solid var(--line)}
+.site-numbers .i,.site-info .i{width:1.1em;height:1.1em;vertical-align:-.17em;margin-right:5px;color:var(--accent)}
+.site-numbers b{font-size:21px;letter-spacing:-.025em;color:var(--ink)}
+.site-numbers>:is(:hover,:focus-visible) b{color:var(--accent)}
+.site-info{margin:0}
+.site-info dt{display:flex;align-items:center;font-weight:600;margin:16px 0 5px}
+.site-info dt b{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--accent)}
+.site-info dd{font-size:14px;color:var(--muted);margin:0;line-height:1.7}
+.site-info dd:not(:last-child){padding-bottom:15px;border-bottom:1px solid var(--line)}
 .shelf{padding:19px;margin-top:20px}.shelf>a{display:flex;justify-content:space-between;padding:10px 0;font-size:15px}
 .shelf span,.side-cats h3 small{color:var(--accent)}
 .post-view aside .shelf,.post-view aside .profile,.mapped aside{display:none}
@@ -109,6 +120,13 @@ html[data-motion=on] .imprint{animation:enter .4s ease-out both}
  .ridge{padding:22px 4%;background-position:62% 33%}
  .ridge h1{font-size:clamp(19px,5vw,30px)}.imprint p,.ridge p,.stage p{font-size:13px}
  body.home .layout{margin-top:-19px}body aside{display:none}
+ .home aside,.home aside .profile{display:block}
+ .home aside>:not(.profile),.home .profile>a,.home .profile:before{display:none}
+ .home .profile{padding:15px 5px;margin-bottom:14px}
+ .site-numbers{grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:0;border:none}
+ .site-numbers>*{font-size:12px;min-height:44px}
+ .site-numbers>:nth-child(3){border-left:1px solid var(--line)}
+ .site-numbers b{font-size:clamp(16px,4.6vw,21px)}
  .feed .postcard img{width:100%;aspect-ratio:1.75}
  .branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
  .branches a{padding:10px 3px}.branches a:before,.branches:before{display:none}
@@ -118,6 +136,7 @@ html[data-motion=on] .imprint{animation:enter .4s ease-out both}
  .turns{gap:8px;font-size:13px}.feedhead h2{font-size:22px}
 }
 @media(max-width:370px){.branches small{display:none}.mast .brand{font-size:17px}}
+@media(max-width:355px){.site-numbers .i{display:none}}
 .lessons b small{font:600 13px monospace;color:var(--accent);margin-right:10px}
 .prose a.plate{display:block;border:1px solid var(--line);border-radius:14px;background:#fffdfb;overflow:hidden;margin:1.45em auto;cursor:zoom-in;text-decoration:none;max-width:760px}
 .prose .plate img{display:block;width:100%;height:auto;margin:0 auto;border:none;box-shadow:none;border-radius:0}

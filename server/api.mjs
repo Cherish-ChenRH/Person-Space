@@ -1,6 +1,6 @@
 import {pageNumber,pageSize} from '../web/pagination.js';
 import {sameSiteWrite} from './auth.mjs';
-import {recordVisit,statistics} from './metrics.mjs';
+import {recordVisit,statistics,siteTotals} from './metrics.mjs';
 import {activity,counters,moderation,postStatistics} from './engagement.mjs';
 import {cleanInfo} from '../web/public-info.js';
 import {initial,checkSettings,normalized,defaultCategory} from '../web/collection.js';
@@ -84,6 +84,7 @@ async function browse(db,params){
 export async function api(req,env){
  const url=new URL(req.url),path=url.pathname,db=env.DB;
  if(path==='/api/visit')return recordVisit(req,db);
+ if(path==='/api/site-stats'&&req.method==='GET')return json(await siteTotals(db));
  const interaction=/^\/api\/posts\/([a-f0-9-]{36})\/activity$/.exec(path);
  if(interaction)return activity(req,db,interaction[1]);
  if(path==='/api/feed'&&req.method==='GET'&&['index','page'].includes(url.searchParams.get('view')))return browse(db,url.searchParams);
@@ -144,7 +145,13 @@ export async function api(req,env){
   if(d.op==='publish')live=working;
  }
  if(prev){
-   const result=await db.prepare('UPDATE posts SET working=?,live=?,updated=?,revision=revision+1 WHERE id=? AND revision=?').bind(working,live,now,id,d.revision).run();
+   const update=db.prepare('UPDATE posts SET working=?,live=?,updated=?,revision=revision+1 WHERE id=? AND revision=?').bind(working,live,now,id,d.revision);
+   // Keep a draft save out of public statistics. Invalidate only the live version
+   // that this writer is replacing, atomically with the update.
+   const result=live===prev.live?await update.run():(await db.batch([
+     db.prepare('DELETE FROM post_words WHERE post_id=? AND EXISTS (SELECT 1 FROM posts WHERE id=? AND revision=?)').bind(id,id,d.revision),
+     update
+   ]))[1];
    if(result.meta.changes!==1)return error(409,'另一窗口已更新这篇文章。请复制当前内容后刷新。');
  }else{
    await db.prepare('INSERT INTO posts (id,working,live,revision,updated) VALUES (?,?,?,1,?)').bind(id,working,live,now).run();
