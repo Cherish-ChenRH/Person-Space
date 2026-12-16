@@ -241,6 +241,23 @@ dialog.course[open]{
  white-space:nowrap;padding:4px 10px;border-radius:8px;background:var(--chart-quiet)
 }
 .gofig figcaption button:hover{background:var(--chart-tint)}
+.gofig.trial{container-type:inline-size;font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}
+.trial-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.trial-fields label{display:flex;flex-direction:column;justify-content:end;gap:5px;font-size:14px;color:var(--muted)}
+.trial-fields label:last-child:nth-child(odd){grid-column:1/-1}
+.trial-fields input[type=number]{display:block;font:inherit;font-size:16px;padding:7px 9px;width:100%;min-width:0;box-sizing:border-box;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px}
+.trial-fields input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.trial[data-trial=recall] label{flex-direction:row;gap:10px;align-items:center;justify-content:start;cursor:pointer;padding:9px;color:var(--ink);border:1px solid var(--line);border-radius:8px}
+.trial-fields input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;flex:none;margin:0}
+.trial-results{margin-top:16px}
+.trial-line{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.trial-line strong{text-align:right;color:var(--note-blue,var(--accent))}
+.trial-line small{grid-column:1/-1;color:var(--muted);font-size:14px}
+.trial-note{margin:5px 0;padding:10px 12px;border-radius:8px;background:var(--chart-quiet)}
+@container(max-width:450px){
+ .trial-fields,.trial-line{grid-template-columns:minmax(0,1fr)}
+ .trial-line strong{text-align:left}
+}
 .figure-scroll{overflow:auto}
 .figure-scroll>div{margin:0 auto}
 .figure-scroll svg{display:block;width:100%;max-width:none;height:auto}

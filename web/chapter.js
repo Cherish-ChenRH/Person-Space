@@ -5,7 +5,8 @@ export const courses=[
  {url:'/redis',name:'Redis',prefix:'Redis'},
  {url:'/network',name:'计算机网络',prefix:'网络'},
  {url:'/os',name:'操作系统',prefix:'操作系统'},
- {url:'/ai',name:'AI',prefix:'AI'}
+ {url:'/ai',name:'AI',prefix:'AI'},
+ {url:'/adtech',name:'计算广告',prefix:'计算广告'}
 ];
 export const courseFor=name=>courses.find(c=>c.name===name);
 export const isOldAIGuide=path=>path==='/posts/8e70b753-a04e-4d9f-88b7-13528b3492ef'||path==='/posts/fdec9929-ac66-42d8-8457-275aa0aeaec7';
