@@ -11,9 +11,11 @@
 @media(max-width:365px){.mast .brand .i{display:none}.mast .brand{font-size:19px}}
 @media(max-width:340px){.mast .brand{font-size:17px}}
 @media(max-width:530px){.panorama{object-position:80% 25%}.hero h1{font-size:9.1vw}.hero>div{margin:0 0 10% 1%}.hero p{font-size:3.1vw}.sky:before{background:linear-gradient(0deg,#081050a8,transparent 50%),linear-gradient(90deg,#030e5885,transparent 44%)}}
-.foot-count{font-size:13px;letter-spacing:.02em}
+.foot-count{flex-basis:100%;text-align:center;font-size:12px;line-height:1.7;font-variant-numeric:tabular-nums;color:#ffffffe0}
+.foot-count a,.foot-count button{display:inline-block;background:none;backdrop-filter:none;color:inherit;text-shadow:inherit;padding:3px 0;white-space:nowrap}
+.foot-count :is(a,button):is(:hover,:focus-visible){background:none;color:white;text-decoration:underline;text-underline-offset:3px}
 body:not(.writing) footer{flex-wrap:wrap;padding-left:110px;padding-right:110px}
-@media(max-width:800px){body:not(.writing) footer{padding-left:8px;padding-right:8px;gap:7px}.foot-count{flex-basis:100%;text-align:center}}
+@media(max-width:800px){body:not(.writing) footer{padding-left:8px;padding-right:8px;gap:7px}}
 /* Layered weather, no interaction targets */
 #weather{position:fixed;inset:0;z-index:-3;pointer-events:none;overflow:hidden}
 #weather>div{position:absolute;inset:0}

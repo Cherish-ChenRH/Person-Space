@@ -4,7 +4,7 @@ import {requestJSON} from './requests.js';
 let totals={},lastDay='',counted=false;
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
 const format=n=>valid(n)?n.toLocaleString('zh-CN'):'–';
-const brief=n=>n>=100000?(n/10000).toFixed(1).replace(/\.0$/,'')+'万':format(n);
+const brief=n=>valid(n)&&n>=100000?(n/10000).toFixed(1).replace(/\.0$/,'')+' 万':format(n)+' ';
 const since=day=>/^\d{4}-\d{2}-\d{2}$/.test(day)?'自 '+day+' 起，':'';
 const items=[
  ['articles','文章总数','list','篇'],
@@ -12,14 +12,13 @@ const items=[
  ['visitors','累计访客','about','位'],
  ['totalViews','累计浏览','eye','次']
 ];
-export function siteNumbers(articles){
- return '<div class="site-numbers" role="group" aria-label="全站统计">'+items.map(([key,label,svg,unit])=>{
-   const n=totals[key]??(key==='articles'?articles:null);
-   const title=label+' '+format(n)+unit;
-   const inner=`<b data-total="${key}">${brief(n)}</b><span>${icon(svg)}${label}</span>`;
-   return key==='articles'?`<a href="/timeline" title="${title} · 查看时间轴">${inner}</a>`:
-     `<button type="button" data-act="site-info" title="${title} · 查看统计说明">${inner}</button>`;
- }).join('')+'</div>';
+export function siteNumbers(data=totals){
+ const value=key=>`<span data-total="${key}">${brief(data[key])}</span>`;
+ return `<div class="foot-count" role="group" aria-label="全站统计"${valid(data.totalViews)?'':' hidden'}>
+  <a href="/timeline" title="查看时间轴">${value('articles')}篇文章</a>
+  <span aria-hidden="true">·</span>
+  <button type="button" data-act="site-info" title="查看统计详情">${value('words')}字 · ${value('visitors')}位访客 · ${value('totalViews')}次浏览</button>
+ </div>`;
 }
 export function siteInfo(){
  const notes=[
@@ -29,27 +28,21 @@ export function siteInfo(){
    since(totals.viewsSince)+'每次打开、刷新或站内切页计一次。'
  ];
  return '<dl class="site-info">'+items.map(([key,label,svg,unit],index)=>
-   `<dt>${icon(svg)}${label}<b>${format(totals[key])} ${unit}</b></dt><dd>${notes[index]}</dd>`).join('')+'</dl>';
+   `<dt>${icon(svg)}${label}<b>${format(totals[key])} ${unit}</b></dt><dd>${notes[index]}</dd>`).join('')+
+   (daily()?`<dt>今日统计</dt><dd>${daily()}</dd>`:'')+'</dl>';
 }
 function daily(){
  return valid(totals.browsers)&&valid(totals.views)?'今日访客约 '+format(totals.browsers)+' 人 · 浏览 '+format(totals.views)+' 次':'';
-}
-export function metricsLabel(){
- const text=daily();
- return `<span class="foot-count"${text?'':' hidden'}>${text}</span>`;
 }
 function render(data){
  if(!valid(data.totalViews)||data.totalViews<totals.totalViews)return;
  totals=data;
  // Keep keyboard focus intact if a slow response arrives while navigating.
- for(const el of document.querySelectorAll('[data-total]')){
-   const key=el.dataset.total,n=data[key];
-   const [,label,,unit]=items.find(item=>item[0]===key);
-   el.textContent=brief(n);
-   el.parentElement.title=label+' '+format(n)+unit+(key==='articles'?' · 查看时间轴':' · 查看统计说明');
- }
  const footer=document.querySelector('.foot-count');
- if(footer){footer.textContent=daily();footer.hidden=!footer.textContent}
+ if(footer){
+   for(const el of footer.querySelectorAll('[data-total]'))el.textContent=brief(data[el.dataset.total]);
+   footer.hidden=false;
+ }
  const details=document.querySelector('dialog .site-info');
  if(details)details.outerHTML=siteInfo();
 }

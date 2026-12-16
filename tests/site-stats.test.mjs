@@ -29,8 +29,16 @@ test('Count prose, link text and inline terms without fenced code, diagrams, ima
  assert.equal(countWords('> ```go\n> fmt.Println(123)\n> ```\n你好\n```\ncode'),2);
  assert.equal(countWords('  ，。！\n\n'),0);
  assert.equal(countWords('𠀀\nHello_world 123'),3);
- assert.match(siteNumbers(12),/12<\/b>/);
- assert.doesNotMatch(siteNumbers('<script>'),/<script>/);
+});
+
+test('Footer shows four plain text totals with a timeline link and statistics details',()=>{
+ const footer=siteNumbers({articles:12,words:208000,visitors:8,totalViews:523});
+ assert.match(footer,/href="\/timeline"/);
+ assert.match(footer,/data-act="site-info"/);
+ assert.match(footer.replace(/<[^>]*>/g,'').replace(/\s+/g,' '),/12 篇文章 · 20\.8 万字 · 8 位访客 · 523 次浏览/);
+ assert.doesNotMatch(footer,/<svg|<b>|<img/);
+ assert.match(siteNumbers(),/aria-label="全站统计" hidden/);
+ assert.doesNotMatch(siteNumbers({articles:'<script>'}),/<script>/);
 });
 
 test('Public word counts use only live versions and respect revisions, withdrawal and republication',async t=>{

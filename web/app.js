@@ -6,7 +6,7 @@ import {installLessons,wireLabs} from './learning.js';
 import {openPath,guideLinks,isGuide} from './path.js';
 import {atlas,turns} from './atlas.js';
 import {friends,timeline,outline,copyBlog} from './journal.js';
-import {countVisit,metricsLabel,siteNumbers,siteInfo} from './site-stats.js';
+import {countVisit,siteNumbers,siteInfo} from './site-stats.js';
 import {categoriesFor,initial} from './collection.js';
 import {categories,categoryURL,categoryList} from './browse.js';
 import {beijingTime} from './published.js';
@@ -29,7 +29,7 @@ const pick=(k,def)=>{try{return localStorage.getItem('sw-'+k)||def}catch{return 
 const set=(k,v)=>{try{localStorage.setItem('sw-'+k,v)}catch{}html.dataset[k]=v};
 set('theme',pick('theme','light'));set('motion',pick('motion',matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on'));
 set('view',pick('view','list'));
-let posts=[],postCount=0,pager='',error=false,loading=true,nextToast,settings=initial,clearOutline=()=>{};
+let posts=[],pager='',error=false,loading=true,nextToast,settings=initial,clearOutline=()=>{};
 const writing=/^\/write\/?$/.test(location.pathname);
 const stamp=p=>beijingTime(p.publishedAt).slice(0,10);
 const route=()=>location.pathname.replace(/\/+$/,'')||'/';
@@ -51,8 +51,7 @@ function banner(){
 }
 function profile(){
  const names=loading||error?[]:categoriesFor(settings,posts);
- return `<aside><section class="panel profile"><a href="/about">${avatar}<strong>Seriously What?</strong></a>
- ${siteNumbers(loading||error?null:postCount)}</section>
+ return `<aside><section class="panel profile"><a href="/about">${avatar}<strong>Seriously What?</strong></a></section>
  ${names.length?`<section class="panel side side-cats"><h3><a href="/categories">专题目录 <small>${names.length} 个分类 ↗</small></a></h3><div>${categoryList(settings,posts,loading||error,true)}</div></section>`:''}
  <section class="panel shelf"><h3>系列导读</h3><a href="/golang">Golang <span>→</span></a><a href="/mysql">MySQL <span>→</span></a><a href="/redis">Redis <span>→</span></a><a href="/network">计算机网络 <span>→</span></a><a href="/os">操作系统 <span>→</span></a></section></aside>`;
 }
@@ -102,7 +101,7 @@ function fill(){
  wireLabs(document);clearOutline=outline();
  document.querySelectorAll('.prose pre').forEach(pre=>{pre.insertAdjacentHTML('beforeend',btn('copy','复制','复制代码','copy'))})
 }
-function bottom(){return `<footer>© ${new Date().getFullYear()} Seriously What? <span>·</span> <a href="/write" target="_top">${i('pen')} 站主写作台</a>${metricsLabel()}</footer>`}
+function bottom(){return `<footer>© ${new Date().getFullYear()} Seriously What? <span>·</span> <a href="/write" target="_top">${i('pen')} 站主写作台</a>${siteNumbers()}</footer>`}
 function go(href,turn=false){
  history.replaceState({...history.state,scrollY:window.scrollY},'');
  history.pushState({},'',href);
@@ -224,11 +223,10 @@ async function load({first=false,back=false,turn=false}={}){
  endNavigation();
  error=!data;loading=false;
  posts=data?.posts||[];settings=data?.settings||initial;
- postCount=posts.length;pager='';
+ pager='';
  if(data?.counts){
    settings.counts=new Map(data.counts.map(r=>[r.category,r.total]));
    settings.categories=categoriesFor(settings,data.counts);
-   postCount=data.counts.reduce((sum,r)=>sum+r.total,0);
    const base=path+location.search;
    pager=pagination(data,base);
    if(query.has('page')&&query.get('page')!==String(data.page))
