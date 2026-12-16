@@ -17,8 +17,12 @@
 .contact button[aria-expanded=true] .i{transform:rotate(180deg)}
 #wechat-detail:not([hidden]){grid-column:2/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0 3px}
 #wechat-detail .contact-value{font-size:16px;letter-spacing:.02em;color:var(--ink)}
-.bio-links{display:flex;flex-wrap:wrap;gap:10px 23px}
-.bio-links a{line-height:2;font-size:16px}
+.bio{container:bio / inline-size}
+.bio-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
+.bio-links a{line-height:2;font-size:16px;justify-self:start}
+@container bio (max-width:480px){
+ .bio-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:500px){
  .bio .contact{column-gap:10px}
  .contact-icon{width:34px;border-radius:10px;font-size:17px}
@@ -26,7 +30,7 @@
  .contact .contact-value{font-size:14px}
  .contact-email button .i{display:none}
  #wechat-detail:not([hidden]){grid-column:1/-1;padding-left:4px}
- .bio-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+ .bio-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
  .bio-links a{font-size:15px}
 }
 @media(max-width:375px){

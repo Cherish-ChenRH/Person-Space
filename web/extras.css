@@ -19,7 +19,7 @@
 .side-cats{padding:18px 16px}
 .side-cats h3{margin:0 6px 10px}
 .side h3 .i{vertical-align:-4px;margin-right:4px}
-.side-cats>div{max-height:294px;overflow:auto}
+.side-cats>div{max-height:324px;overflow:auto}
 .side-cats>div a{padding:8px;display:flex;align-items:center;font-size:14px;gap:10px;border-radius:12px}
 .side-cats>div a:hover,.side-cats .picked{background:var(--tint);color:var(--accent)}
 .side-cats b,.shortcuts a{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

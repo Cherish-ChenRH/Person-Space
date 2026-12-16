@@ -32,7 +32,7 @@ export function aboutPage(){
    </div>
  </div>
  <h2>从这里开始</h2>
- <div class="bio-links">${courses.map(c=>`<a href="${c.url}">${c.name} →</a>`).join('')}</div>
+ <div class="bio-links">${courses.map(c=>`<a href="${c.url}">${c.name} →</a>`).join('')}<a href="/categories">全部分类 →</a></div>
  </section>`;
 }
 

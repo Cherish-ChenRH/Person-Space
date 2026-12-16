@@ -227,3 +227,18 @@ aside:has(.contents) .side{display:none}
  .shortcuts:has(>a:nth-child(8):last-child){grid-template-columns:1.04fr .92fr 1fr 1.1fr;gap:4px}
  .shortcuts a{padding-inline:0;font-size:11px}
 }
+
+/* Use the content width here. Adding the sidebar can narrow a wider screen. */
+.feed{container:feed / inline-size}
+.shortcuts a{min-width:44px;text-align:center}
+@container feed (max-width:720px){
+ .shortcuts:has(>a:nth-child(9):last-child){display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:6px}
+ .shortcuts:has(>a:nth-child(9):last-child)>a{grid-column:span 5;min-width:0;padding:7px 3px;line-height:1.55}
+ .shortcuts:has(>a:nth-child(9):last-child)>a:nth-child(n+5){grid-column:span 4}
+ .shortcuts:has(>a:nth-child(9):last-child)>a:first-child .i{display:none}
+ .shortcuts:has(>a:nth-child(9):last-child)>a:first-child span{display:inline}
+}
+@container feed (max-width:420px){
+ .shortcuts:has(>a:nth-child(9):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .shortcuts:has(>a:nth-child(9):last-child)>a:nth-child(n){grid-column:auto;font-size:13px}
+}
