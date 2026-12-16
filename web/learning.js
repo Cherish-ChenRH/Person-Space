@@ -7,7 +7,7 @@ import {labFigure,bindTrials} from './experiments.js';
 export {diagram} from './figures.js';
 
 // Keep the numerical examples out of the initial bundle and load only for a lesson.
-const aiModule='/assets/ai-labs-v1.js';
+const aiModule='/assets/ai-labs-v2.js';
 function aiLab(content){
   const parts=/^@lab ([a-z]{2,16})\n([^\n]{1,55})\n([^\n]{1,160})$/.exec(content.trim());
   if(!parts)return '';
@@ -65,11 +65,28 @@ export function goMarkup(src){
  return html+esc(src.slice(pos));
 }
 
+// A long program is optional on a first pass. Keep the original code node for search and copy.
+function foldAIExamples(prose){
+  const examples=prose.querySelectorAll('pre > code.language-python,pre > code.language-javascript');
+  examples.forEach((node,i)=>{
+    const lines=node.textContent.trimEnd().split('\n').length;
+    if(lines<36||node.closest('.ai-program'))return;
+    const lang=node.classList.contains('language-python')?'Python':'JavaScript';
+    const pre=node.parentElement, block=document.createElement('div');
+    block.className='ai-program';
+    const label=examples.length>1?lang+' · 第 '+(i+1)+' 段':lang+' 示例';
+    block.innerHTML=`<details><summary><b>${label}</b><small>${lines} 行</small><span class="ai-expand">展开代码</span><span class="ai-shrink">收起代码</span></summary></details>`;
+    pre.replaceWith(block);
+    block.firstElementChild.append(pre);
+  });
+}
+
 function decorateNote(prose){
  if(!prose.querySelector('.gofig,.plate'))return;
  prose.classList.add('go-note');
  const h=prose.parentElement.querySelector('h1');
  const title=chapter(h?.textContent);
+ if(title?.prefix==='AI')foldAIExamples(prose);
  if(title?.code.startsWith('Go '))for(const cap of prose.querySelectorAll('.case-study figcaption')){
    if(cap.parentElement.querySelector('img[src^="/assets/plates/lab-full-"],img[src^="/assets/plates/lab-direct-"],img[src^="/assets/plates/lab-skip-"],img[src^="/assets/plates/lab-closed-"]'))continue;
    cap.insertAdjacentHTML('afterbegin','<img class="case-mascot" src="/assets/go-gopher.svg" alt="" title="Go Gopher · Renée French · CC BY 4.0">');

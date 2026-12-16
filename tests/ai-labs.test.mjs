@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import MarkdownIt from 'markdown-it';
 import {installLessons} from '../web/learning.js';
-import {simulate,labIds,getFields,clusters,quantize} from '../web/assets/ai-labs-v1.js';
+import {simulate,labIds,getFields,clusters,quantize} from '../web/assets/ai-labs-v2.js';
 import {painting} from '../web/assets/ai-examples-v1.js';
 
 test('AI article: limited exercise directive, escaping and plain-language fallback',()=>{
@@ -17,7 +17,7 @@ test('AI article: limited exercise directive, escaping and plain-language fallba
   assert.equal(simulate('constructor'),undefined);
 });
 test('Every published exercise can render at defaults, both ends and with invalid input',()=>{
-  assert.equal(labIds.length,18);
+  assert.equal(labIds.length,33);
   for(const id of labIds){
     const fields=getFields(id);
     const tune=fields.map(f=>[f.key, '<bad>']);
@@ -65,4 +65,45 @@ test('K-means group changes, seed-dependent colors and annealing trace',()=>{
   assert.deepEqual(quantize(painting.palettes['8-8']).sail,[187,136,141]);
   assert.match(simulate('sail').note,/176\.54/);
   assert.match(simulate('anneal',{step:5}).view,/手里 0137 · 448\.10[\s\S]+留底 0347 · 437\.05/);
+});
+
+test('Hiking and held-out questions use the measurements in the articles',()=>{
+  assert.match(simulate('hikers',{person:3}).note,/59 段/);
+  assert.match(simulate('hikers',{person:1}).view,/97.3%/);
+  assert.match(simulate('tiles').note,/荷开/);
+  assert.match(simulate('tiles',{at:1,u:.86}).note,/茶水/);
+  assert.match(simulate('tiles',{at:2,u:.49}).note,/开花/);
+  assert.match(simulate('surprise').view,/2.14/);
+  assert.match(simulate('surprise',{phrase:1}).view,/1.46/);
+  for (const [kind,n] of [5,4,10].entries())assert.ok(simulate('headlines',{kind}).note.includes(n+' / 12'));
+  assert.match(simulate('headlines',{q:10}).view,/A · 种植养护/);
+  assert.match(simulate('manual').view,/已发布三十天/);
+  assert.match(simulate('manual',{filter:1}).view,/草稿七天/);
+  assert.match(simulate('manual',{query:3,filter:1}).view,/缺少依据/);
+  assert.match(simulate('patch').view,/1 处失败/);
+  assert.match(simulate('patch',{step:7,order:1}).note,/5 步/);
+});
+test('A switch in the same fixture changes the result or explains why it cannot',()=>{
+  for(const a of [50,250,400])assert.match(simulate('latency',{a}).view,/600 毫秒/);
+  assert.match(simulate('latency',{mode:1}).view,/850 毫秒/);
+  assert.match(simulate('stream').view,/中断/);
+  assert.match(simulate('stream',{stop:0}).view,/已收齐/);
+  assert.match(simulate('stream',{piece:2}).view,/0 个字/);
+  for(const [row,total]of [1010,2164,2165,7359,9481,51207].entries())
+    assert.ok(simulate('parcel',{row}).view.includes(total+' 字节'));
+  for(const [kind,score]of [2,2,3,4].entries())assert.ok(simulate('posting',{kind}).note.includes(score+' / 6'));
+  assert.match(simulate('sign',{paper:2,target:1,check:1}).view,/允许写入/);
+  assert.match(simulate('sign',{paper:2,target:1,check:2}).view,/拒绝写入/);
+  assert.match(simulate('sign',{paper:0,target:1,check:2}).view,/拒绝写入/);
+  assert.match(simulate('remember',{scope:1}).view,/0.478/);
+  assert.doesNotMatch(simulate('remember',{scope:1}).view,/0.695/);
+  assert.match(simulate('remember',{scope:2,who:1}).view,/0 条/);
+  assert.match(simulate('roster').view,/小林 → 甲组/);
+  assert.match(simulate('roster',{known:1}).view,/小乔 → 乙组/);
+  assert.match(simulate('roster',{day:0,known:1}).view,/小林 → 甲组/);
+  assert.match(simulate('browser').view,/AI 08/);
+  assert.match(simulate('browser',{stage:1}).view,/AI 70/);
+  assert.match(simulate('pixels').view,/\(-300, 320\)/);
+  assert.match(simulate('pixels',{mode:0}).view,/\(-300, 220\)/);
+  assert.match(simulate('pixels',{mode:0,y:250}).view,/不执行/);
 });

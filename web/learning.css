@@ -470,3 +470,44 @@ dialog.course[open]{
  .ai-lab figcaption strong{font-size:15px}
 }
 @media print{.ai-lab figcaption button,.ai-lab .ai-inputs{display:none}.ai-lab{break-inside:avoid}}
+
+/* The rest of the course examples, shared by the blog and offline workbook. */
+.ai-lab .ai-quote{font-size:clamp(16px,4.7cqi,19px);line-height:1.55;font-weight:540;padding:10px 12px;text-align:center;color:var(--ink);background:var(--chart-quiet);border-radius:10px;margin:8px 0 13px}
+.ai-lab .ai-quote em{color:var(--ai-rust);font-style:normal;font-weight:650;margin-left:4px}
+.ai-lab .ai-steps{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;margin:10px 0 14px}
+.ai-steps>span{display:inline-flex;align-items:center;min-height:32px;gap:3px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);font-size:14px;background:var(--card)}
+.ai-lab .ai-steps .on{border:1px solid var(--chart-strong);background:var(--chart-quiet);color:var(--chart-strong);font-weight:650;box-shadow:inset 0 -2px 0 var(--chart-strong)}
+.ai-lab .ai-paper+.ai-paper{min-width:0}
+.ai-lab .ai-tag{color:var(--ai-rust)}
+.ai-lab .ai-tag.ok{color:var(--chart-strong)}
+.ai-lab .ai-marking{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;gap:5px;margin-bottom:12px}
+.ai-marking>div{display:grid;gap:0;justify-items:center;align-content:start;padding:6px 0;border-radius:8px;border:1px solid var(--line);line-height:1.38}
+.ai-lab .ai-marking b{font-weight:650;font-size:18px;padding:4px 0}
+.ai-marking .right{color:var(--chart-strong)}
+.ai-marking .wrong,.ai-lab .ai-marking .wrong b{color:var(--ai-rust)}
+.ai-marking .picked{border-color:currentColor;box-shadow:inset 0 -3px 0 currentColor;background:var(--chart-quiet)}
+.ai-marking.ai-week span{font-size:13px}
+.ai-lab .ai-coord{display:block;margin:0 auto 8px;width:100%;max-width:420px;height:auto;background:white;border-radius:10px;outline:1px solid var(--line);cursor:crosshair;touch-action:manipulation}
+@container(max-width:340px){
+ .ai-lab .ai-meter{font-size:13px}
+ .ai-marking.ai-week{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ai-lab .ai-meter>span:nth-child(2){min-width:18px}
+}
+/* Reading view of large AI examples. */
+.prose .ai-program{position:relative;border:1px solid var(--line);border-radius:12px;margin:20px 0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+.ai-program summary{list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-height:54px;padding:10px 84px 10px 14px;color:var(--ink)}
+.ai-program summary::-webkit-details-marker{display:none}
+.ai-program summary b{font-weight:610}
+.ai-program summary small{font-size:13px;color:var(--muted)}
+.ai-program summary span{font-size:14px;color:var(--note-blue,var(--accent));margin-left:auto}
+.ai-program summary:focus-visible,.ai-program>.copy:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:8px}
+.ai-program .ai-shrink,.ai-program details[open] .ai-expand{display:none}
+.ai-program details[open] .ai-shrink{display:inline}
+.ai-program>.copy{position:absolute;top:8px;right:9px;font-size:14px;color:var(--note-blue,var(--accent));border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 12px;min-height:38px}
+.prose .ai-program pre{padding:16px 18px;margin:0;border-radius:0 0 11px 11px}
+@media(max-width:520px){
+ .ai-program summary{font-size:14px;padding:9px 74px 9px 11px;gap:2px 8px}
+ .ai-program summary span{margin-left:0}
+ .ai-program>.copy{padding:0 10px}
+}
+@media print{.ai-program>button,.ai-program summary span{display:none}.ai-program details::details-content{content-visibility:visible}.prose .ai-program pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere}}

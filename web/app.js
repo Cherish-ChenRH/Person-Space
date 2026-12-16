@@ -100,7 +100,7 @@ function fill(){
  }
  // Resolve section anchors after the lesson headings and runnable blocks have their final layout.
  wireLabs(document);bindPractice($('#content'));clearOutline=outline();
- document.querySelectorAll('.prose pre').forEach(pre=>{pre.insertAdjacentHTML('beforeend',btn('copy','复制','复制代码','copy'))})
+ document.querySelectorAll('.prose pre').forEach(pre=>{(pre.closest('.ai-program')||pre).insertAdjacentHTML('beforeend',btn('copy','复制','复制代码','copy'))})
 }
 function bottom(){return `<footer>© ${new Date().getFullYear()} Seriously What? <span>·</span> <a href="/write" target="_top">${i('pen')} 站主写作台</a>${siteNumbers()}</footer>`}
 function go(href,turn=false){
