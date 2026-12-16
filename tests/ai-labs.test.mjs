@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import MarkdownIt from 'markdown-it';
 import {installLessons} from '../web/learning.js';
-import {simulate,labIds,getFields,clusters,quantize} from '../web/assets/ai-labs-v2.js';
+import {simulate,labIds,getFields,clusters,quantize} from '../web/assets/ai-labs-v3.js';
 import {painting} from '../web/assets/ai-examples-v1.js';
 
 test('AI article: limited exercise directive, escaping and plain-language fallback',()=>{
@@ -17,7 +17,7 @@ test('AI article: limited exercise directive, escaping and plain-language fallba
   assert.equal(simulate('constructor'),undefined);
 });
 test('Every published exercise can render at defaults, both ends and with invalid input',()=>{
-  assert.equal(labIds.length,33);
+  assert.equal(labIds.length,44);
   for(const id of labIds){
     const fields=getFields(id);
     const tune=fields.map(f=>[f.key, '<bad>']);
@@ -106,4 +106,44 @@ test('A switch in the same fixture changes the result or explains why it cannot'
   assert.match(simulate('pixels').view,/\(-300, 320\)/);
   assert.match(simulate('pixels',{mode:0}).view,/\(-300, 220\)/);
   assert.match(simulate('pixels',{mode:0,y:250}).view,/不执行/);
+});
+
+test('The terminal cases reproduce failed writes, repeated histories and their corrections',()=>{
+  assert.match(simulate('again').view,/6 次[\s\S]*3 条/);
+  assert.match(simulate('again',{area:1}).view,/4 次[\s\S]*1 条/);
+  assert.match(simulate('again',{case:1}).view,/2 次[\s\S]*1 条/);
+  assert.match(simulate('again',{area:1,case:2}).note,/503/);
+  assert.match(simulate('resume').view,/2 轮[\s\S]*6 条/);
+  assert.match(simulate('resume',{keep:1}).view,/2 轮[\s\S]*10 条/);
+  assert.match(simulate('resume',{write:1}).view,/1 轮[\s\S]*4 条[\s\S]*1 轮[\s\S]*2 条/);
+  assert.match(simulate('locate').view,/改了第 5 行/);
+  assert.match(simulate('locate',{guard:1}).view,/保持原样/);
+  assert.match(simulate('locate',{where:1,guard:1}).note,/还没读过/);
+  assert.match(simulate('locate',{where:2,guard:1}).view,/改了第 24 行/);
+  for(const [order,words] of ['从 1 日移到 2 日','从 2 日移到 1 日','仍在 1 日'].entries()){
+    const {view}=simulate('photos',{order});
+    assert.ok(view.includes(words));
+    const imgs=[...view.matchAll(/data:image\/png;base64,([^"]+)/g)].map(m=>Buffer.from(m[1],'base64'));
+    assert.equal(imgs.length,2);
+    assert.deepEqual(imgs.map(img=>[img.readUInt32BE(16),img.readUInt32BE(20)]),[[240,112],[240,112]]);
+    assert.deepEqual(imgs.map(img=>img.length),[[2223,2242],[2242,2223],[2223,2223]][order]);
+  }
+});
+test('Evidence and receipts remain tied to the relevant version',()=>{
+  for(const [cause,count] of [2,1,0,1,2].entries())assert.ok(simulate('proofs',{cause}).view.includes(count+' / 2'));
+  for(let origin=0;origin<3;origin++)for(let policy=0;policy<2;policy++)
+    assert.equal(simulate('erasure',{policy,origin}).view.includes('版本相同'),!origin&&!policy);
+  assert.match(simulate('restore').note,/应该恢复的第二行/);
+  assert.match(simulate('restore',{how:1,row:0}).note,/第 1 行/);
+  assert.match(simulate('restore',{how:1,later:1}).view,/预览停在这里/);
+  for(const [version,expect]of ['差 330','还剩 109','还剩 1214','还剩 1233'].entries())assert.ok(simulate('reserve',{version}).view.includes(expect));
+  assert.match(simulate('reserve',{cap:2230,version:0}).view,/还剩 0/);
+  assert.match(simulate('backlog').view,/挤掉的通知[\s\S]*1 张/);
+  assert.match(simulate('backlog',{room:4}).view,/挤掉的通知[\s\S]*0 张/);
+  assert.match(simulate('mandate',{mode:1}).view,/重新送审[\s\S]*不能改/);
+  assert.match(simulate('mandate',{draft:0}).view,/批准 v2[\s\S]*不能改/);
+  assert.match(simulate('mandate',{draft:0,mode:1}).view,/批准 v2[\s\S]*先给人看差异/);
+  assert.match(simulate('branch').view,/6 条[\s\S]*2 条[\s\S]*0 张/);
+  assert.match(simulate('branch',{take:1,end:0}).view,/2 条[\s\S]*2 条[\s\S]*0 张/);
+  assert.match(simulate('branch',{take:1}).view,/6 条[\s\S]*6 条[\s\S]*1 张/);
 });

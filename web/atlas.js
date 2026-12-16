@@ -45,7 +45,7 @@ const ai=[
  ["一","概念与工具","从草稿箱里还剩几篇文章说起。试着给助手接上工具，再请它修好导出表格时多出来的一列。",[["LLM 和 Agent 核心概念",range(1,3)],["工具安装",range(4,7)],["使用技巧",range(8,15)]]],
  ["二","机器学习","算一遍薄荷茶后面接哪个字，再用打印订单、手写数字和一面红帆，看看模型学到了什么。",[["LLM 原理",range(16,18)],["机器学习基础",range(19,25)],["经典 ML 算法",range(26,36)]]],
  ["三","深度学习","跟着误差走一趟反向传播，再训练一个小语言模型，看看它学会了哪些搭配。",[["神经网络",range(37,41)],["语言模型",range(42,46)]]],
- ["四","Agent 开发","让助手查订单、读文档、调用工具，再用执行记录找出它在哪一步做错了决定。",[["Agent 开发入门",range(47,53)],["Agent SDK 概览",range(54,58)]]],
+ ["四","Agent 开发","查一篇草稿有没有发布，翻手册看删掉后能留几天，再让助手修一段 Go 代码，核对它交来的测试报告。",[["Agent 开发入门",range(47,53)],["Agent SDK 概览",range(54,58)]]],
  ["五","助手拆解","沿一次编程请求追踪权限、文件和记忆，看看会话变长或重启后，助手还能记住什么。",[["拆解工业级 Agent",range(59,72)]]],
  ["六","动手实现","从命令行循环写起，为编程助手加上编辑、审批、恢复和分支，最后做一次中断测试。",[["手写 Claude Code",range(73,94)]]]
 ];
@@ -73,7 +73,7 @@ const plans={
  '/redis':{plan:redis,lead:'从内存中的一个键到分布式缓存'},
  '/network':{plan:network,lead:'从一条 HTTP 请求到逐跳转发'},
  '/os':{plan:os,lead:'从 CPU 执行指令到 Linux 服务排查'},
- '/ai':{plan:ai,lead:'从第一次调用大模型到手写编程助手'},
+ '/ai':{plan:ai,lead:'从第一次调用大模型到手写编程助手',download:'/assets/ai-lab-v1.zip'},
  '/adtech':{plan:advertising,lead:'搜索广告从召回到竞价，再用 A/B 实验验证效果'}
 };
 // Old table-of-contents bookmarks used one section per lesson group.
@@ -114,7 +114,7 @@ export function atlas(posts,url,empty){
  <p>${lead}</p></div>
  <div class="branches" aria-label="选择学习阶段">${all.map((g,n)=>`<a href="${href(g)}" ${index===n?'aria-current="step"':''}><small>${g.num}</small> <b>${g.title}</b> <span>${g.items.length} 篇</span></a>`).join('')}</div>
  <div class="stage"><h2>${group.title}</h2><p>${group.intro}</p>
- ${download?'<a class="show-path" href="'+esc(download)+'" download target="_blank" rel="noopener">下载全套 Go 示例（ZIP） ↓</a>':''}
+ ${download?'<a class="show-path" href="'+esc(download)+'" download target="_blank" rel="noopener">下载全套 '+(url==='/ai'?'AI':'Go')+' 示例（ZIP） ↓</a>':''}
  ${group.rows.map(r=>`<h3>${r.label}</h3><div class="lessons">${r.items.map(p=>`<a href="/posts/${esc(p.id)}"><b><small>${esc(p.code)}</small> ${esc(p.topic)}</b><i>↗</i></a>`).join('')}</div>`).join('')}
  <div class="turns">${index?'<a href="'+href(all[index-1])+'">← '+all[index-1].title+'</a>':''}${index<all.length-1?'<a class="next" href="'+href(all[index+1])+'">'+all[index+1].title+' →</a>':''}</div></div></section>`
 }
