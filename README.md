@@ -50,4 +50,6 @@ Cloudflare Pages 项目 person-space 的生产环境需绑定 D1 数据库 serio
 
 POST /api/auth/login 校验站主密钥，GET /api/auth/session 查看当前状态，POST /api/auth/logout 注销当前会话。站主会话使用限本站的安全 Cookie，数据库保存会话摘要和时间、认证方式、通行密钥公钥和设备备注等信息。恢复码在浏览器本地生成，只将其 SHA-256 校验值发送给服务端。不要在 URL、日志或仓库中放入密钥、恢复码或 Cookie。
 
-GET /api/posts 返回公开文章列表，GET /api/posts/{id} 返回单篇公开文章。GET /api/desk 和 POST /api/desk 仅限站主，采用同源请求，写操作需 application/json 和 X-Writing 请求头值 1。op 支持 save、publish 和 withdraw。修改已有文章必须带 id 和 revision。
+GET /api/posts 返回公开文章列表，GET /api/posts/{id} 返回单篇公开文章。GET /api/desk 和 POST /api/desk 仅限站主，采用同源请求，写操作需 application/json 和 X-Writing 请求头值 1。op 支持 save、publish、withdraw、archive 和 restore。修改已有文章必须带 id 和 revision。
+
+站主可用 archive 将未发布的草稿移出写作台列表。GET /api/desk?view=archived 仅返回已归档的草稿。用返回的 id 和 revision 提交 restore 即可恢复到草稿列表。两项操作均保留原文、文章 ID、日期和互动记录，不会发布文章。

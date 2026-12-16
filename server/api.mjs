@@ -30,9 +30,10 @@ function publicPost(row){
  return {...post,...fields};
 }
 function validate(d){
- if(!d||typeof d!=='object'||!['save','publish','withdraw'].includes(d.op))return '未知操作。';
+ if(!d||typeof d!=='object'||!['save','publish','withdraw','archive','restore'].includes(d.op))return '未知操作。';
  if(d.id!=null&&(!/^[a-f0-9-]{36}$/.test(d.id)||!Number.isInteger(d.revision)))return '文章或版本号无效。';
  if(d.op==='withdraw')return d.id?'':'请先选择要撤回的文章。';
+ if(d.op==='archive'||d.op==='restore')return d.id?'':'请先选择草稿。';
  for(const [k,n] of Object.entries({title:100,body:120000,category:30,summary:220,cover:600})){
     if(typeof d[k]!=='string'||d[k].length>n)return '请检查输入内容和字数。';
  }
@@ -105,8 +106,11 @@ export async function api(req,env){
  if(path!=='/api/desk'&&!settings)return missing();
  if(settings&&req.method==='GET')return json(visibleConfig(await config(db)));
  if(req.method==='GET'){
-  const {results}=await db.prepare('SELECT * FROM posts ORDER BY updated DESC').all();
-  return json(results.map(unpack));
+  const archive=url.searchParams.get('view')==='archived';
+  const {results}=await db.prepare(archive
+   ?'SELECT * FROM posts WHERE live IS NULL ORDER BY updated DESC'
+   :'SELECT * FROM posts ORDER BY updated DESC').all();
+  return json(results.map(unpack).filter(p=>archive?p.archived===true:p.published||!p.archived));
  }
  if(req.method!=='POST')return error(405,'不支持的操作。');
  if(!sameSiteWrite(req))return error(403,'请求来源无效。');
@@ -133,6 +137,21 @@ export async function api(req,env){
  if(d.id&&!prev)return missing();
  const old=prev?.live?JSON.parse(prev.live):null;
  const previousDraft=prev?JSON.parse(prev.working):null;
+ // Keep the original text, timestamps, permalink and reader activity together.
+ // Stale editors must not implicitly restore or publish an archived draft.
+ if(d.op==='archive'||d.op==='restore'){
+   if(prev.live!==null)return error(409,'不能归档或恢复已发布的文章。');
+   const archive=d.op==='archive';
+   if((previousDraft.archived===true)===archive)return error(409,'草稿状态已变更，请刷新。');
+   if(archive)previousDraft.archived=true;
+   else delete previousDraft.archived;
+   const working=JSON.stringify(previousDraft);
+   const result=await db.prepare('UPDATE posts SET working=?,revision=revision+1 WHERE id=? AND revision=? AND live IS NULL')
+     .bind(working,id,d.revision).run();
+   if(result.meta.changes!==1)return error(409,'另一窗口已更新这篇文章，请刷新。');
+   return json(unpack({...prev,working,revision:d.revision+1}));
+ }
+ if(!old&&previousDraft?.archived===true)return error(409,'请先恢复已归档的草稿。');
  // Keep the original publication time through edits, withdrawal, draft saves and republication.
  const publishedAt=old?.publishedAt||previousDraft?.publishedAt||(d.op==='publish'?now:null);
  let live=prev?.live??null,working=prev?.working;
