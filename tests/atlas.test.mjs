@@ -5,7 +5,7 @@ import {groups,turns,aiBookmark,atlas} from '../web/atlas.js';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
-for(const [category,prefix,first,count] of [['Golang','Go',0,49],['MySQL','MySQL',1,28],['Redis','Redis',1,27],['计算机网络','网络',1,22],['操作系统','操作系统',1,24],['AI','AI',1,94],['计算广告','计算广告',1,26]]){
+for(const [category,prefix,first,count] of [['Golang','Go',0,49],['MySQL','MySQL',1,28],['Redis','Redis',1,27],['计算机网络','网络',1,22],['操作系统','操作系统',1,24],['AI','AI',1,94],['计算广告','计算广告',1,26],['Eino','Eino',1,18]]){
  test(category+' follows curriculum order, independent of feed order',()=>{
   const posts=Array.from({length:count},(_,i)=>({id:String(i),category,title:prefix+' '+String(i+first).padStart(2,'0')+' · <topic>'+(i%2?'｜question':'')})).reverse();
   const items=groups(posts,courseFor(category).url).flatMap(g=>g.items);

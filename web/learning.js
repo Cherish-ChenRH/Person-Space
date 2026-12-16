@@ -2,6 +2,7 @@ import {chapter} from './chapter.js';
 import {esc} from './icons.js';
 
 import {figure,animateFigures} from './figures.js';
+import {einoLab,bindDeskDemo} from './eino.js';
 import {labFigure,bindTrials} from './experiments.js';
 export {diagram} from './figures.js';
 
@@ -17,8 +18,9 @@ export function installLessons(md){
  md.renderer.rules.fence=(tokens,i,...args)=>{
    const t=tokens[i];
    const type=t.info.trim();
-   if(['go-diagram','net-diagram','sql-diagram','redis-diagram','os-diagram','ad-diagram'].includes(type)){
-     const content=(type==='ad-diagram' && labFigure(t.content)) || figure(t.content);
+   if(type==='eino-go')return '<pre><code class="language-eino-go">'+goMarkup(t.content)+'</code></pre>\n';
+   if(['eino-diagram','go-diagram','net-diagram','sql-diagram','redis-diagram','os-diagram','ad-diagram'].includes(type)){
+     const content=(type==='eino-diagram' && einoLab(t.content)) || (type==='ad-diagram' && labFigure(t.content)) || figure(t.content);
      if(content)return content+'\n';
    }
    return fallback(tokens,i,...args);
@@ -97,6 +99,7 @@ export function wireLabs(area){
  area.querySelectorAll('.prose').forEach(decorateNote);
  animateFigures(area);
  bindTrials(area);
+ bindDeskDemo(area);
  for(const link of area.querySelectorAll('.prose a[href^="https://"]')){
    if(link.closest('.prose').querySelector('.gofig,.plate')){
      link.target='_blank';link.rel='noopener noreferrer';

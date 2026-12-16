@@ -310,12 +310,12 @@ dialog.course[open]{
  resize:vertical;min-height:122px;border-radius:0;-webkit-text-fill-color:transparent
 }
 .lab-edit textarea::selection{background:#96b4ff55;color:transparent}
-.lab-edit .tok-keyword{color:#ceacff}
-.lab-edit .tok-type{color:#79d9ee}
-.lab-edit .tok-comment{color:#9eb2d3}
-.lab-edit .tok-string{color:#93e7c9}
-.lab-edit .tok-number{color:#ffc494}
-.lab-edit .tok-call{color:#91caff}
+:is(.lab-edit,.language-eino-go) .tok-keyword{color:#ceacff}
+:is(.lab-edit,.language-eino-go) .tok-type{color:#79d9ee}
+:is(.lab-edit,.language-eino-go) .tok-comment{color:#9eb2d3}
+:is(.lab-edit,.language-eino-go) .tok-string{color:#93e7c9}
+:is(.lab-edit,.language-eino-go) .tok-number{color:#ffc494}
+:is(.lab-edit,.language-eino-go) .tok-call{color:#91caff}
 @media(max-width:740px){
  .lab-edit .lab-painted,.golab .lab-edit textarea,.editor .golab .lab-edit textarea{font-size:14px;padding:13px 12px}
 }
@@ -400,3 +400,11 @@ dialog.course[open]{
  .walk-pair code{grid-column:1/-1;justify-self:start}
  .walk small,.prose .gofig.walk .walk-pair code{font-size:14px}
 }
+
+.eino-demo .desk-presets{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.eino-demo .desk-presets button{padding:7px 10px;border-radius:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:14px}
+.eino-demo .desk-presets button:is(:hover,[aria-pressed=true]){color:var(--note-blue);border-color:currentColor;background:var(--chart-tint)}
+.eino-demo label,.eino-demo>small{display:block;font-size:14px;color:var(--muted)}
+.eino-demo input{display:block;width:100%;padding:9px 10px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.eino-demo :is(input,button):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eino-demo .trial-line strong{white-space:pre-line}

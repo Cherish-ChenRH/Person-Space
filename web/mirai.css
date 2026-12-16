@@ -146,3 +146,7 @@ html[data-motion=on] .imprint{animation:enter .4s ease-out both}
  .mast .brand{font-size:16px;gap:5px}.mast .brand img{width:26px;height:26px}
  .mast nav a{font-size:13px;padding:7px 4px}.mast .tools button{padding:4px}
 }
+
+@container bio (min-width:360px){
+ .bio-links:has(>a:nth-child(9):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}

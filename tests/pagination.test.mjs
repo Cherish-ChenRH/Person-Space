@@ -62,7 +62,7 @@ test('Page URLs preserve the category, reject malformed page numbers and show on
  assert.ok(many.length<1800);
 });
 
-for(const category of ['AI','操作系统','计算广告'])test(category+' sorts numbered lessons across pages, but preserves home and timeline dates',async t=>{
+for(const category of ['AI','操作系统','计算广告','Eino'])test(category+' sorts numbered lessons across pages, but preserves home and timeline dates',async t=>{
  const db=localDb();t.after(()=>db.close());
  const read=async query=>(await api(new Request('https://example.invalid/api/feed?'+query),{DB:db})).json();
  const insert=db.prepare('INSERT INTO posts(id,working,live,updated,revision) VALUES(?,?,?,?,1)');

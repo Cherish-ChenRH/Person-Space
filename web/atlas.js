@@ -56,7 +56,16 @@ const advertising=[
  ["五","投放与评估","预算为什么中午就花完了？跟踪一笔点击和一张订单，最后用 Go 重放整条链路。",[["预算与计费",[17,18]],["转化归因与请求回放",[19,20]]]],
  ["六","A/B 实验","新粗排能否上线？从分流和样本量开始，计算置信区间，查清两组共用预算时的干扰。",[["实验设计与分桶",[21,22]],["样本量与效果估计",[23,24]],["竞价干扰与上线决策",[25,26]]]]
 ];
+const eino=[
+ ["一","消息入门","先打印一句「周六几点闭馆？」。用模板填入馆名，再把追问和上一轮对话放在一起。",[["第一段 Go 程序",[1]],["模板和对话历史",[2,3]]]],
+ ["二","调用模型","先用本地示例看清每次调用。试着逐段读取，再给请求设一个会立刻到期的时限。",[["完整回答与流式输出",[4,5]],["超时处理",[6]]]],
+ ["三","流程编排","把模板和模型串起来。给空问题单独安排一条路，看看请求会经过哪些节点。",[["从 Chain 到 Graph",[7,8]],["选择分支",[9]]]],
+ ["四","工具调用","馆藏编号 G01 还有几本？看模型发出查询请求，Go 函数返回数量，助手再回答读者。",[["写工具，读懂调用过程",[10,11]],["用 ADK 运行智能体",[12]]]],
+ ["五","资料检索","给回答附上馆规编号，再问一句「周六停车免费吗？」，找出有引用却答非所问的原因。",[["找资料，带着出处回答",[13,14]],["检查证据",[15]]]],
+ ["六","项目实战","在终端里试用图书馆服务台，定位一次错误查询，再用八个测试检查每次修改。",[["组装与排错",[16,17]],["回归测试",[18]]]]
+];
 const plans={
+ '/eino':{plan:eino,lead:'用 Go 写图书馆助手，从离线练习开始',download:'/assets/eino-library-v1.zip'},
  '/golang':{plan:go,lead:'从一个程序到 Go 运行时'},
  '/mysql':{plan:sql,lead:'从第一条查询到故障恢复'},
  '/redis':{plan:redis,lead:'从内存中的一个键到分布式缓存'},
@@ -89,7 +98,7 @@ export function groups(posts,url='/golang'){
 export function atlas(posts,url,empty){
  const all=groups(posts,url);
  if(!all.length)return empty();
- const {name}=courses.find(c=>c.url===url),{lead}=plans[url];
+ const {name}=courses.find(c=>c.url===url),{lead,download}=plans[url];
  const selected=new URLSearchParams(location.search).get('stage');
  const aliases={'数据结构':'原理剖析','调度与内存':'原理剖析','并发编程':'语法进阶','网络与链路':'网络层','引擎与索引':'MySQL 原理','事务与版本':'MySQL 原理','锁与恢复':'MySQL 原理','架构与设计':'高可用','索引与事务':'MySQL 原理','架构与存储':'MySQL 原理','锁与日志':'MySQL 原理','性能调优':'MySQL 原理'};
  const stage=all.some(g=>g.title===selected)?selected:aliases[selected];
@@ -102,6 +111,7 @@ export function atlas(posts,url,empty){
  <p>${lead}</p></div>
  <div class="branches" aria-label="选择学习阶段">${all.map((g,n)=>`<a href="${href(g)}" ${index===n?'aria-current="step"':''}><small>${g.num}</small> <b>${g.title}</b> <span>${g.items.length} 篇</span></a>`).join('')}</div>
  <div class="stage"><h2>${group.title}</h2><p>${group.intro}</p>
+ ${download?'<a class="show-path" href="'+esc(download)+'" download target="_blank" rel="noopener">下载全套 Go 示例（ZIP） ↓</a>':''}
  ${group.rows.map(r=>`<h3>${r.label}</h3><div class="lessons">${r.items.map(p=>`<a href="/posts/${esc(p.id)}"><b><small>${esc(p.code)}</small> ${esc(p.topic)}</b><i>↗</i></a>`).join('')}</div>`).join('')}
  <div class="turns">${index?'<a href="'+href(all[index-1])+'">← '+all[index-1].title+'</a>':''}${index<all.length-1?'<a class="next" href="'+href(all[index+1])+'">'+all[index+1].title+' →</a>':''}</div></div></section>`
 }

@@ -6,6 +6,7 @@ export const courses=[
  {url:'/network',name:'计算机网络',prefix:'网络'},
  {url:'/os',name:'操作系统',prefix:'操作系统'},
  {url:'/ai',name:'AI',prefix:'AI'},
+ {url:'/eino',name:'Eino',prefix:'Eino'},
  {url:'/adtech',name:'计算广告',prefix:'计算广告'}
 ];
 export const courseFor=name=>courses.find(c=>c.name===name);

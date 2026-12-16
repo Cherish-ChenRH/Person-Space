@@ -242,3 +242,16 @@ aside:has(.contents) .side{display:none}
  .shortcuts:has(>a:nth-child(9):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
  .shortcuts:has(>a:nth-child(9):last-child)>a:nth-child(n){grid-column:auto;font-size:13px}
 }
+
+/* Category shortcut and nine topic links. */
+@container feed (max-width:820px){
+ .shortcuts:has(>a:nth-child(10):last-child){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+ .shortcuts:has(>a:nth-child(10):last-child)>a{min-width:0;padding:7px 2px;line-height:1.55}
+ .shortcuts:has(>a:nth-child(10):last-child)>a:first-child .i{display:none}
+ .shortcuts:has(>a:nth-child(10):last-child)>a:first-child span{display:inline}
+}
+@container feed (max-width:420px){
+ .shortcuts:has(>a:nth-child(10):last-child){grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
+ .shortcuts:has(>a:nth-child(10):last-child)>a{grid-column:span 4;font-size:12px;padding-inline:0}
+ .shortcuts:has(>a:nth-child(10):last-child)>a:nth-child(n+7){grid-column:span 3}
+}
