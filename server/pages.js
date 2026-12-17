@@ -46,6 +46,8 @@ export function createPages(origin,version,hash=bootHash){
    }
    if(path.startsWith('/api/'))return data(req,env,url);
    if(!['GET','HEAD'].includes(req.method))return new Response('Method not allowed',{status:405});
+   // Saved download links should use the same numbering as the public AI course.
+   if(/^\/assets\/ai-lab-v[12]\.zip$/.test(path))return Response.redirect(url.origin+'/assets/ai-lab-v3.zip',302);
    const route=path.replace(/\/$/,'');
    if(isOldAIGuide(route))return Response.redirect(url.origin+'/ai',302);
    const legacy=/^\/(archives|tags|album)\/?$/.exec(path);

@@ -65,3 +65,15 @@ test('Course URLs load the public shell, former AI guides redirect to the new ro
  }
  assert.equal((await request('/ai/extra')).status,404);
 });
+
+test('Old AI example downloads follow the renumbered course',async()=>{
+ const origin='https://seriouslywhat.cn',site=createPages(origin,'test');
+ const get=p=>site.fetch(new Request(origin+p),{ASSETS:{fetch:async()=>new Response('asset')}});
+ for(const version of [1,2]){
+   const old=await get('/assets/ai-lab-v'+version+'.zip');
+   assert.equal(old.status,302);
+   assert.equal(old.headers.get('location'),origin+'/assets/ai-lab-v3.zip');
+ }
+ assert.equal((await get('/assets/ai-lab-v3.zip')).status,200);
+ assert.equal((await get('/assets/eino-library-v1.zip')).status,200);
+});

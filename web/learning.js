@@ -7,7 +7,7 @@ import {labFigure,bindTrials} from './experiments.js';
 export {diagram} from './figures.js';
 
 // Keep the numerical examples out of the initial bundle and load only for a lesson.
-const aiModule='/assets/ai-labs-v3.js';
+const aiModule='/assets/ai-labs-v3.js?course=71';
 function aiLab(content){
   const parts=/^@lab ([a-z]{2,16})\n([^\n]{1,55})\n([^\n]{1,160})$/.exec(content.trim());
   if(!parts)return '';

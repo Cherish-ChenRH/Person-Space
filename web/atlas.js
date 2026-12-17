@@ -42,12 +42,12 @@ const os=[
 ];
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const ai=[
- ["一","概念与工具","从草稿箱里还剩几篇文章说起。试着给助手接上工具，再请它修好导出表格时多出来的一列。",[["LLM 和 Agent 核心概念",range(1,3)],["工具安装",range(4,7)],["使用技巧",range(8,15)]]],
- ["二","机器学习","算一遍薄荷茶后面接哪个字，再用打印订单、手写数字和一面红帆，看看模型学到了什么。",[["LLM 原理",range(16,18)],["机器学习基础",range(19,25)],["经典 ML 算法",range(26,36)]]],
- ["三","深度学习","跟着误差走一趟反向传播，再训练一个小语言模型，看看它学会了哪些搭配。",[["神经网络",range(37,41)],["语言模型",range(42,46)]]],
- ["四","Agent 开发","查一篇草稿有没有发布，翻手册看删掉后能留几天，再让助手修一段 Go 代码，核对它交来的测试报告。",[["Agent 开发入门",range(47,53)],["Agent SDK 概览",range(54,58)]]],
- ["五","助手拆解","沿一次编程请求追踪权限、文件和记忆，看看会话变长或重启后，助手还能记住什么。",[["拆解工业级 Agent",range(59,72)]]],
- ["六","动手实现","从命令行循环写起，为编程助手加上编辑、审批、恢复和分支，最后做一次中断测试。",[["手写 Claude Code",range(73,94)]]]
+ ["一","概念与工具","了解大语言模型和 Agent 的分工，配置编程工具，练习会话管理、项目指令和 Skills。",[["LLM 和 Agent 核心概念",range(1,3)],["工具安装",range(4,7)],["使用技巧",range(8,15)]]],
+ ["二","推理与部署","从分词、注意力和采样理解推理过程，在本地运行模型并核对参数量与权重文件。",[["LLM 原理",range(16,18)]]],
+ ["三","训练与微调","用二元语言模型计算句子概率与困惑度，再学习词嵌入、逐 token 生成和 LoRA 微调。",[["语言模型",range(19,23)]]],
+ ["四","Agent 开发","实现多轮对话、工具调用和检索增强生成，比较不同 SDK 的校验、追踪与协作方式。",[["Agent 开发入门",range(24,30)],["Agent SDK 概览",range(31,35)]]],
+ ["五","助手拆解","分析编程助手如何读取文件、检查权限、管理上下文与记忆，以及如何操作浏览器和桌面。",[["拆解工业级 Agent",range(36,49)]]],
+ ["六","动手实现","用 Python 实现终端编程助手，逐步加入工具审批、会话恢复、后台任务和对话分支。",[["用 Python 实现终端编程助手",range(50,71)]]]
 ];
 const advertising=[
  ["一","广告基础","从一条杭州东站的订房搜索出发，分清谁在买流量、谁在卖机会，以及一次点击怎么进入报表。",[["广告分类与搜索请求",[1,2]],["指标与投放对象",[3,4]]]],
@@ -73,15 +73,16 @@ const plans={
  '/redis':{plan:redis,lead:'从内存中的一个键到分布式缓存'},
  '/network':{plan:network,lead:'从一条 HTTP 请求到逐跳转发'},
  '/os':{plan:os,lead:'从 CPU 执行指令到 Linux 服务排查'},
- '/ai':{plan:ai,lead:'从第一次调用大模型到手写编程助手',download:'/assets/ai-lab-v2.zip'},
+ '/ai':{plan:ai,lead:'从第一次调用大模型到手写编程助手',download:'/assets/ai-lab-v3.zip'},
  '/adtech':{plan:advertising,lead:'搜索广告从召回到竞价，再用 A/B 实验验证效果'}
 };
-// Old table-of-contents bookmarks used one section per lesson group.
+// Legacy guide fragments refer to the original 12 groups, even after reordering.
+// A retired group opens the course home, never an unrelated lesson.
+const aiSectionStages=[1,1,1,2,null,null,null,3,4,4,5,6];
 export function aiBookmark(hash){
  const match=/^#section-([1-9]|1[0-2])$/.exec(hash);
- if(!match)return '/ai';
- const stage=ai.flatMap(([,title,,sets])=>sets.map(()=>title))[Number(match[1])-1];
- return '/ai?stage='+encodeURIComponent(stage);
+ const stage=match&&aiSectionStages[Number(match[1])-1];
+ return stage?'/ai?stage='+encodeURIComponent(ai[stage-1][1]):'/ai';
 }
 export function groups(posts,url='/golang'){
  const course=courses.find(c=>c.url===url);
@@ -103,7 +104,7 @@ export function atlas(posts,url,empty){
  if(url===hot100.url)return practiceAtlas(posts,all);
  const {name}=courses.find(c=>c.url===url),{lead,download}=plans[url];
  const selected=new URLSearchParams(location.search).get('stage');
- const aliases={'数据结构':'原理剖析','调度与内存':'原理剖析','并发编程':'语法进阶','网络与链路':'网络层','引擎与索引':'MySQL 原理','事务与版本':'MySQL 原理','锁与恢复':'MySQL 原理','架构与设计':'高可用','索引与事务':'MySQL 原理','架构与存储':'MySQL 原理','锁与日志':'MySQL 原理','性能调优':'MySQL 原理'};
+ const aliases=url==='/ai'?{'机器学习':'推理与部署','深度学习':'训练与微调'}:{'数据结构':'原理剖析','调度与内存':'原理剖析','并发编程':'语法进阶','网络与链路':'网络层','引擎与索引':'MySQL 原理','事务与版本':'MySQL 原理','锁与恢复':'MySQL 原理','架构与设计':'高可用','索引与事务':'MySQL 原理','架构与存储':'MySQL 原理','锁与日志':'MySQL 原理','性能调优':'MySQL 原理'};
  const stage=all.some(g=>g.title===selected)?selected:aliases[selected];
  const index=Math.max(0,all.findIndex(g=>g.title===stage));
  const group=all[index],count=all.reduce((n,g)=>n+g.items.length,0);
